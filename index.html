@@ -168,7 +168,7 @@ input[type=checkbox]{width:18px;height:18px}
   nav{order:3;width:100%;padding:3px}nav button{flex:1;padding:8px 2px;font-size:14px}
   #qrCodeBtn{flex:0 0 48px}
   .player-section{padding:5px;border-radius:16px}#player-container{border-radius:10px}
-  .deck{padding:14px;gap:9px;margin-top:13px}
+  .deck{margin-top:13px}
   .now h2{font-size:16px}.now small{font-size:11px}
   .card{border-radius:17px}.upcoming,#fullLyricsSection{margin-top:16px}
   .switches{gap:0 10px}.switch{font-size:13px}
@@ -181,9 +181,6 @@ input[type=checkbox]{width:18px;height:18px}
   #fullLyricsSection{padding:12px}
 }
 @media(max-width:540px){
-  .deck{grid-template-columns:1fr;gap:4px}
-  .transport{justify-content:space-evenly;padding:6px 0}
-  .switches{justify-content:space-around;border-top:1px dashed #c9a986;margin-top:6px;padding-top:4px}
   #queueList .queue-item-thumbnail{display:none}
   fieldset{padding-inline:10px}.actions{gap:6px}
   .actions button{font-size:13px;gap:5px}
@@ -195,25 +192,57 @@ input[type=checkbox]{width:18px;height:18px}
 #fullLyricsContainer.plain{white-space:pre-line}
 .fake-fullscreen.idle .close-screen:not(:focus-visible){pointer-events:auto}
 @media(hover:none){.fake-fullscreen.idle .close-screen:not(:focus-visible){opacity:.7}}
-@media(max-width:540px){.timeline{grid-row:2}.switches{grid-row:4}}
 
-.album-art{display:none}
+.album-art,.song-preview{display:none}
 #fullLyricsContainer{overflow-anchor:none}
 #fullLyricsContainer.plain{line-height:2;overflow-wrap:anywhere}
 #toggleAutoScrollBtn{min-width:104px}
 @media(max-width:768px){
-  .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0;gap:0;overflow:hidden}
-  .deck .now{grid-column:1;grid-row:1;padding:13px 4px 13px 16px}
-  .deck .switches{grid-column:2;grid-row:1;padding:0 14px 0 0;border:0;margin:0}
-  .deck .transport{grid-column:1/-1;grid-row:2;position:relative;justify-content:flex-end;
-    background:var(--cream);border-top:1px dashed #c9a986;padding:11px 14px;gap:clamp(4px,2vw,14px);min-height:80px}
-  .deck .timeline{grid-row:3;margin:0;padding:1px 16px 10px;background:var(--cream)}
-  .deck #mobileVolumeControl{grid-row:4;padding:4px 12px 14px;background:var(--cream)}
-  .transport button:not(.primary){background:var(--paper);box-shadow:0 2px 0 #dfc59e}
-  .deck:has(.album-art[hidden]) .transport{justify-content:center}
-  .deck:has(.album-art:not([hidden])) .now{padding-left:116px;min-height:88px}
+  /* 手機版：唱片疊在縮圖和控制列之間，預留播放時放大所需的空間。 */
+  .deck{
+    --cover:clamp(80px,calc(50vw - 80px),120px);
+    --disc:calc(var(--cover) * 2 / 3);
+    --space:clamp(2px,calc(10vw - 31px),10px);
+    grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:44px auto auto auto;
+    gap:0;padding:5px clamp(7px,calc(6vw - 12px),15px) 7px;background:var(--cream)
+  }
+  .deck .now{display:contents}
+  .deck .now small{grid-area:1/2;margin-left:3px}
+  .deck .switches{grid-area:1/3;padding-right:3px}
+  .deck .switch{font-size:12px;gap:5px}
+  .deck .now h2{grid-area:2/2/3/-1;align-self:start;margin:0 3px 10px;
+    font-size:14px;line-height:1.38;-webkit-line-clamp:3}
+  .deck:has(.album-art:not([hidden])) .song-preview{
+    display:block;grid-area:1/1/3/2;width:var(--cover);aspect-ratio:4/3;object-fit:cover;
+    margin:8px 10px 0 0;align-self:end;border-radius:12px;box-shadow:0 2px 6px #46240926
+  }
+  .deck .transport{
+    grid-area:3/1/4/-1;position:relative;display:grid;height:80px;
+    grid-template-columns:minmax(var(--reserve,0px),1fr) auto auto auto minmax(47px,1fr);
+    gap:var(--space);background:var(--paper);border-radius:15px;box-shadow:0 4px 12px #58351a20
+  }
+  .transport:has(.album-art:not([hidden])){--reserve:calc(var(--cover) / 2 + var(--disc) * .6 - var(--space) + 3px)}
+  .deck .transport button{
+    width:45px;height:45px;border:1px solid #603b241c;background:#fffefa;
+    box-shadow:0 2px 6px #42200c26;border-radius:50%
+  }
+  .deck .transport button:active{background:var(--shade);box-shadow:inset 0 1px 4px #42200c22}
+  #mobilePrevBtn{grid-column:2}
+  .deck .transport .primary{width:55px;height:55px}
+  .transport .icon{width:19px;height:19px}
+  .transport .primary .icon{width:26px;height:26px}
+  #mobileVolumeBtn{justify-self:end;margin-right:clamp(2px,calc(20vw - 73px),16px)}
+  #mobileVolumeBtn .icon{width:22px;height:22px}
+  .deck .timeline{grid-row:4;margin:6px 4px 0;gap:10px}
+  .deck .timeline input{height:28px;background:transparent}
+  @supports selector(input::-webkit-slider-thumb){.deck .timeline input{appearance:none}}
+  .deck .timeline input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:#d7bb98}
+  .deck .timeline input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;
+    border-radius:50%;background:var(--honey);border:2px solid var(--ink)}
+  .deck #mobileVolumeControl{grid-row:5;padding:4px 0}
   .album-art:not([hidden]){
-    display:grid;place-items:center;position:absolute;left:20px;top:-38px;width:80px;height:80px;
+    display:grid;place-items:center;position:absolute;left:calc((var(--cover) - var(--disc)) / 2);
+    top:calc(var(--disc) * -.475);width:var(--disc);height:var(--disc);
     border-radius:50%;background:repeating-radial-gradient(#2a1b14 0 2px,#4b3528 2px 3px);
     border:2px solid #291c15;box-shadow:0 4px 9px #42271c3d;transition:transform .45s,box-shadow .45s;
   }
@@ -227,16 +256,10 @@ input[type=checkbox]{width:18px;height:18px}
   #fullLyricsContainer{max-height:38dvh}
   .full-lyric-line,.full-lyric-line.current{font-size:17px}
 }
-@media(max-width:420px){
-  .deck:has(.album-art:not([hidden])) .now{grid-column:1/-1;padding:12px 14px 12px 110px;min-height:86px}
-  .deck .switches{grid-row:4;grid-column:1/-1;justify-content:center;padding:0}
-  .deck #mobileVolumeControl{grid-row:5;background:var(--paper)}
-}
-@media(max-width:384px){
-  .album-art:not([hidden]){width:clamp(60px,19vw,72px);height:clamp(60px,19vw,72px);left:11px;top:-29px}
-  .deck:has(.album-art:not([hidden])) .now{padding-left:calc(19vw + 22px)}
-  .deck .transport{gap:3px;padding-inline:8px}
-  .transport .primary{width:48px;height:48px}
+@media(max-width:389px){
+  .deck .transport button{width:44px;height:44px}
+  .deck .transport .primary{width:50px;height:50px}
+  .deck .now h2{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){
   .album-art.playing-record img{animation:none}
@@ -297,7 +320,7 @@ input[type=checkbox]{width:18px;height:18px}
         <button class="close-screen" id="fullscreenCloseBtn" aria-label="退出大螢幕"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6"/></svg> 退出</button>
     </section>
     <section class="deck card" aria-label="播放控制">
-        <div class="now"><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2></div>
+        <div class="now"><img id="songPreview" class="song-preview" alt=""><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2></div>
         <div class="transport">
             <div class="album-art" id="record" aria-hidden="true" hidden><img id="recordCover" alt=""></div>
             <button id="mobilePrevBtn" aria-label="上一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
@@ -834,14 +857,16 @@ input[type=checkbox]{width:18px;height:18px}
                 if (byId('currentSong').dataset.url !== (song?.url || '')) {
                     const record = byId('record');
                     const cover = byId('recordCover');
+                    const preview = byId('songPreview');
                     const id = song && extractVideoId(song.url);
                     record.hidden = !id;
                     if (id) {
-                        cover.hidden = false;
-                        cover.onerror = () => { cover.hidden = true; };
+                        cover.onerror = () => { record.hidden = true; };
                         cover.src = getThumbnailUrl(id);
+                        preview.src = cover.src;
                     } else {
                         cover.removeAttribute('src');
+                        preview.removeAttribute('src');
                     }
                     byId('currentSong').dataset.url = song?.url || '';
                     updateProgressBar(0,0,0);
