@@ -108,7 +108,6 @@ nav .primary{border:0;box-shadow:none}
 .switch:hover{background:transparent;color:#8c4814}
 .switch:after{content:"";width:36px;height:22px;border-radius:30px;background:radial-gradient(circle at 11px,#fffaf2 7px,transparent 8px),#987e69}
 .switch.active:after{background:radial-gradient(circle at 25px,#ffda88 7px,transparent 8px),#4d2c1d}
-#lyricsStatusText{width:100%;text-align:right;font-size:12px}
 #mobileVolumeControl{justify-content:center;grid-column:1/-1;padding:8px}output{min-width:3ch}
 input[type=range]{width:min(240px,65%);min-height:30px}
 .upcoming,#fullLyricsSection{margin-top:22px}
@@ -120,7 +119,7 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 #fullLyricsSection{padding:14px 22px}
 #fullLyricsContainer{position:relative;max-height:48vh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:10px 0}
 .full-lyric-line{font-size:18px;padding:9px;color:var(--muted);overflow-wrap:anywhere}
-.full-lyric-line.current{background:#ffe5ba;font-weight:800;color:var(--ink);border-radius:12px;font-size:22px}
+.full-lyric-line.current{background:#ffe5ba;color:var(--ink);border-radius:12px;box-shadow:inset 4px 0 #a6521e}
 /* Sheets */
 dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#26130799;backdrop-filter:blur(4px)}
@@ -185,7 +184,6 @@ input[type=checkbox]{width:18px;height:18px}
   .deck{grid-template-columns:1fr;gap:4px}
   .transport{justify-content:space-evenly;padding:6px 0}
   .switches{justify-content:space-around;border-top:1px dashed #c9a986;margin-top:6px;padding-top:4px}
-  #lyricsStatusText{text-align:center}
   #queueList .queue-item-thumbnail{display:none}
   fieldset{padding-inline:10px}.actions{gap:6px}
   .actions button{font-size:13px;gap:5px}
@@ -198,6 +196,52 @@ input[type=checkbox]{width:18px;height:18px}
 .fake-fullscreen.idle .close-screen:not(:focus-visible){pointer-events:auto}
 @media(hover:none){.fake-fullscreen.idle .close-screen:not(:focus-visible){opacity:.7}}
 @media(max-width:540px){.timeline{grid-row:2}.switches{grid-row:4}}
+
+.album-art{display:none}
+#fullLyricsContainer{overflow-anchor:none}
+#fullLyricsContainer.plain{line-height:2;overflow-wrap:anywhere}
+#toggleAutoScrollBtn{min-width:104px}
+@media(max-width:768px){
+  .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0;gap:0;overflow:hidden}
+  .deck .now{grid-column:1;grid-row:1;padding:13px 4px 13px 16px}
+  .deck .switches{grid-column:2;grid-row:1;padding:0 14px 0 0;border:0;margin:0}
+  .deck .transport{grid-column:1/-1;grid-row:2;position:relative;justify-content:flex-end;
+    background:var(--cream);border-top:1px dashed #c9a986;padding:11px 14px;gap:clamp(4px,2vw,14px);min-height:80px}
+  .deck .timeline{grid-row:3;margin:0;padding:1px 16px 10px;background:var(--cream)}
+  .deck #mobileVolumeControl{grid-row:4;padding:4px 12px 14px;background:var(--cream)}
+  .transport button:not(.primary){background:var(--paper);box-shadow:0 2px 0 #dfc59e}
+  .deck:has(.album-art[hidden]) .transport{justify-content:center}
+  .deck:has(.album-art:not([hidden])) .now{padding-left:116px;min-height:88px}
+  .album-art:not([hidden]){
+    display:grid;place-items:center;position:absolute;left:20px;top:-38px;width:80px;height:80px;
+    border-radius:50%;background:repeating-radial-gradient(#2a1b14 0 2px,#4b3528 2px 3px);
+    border:2px solid #291c15;box-shadow:0 4px 9px #42271c3d;transition:transform .45s,box-shadow .45s;
+  }
+  .album-art:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;
+    background:var(--paper);border:2px solid #39251c;box-shadow:0 0 0 3px #ffcd82}
+  .album-art img{width:100%;height:100%;position:absolute;object-fit:cover;border-radius:50%;
+    animation:record-spin 3s linear infinite paused}
+  .album-art.playing-record{transform:scale(1.2);box-shadow:0 7px 12px #42271c42}
+  .album-art.playing-record img{animation-play-state:running}
+  @keyframes record-spin{to{transform:rotate(360deg)}}
+  #fullLyricsContainer{max-height:38dvh}
+  .full-lyric-line,.full-lyric-line.current{font-size:17px}
+}
+@media(max-width:420px){
+  .deck:has(.album-art:not([hidden])) .now{grid-column:1/-1;padding:12px 14px 12px 110px;min-height:86px}
+  .deck .switches{grid-row:4;grid-column:1/-1;justify-content:center;padding:0}
+  .deck #mobileVolumeControl{grid-row:5;background:var(--paper)}
+}
+@media(max-width:384px){
+  .album-art:not([hidden]){width:clamp(60px,19vw,72px);height:clamp(60px,19vw,72px);left:11px;top:-29px}
+  .deck:has(.album-art:not([hidden])) .now{padding-left:calc(19vw + 22px)}
+  .deck .transport{gap:3px;padding-inline:8px}
+  .transport .primary{width:48px;height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .album-art.playing-record img{animation:none}
+  .album-art:not([hidden]){transition:none}
+}
 
     </style>
 </head>
@@ -255,6 +299,7 @@ input[type=checkbox]{width:18px;height:18px}
     <section class="deck card" aria-label="播放控制">
         <div class="now"><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2></div>
         <div class="transport">
+            <div class="album-art" id="record" aria-hidden="true" hidden><img id="recordCover" alt=""></div>
             <button id="mobilePrevBtn" aria-label="上一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
             <button id="mobilePlayPauseBtn" aria-label="播放或暫停" class="primary"><svg id="mobilePlayIconSvg" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg> <svg id="mobilePauseIconSvg" style="display:none" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
             <button id="mobileNextBtn" aria-label="下一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
@@ -262,19 +307,17 @@ input[type=checkbox]{width:18px;height:18px}
         </div>
         <div class="switches">
             <button id="toggleAutoplayBtn" class="switch">自動播放</button>
-            <button id="toggleLyricsBtn" class="switch">歌詞</button>
-            <small id="lyricsStatusText" style="display:none">找不到歌詞</small>
         </div>
         <div class="timeline"><span id="currentTime">0:00</span><input id="position" type="range" min="0" max="1000" value="0" aria-label="播放進度"><span id="totalTime">0:00</span></div>
         <div id="mobileVolumeControl" style="display:none"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><input aria-label="調整音量" type="range" min="0" max="100" value="100" id="mobileVolumeSlider"><output id="mobileVolumeValue">100</output></div>
     </section>
+    <section class="card" id="fullLyricsSection">
+        <div class="heading"><h2><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg> 完整歌詞</h2><button class="switch active" id="toggleAutoScrollBtn">自動跟隨</button></div>
+        <div id="fullLyricsContainer" tabindex="0" aria-label="歌詞內容"></div>
+    </section>
     <section class="upcoming">
         <div class="heading"><h2><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 接下來</h2><button onclick="document.getElementById('songListBtn').click()">全部歌單 <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
         <div id="nextSongDisplay"></div>
-    </section>
-    <section class="card" id="fullLyricsSection" style="display:none">
-        <div class="heading"><h2><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg> 完整歌詞</h2><button class="switch active" id="toggleAutoScrollBtn">自動跟隨</button></div>
-        <div id="fullLyricsContainer"></div>
     </section>
 </main>
 <dialog id="addSongModal" aria-labelledby="addTitle">
@@ -326,6 +369,7 @@ input[type=checkbox]{width:18px;height:18px}
     </div>
     <fieldset>
         <legend>下方歌詞</legend>
+        <button class="switch active" id="toggleLyricsBtn">影片顯示歌詞</button>
         <div class="actions">
             <button id="overlayMode" aria-pressed="true">疊在影片上</button><button id="bandMode" aria-pressed="false">獨立歌詞區</button>
         </div>
@@ -397,10 +441,9 @@ input[type=checkbox]{width:18px;height:18px}
                     current: [],
                     updateInterval: null,
                     currentIndex: -1,
-                    enabled: false,
-                    requestId: 0,              // 請求追蹤 ID
-                    currentSongName: '',       // 當前正在載入的歌曲名稱
-                    loadingPromise: null,      // 當前的載入 Promise
+                    overlay: true,
+                    songUrl: '',
+                    requestId: 0,
                     autoScroll: true           // 自動跟隨滾動（預設開啟）
                 },
 
@@ -575,85 +618,6 @@ input[type=checkbox]{width:18px;height:18px}
 
                             console.log('🔄 Firebase 切歌: 從索引', oldIndex, '到', AppState.currentSongIndex, '歌曲:', song.songName);
 
-                            // 停止舊的歌詞同步
-                            stopLyricsSync();
-                            AppState.lyrics.current = [];
-                            AppState.lyrics.currentIndex = -1;
-
-                            // 清除舊歌詞並顯示載入中
-                            const lyricsContainer = AppState.domCache.get('lyricsContainer');
-                            const fullLyricsContainer = AppState.domCache.get('fullLyricsContainer');
-                            const lyricsSection = AppState.domCache.get('lyricsSection');
-                            const fullLyricsSection = AppState.domCache.get('fullLyricsSection');
-
-                            // 如果歌詞功能開啟，立即顯示載入中
-                            if (AppState.lyrics.enabled) {
-                                if (lyricsContainer) {
-                                    lyricsContainer.innerHTML = '<div class="lyrics-loading"><span class="loader"></span><br>正在載入歌詞...</div>';
-                                }
-                                if (fullLyricsContainer) {
-                                    fullLyricsContainer.innerHTML = '<div class="lyrics-loading"><span class="loader"></span><br>正在載入歌詞...</div>';
-                                }
-                                if (lyricsSection) {
-                                    lyricsSection.classList.add('show');
-                                }
-                                if (fullLyricsSection) {
-                                    fullLyricsSection.style.display = 'block';
-                                }
-
-                                console.log('🎤 歌詞功能已開啟，載入新歌曲的歌詞:', song.songName);
-
-                                // 先檢查歌詞可用性
-                                const toggleBtn = AppState.domCache.get('toggleLyricsBtn');
-                                const statusText = AppState.domCache.get('lyricsStatusText');
-
-                                checkLyricsAvailability(song.songName).then(hasLyrics => {
-                                    if (toggleBtn) {
-                                        if (hasLyrics) {
-                                            toggleBtn.disabled = false;
-                                            toggleBtn.style.opacity = '1';
-                                            toggleBtn.style.cursor = 'pointer';
-                                        } else {
-                                            toggleBtn.disabled = true;
-                                            toggleBtn.style.opacity = '0.5';
-                                            toggleBtn.style.cursor = 'not-allowed';
-                                        }
-                                    }
-                                    if (statusText) {
-                                        statusText.style.display = hasLyrics ? 'none' : 'block';
-                                    }
-
-                                    // 如果有歌詞，載入它
-                                    if (hasLyrics) {
-                                        loadLyrics(song.songName).then(() => {
-                                            console.log('✅ Firebase 切歌後歌詞載入完成');
-                                            // 載入完成後，如果歌詞開啟，更新完整歌詞顯示
-                                            if (AppState.lyrics.enabled) {
-                                                updateFullLyricsDisplay();
-                                            }
-                                        }).catch(err => {
-                                            console.error('載入歌詞失敗:', err);
-                                        });
-                                    }
-                                    // ⚠️ 移除 else 區塊，不要在這裡顯示"沒有歌詞"
-                                    // 讓 loadLyrics 自己處理顯示，避免顯示錯誤的訊息
-                                }).catch(err => {
-                                    console.error('檢查歌詞失敗:', err);
-                                });
-                            } else {
-                                // 如果歌詞功能關閉，清空顯示
-                                if (lyricsContainer) {
-                                    lyricsContainer.innerHTML = '';
-                                }
-                                if (fullLyricsContainer) {
-                                    fullLyricsContainer.innerHTML = '<div class="no-lyrics">目前沒有歌詞</div>';
-                                }
-                                if (fullLyricsSection) {
-                                    fullLyricsSection.style.display = 'none';
-                                }
-                            }
-
-                            // 🔥 只有主裝置才載入影片
                             // 載入影片（恢復原本的邏輯，不限制主裝置）
                             if (videoId && AppState.player) {
                                 // 根據自動播放設定使用不同的方法
@@ -854,8 +818,9 @@ input[type=checkbox]{width:18px;height:18px}
                 return node.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
             function followLine(line) {
+                if (!AppState.lyrics.autoScroll || !line?.isConnected || !line.classList.contains('current')) return;
                 const panel = byId('fullLyricsContainer');
-                panel.scrollTo({top: line.offsetTop - (panel.clientHeight-line.offsetHeight)/2, behavior:'smooth'});
+                panel.scrollTo({top: line.offsetTop - (panel.clientHeight-line.offsetHeight)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
             }
             function updateCurrentSong() {
                 const song = AppState.queue[AppState.currentSongIndex];
@@ -867,15 +832,22 @@ input[type=checkbox]{width:18px;height:18px}
                 byId('mobileVolumeBtn').disabled = !song;
                 byId('position').disabled = !song;
                 if (byId('currentSong').dataset.url !== (song?.url || '')) {
+                    const record = byId('record');
+                    const cover = byId('recordCover');
+                    const id = song && extractVideoId(song.url);
+                    record.hidden = !id;
+                    if (id) {
+                        cover.hidden = false;
+                        cover.onerror = () => { cover.hidden = true; };
+                        cover.src = getThumbnailUrl(id);
+                    } else {
+                        cover.removeAttribute('src');
+                    }
                     byId('currentSong').dataset.url = song?.url || '';
-                    byId('toggleLyricsBtn').disabled = !song;
-                    byId('toggleLyricsBtn').style.cssText = '';
-                    byId('lyricsStatusText').style.display = 'none';
                     updateProgressBar(0,0,0);
                 }
+                if (song) prepareLyrics(song);
                 if (!song) {
-                    byId('toggleLyricsBtn').disabled = true;
-
                     byId('mobileVolumeControl').style.display = 'none';
                     if (AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING) {
                         AppState.player?.stopVideo?.();
@@ -1105,7 +1077,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 每 500ms 同步一次
                 AppState.lyricsSync.syncInterval = setInterval(() => {
-                    if (AppState.player && AppState.lyrics.enabled && AppState.lyrics.current.length > 0) {
+                    if (AppState.player && AppState.lyrics.current.length > 0) {
                         const currentTime = AppState.player.getCurrentTime();
                         const currentSong = AppState.queue[AppState.currentSongIndex];
 
@@ -1117,7 +1089,7 @@ input[type=checkbox]{width:18px;height:18px}
                                 song_id: currentSong.url,
                                 song_name: currentSong.songName,
                                 lyrics_data: AppState.lyrics.current,  // 同步歌詞內容
-                                lyrics_enabled: AppState.lyrics.enabled,
+                                lyrics_enabled: true,
                                 last_update: Date.now()
                             }).catch(err => {
                                 console.error('同步歌詞進度失敗:', err);
@@ -1158,25 +1130,16 @@ input[type=checkbox]{width:18px;height:18px}
                     if (AppState.lyrics.current.length === 0 ||
                         AppState.lyrics.current.length !== data.lyrics_data.length) {
                         console.log('📥 從主裝置接收歌詞數據，共', data.lyrics_data.length, '行');
+                        // A matching master update supersedes pending local lookups.
+                        AppState.lyrics.requestId++;
+                        AppState.lyrics.songUrl = currentSong.url;
                         AppState.lyrics.current = data.lyrics_data;
                         AppState.lyrics.currentIndex = -1;
-                        AppState.lyrics.enabled = data.lyrics_enabled !== false;
-
                         // 顯示歌詞
                         displayLyrics();
 
                         // 更新完整歌詞顯示
                         updateFullLyricsDisplay();
-
-                        // 更新歌詞按鈕狀態
-                        const toggleBtn = AppState.domCache.get('toggleLyricsBtn');
-                        if (toggleBtn) {
-                            if (AppState.lyrics.enabled) {
-                                toggleBtn.classList.add('active');
-                            } else {
-                                toggleBtn.classList.remove('active');
-                            }
-                        }
 
                         console.log('✅ 已同步主裝置的歌詞內容');
                     }
@@ -1877,319 +1840,25 @@ input[type=checkbox]{width:18px;height:18px}
                 return lyrics;
             }
 
-            // 檢查歌詞是否可用（靜默檢查，不顯示載入中）
-            async function checkLyricsAvailability(songName) {
-                try {
-                    // 生成新的請求 ID
-                    byId('fullLyricsContainer').classList.remove('plain');
-                    const requestId = ++AppState.lyrics.requestId;
-                    console.log(`🔍 [Request ${requestId}] Checking lyrics availability for:`, songName);
 
-                    // 如果是同一首歌且還在載入中，直接返回現有的 Promise
-                    if (AppState.lyrics.currentSongName === songName && AppState.lyrics.loadingPromise) {
-                        console.log(`⏭️ [Request ${requestId}] Same song already loading, reusing existing promise`);
-                        return AppState.lyrics.loadingPromise;
-                    }
-
-                    // 更新當前歌曲名稱
-                    AppState.lyrics.currentSongName = songName;
-
-                    const toggleBtn = AppState.domCache.get('toggleLyricsBtn');
-                    const statusText = AppState.domCache.get('lyricsStatusText');
-
-                    // 解析歌名
-                    const { artist, track } = parseSongTitle(songName);
-
-                    if (!track) {
-                        console.log(`⚠️ [Request ${requestId}] Cannot parse song title, will try raw search`);
-                        // 不要立即顯示找不到，繼續嘗試其他搜尋方式
-                    }
-
-                    // 檢查是否已被新請求取代
-                    if (requestId !== AppState.lyrics.requestId) {
-                        console.log(`❌ [Request ${requestId}] Cancelled by newer request ${AppState.lyrics.requestId}`);
-                        return false;
-                    }
-
-                    // 準備多種搜尋關鍵字組合（優化：使用並行搜尋，可以增加更多組合）
-                    const searchVariants = [];
-
-                    // 1. 原始的歌手 + 歌名（完整）- 最準確
-                    if (artist && track) {
-                        searchVariants.push({ artist, track, label: '歌手+完整歌名' });
-                    }
-
-                    // 2. 只用完整歌名 - 第二準確
-                    if (track) {
-                        searchVariants.push({ artist: '', track, label: '只用完整歌名' });
-                    }
-
-                    // 3. 如果沒有 track，使用原始歌名
-                    if (!track) {
-                        searchVariants.push({ artist: '', track: songName, label: '原始歌名' });
-                    }
-
-                    // 4. 清理歌手名（移除 MC, DJ 等前綴）+ 完整歌名
-                    if (artist && track) {
-                        const cleanArtist = artist.replace(/^(MC|DJ|Mr\.|Ms\.)\s+/gi, '').trim();
-                        if (cleanArtist && cleanArtist !== artist) {
-                            searchVariants.push({ artist: cleanArtist, track, label: '清理後歌手+完整歌名' });
-                        }
-                    }
-
-                    // 5. 提取歌名中的中文部分 - 處理混合語言歌名
-                    const searchTrack = track || songName;
-                    const allChineseMatches = searchTrack.match(/[\u4e00-\u9fa5]+/g);
-                    if (allChineseMatches && allChineseMatches.length > 0) {
-                        const firstChinese = allChineseMatches[0];
-                        if (firstChinese !== searchTrack && firstChinese.length >= 2) {
-                            searchVariants.push({ artist: '', track: firstChinese, label: '第一個中文詞' });
-                            if (artist) {
-                                searchVariants.push({ artist, track: firstChinese, label: '歌手+第一個中文詞' });
-                            }
-                        }
-
-                        // 所有中文詞組合
-                        if (allChineseMatches.length > 1) {
-                            const allChinese = allChineseMatches.join('');
-                            if (allChinese !== searchTrack) {
-                                searchVariants.push({ artist: '', track: allChinese, label: '所有中文詞' });
-                            }
-                        }
-                    }
-
-                    // 6. 提取歌名中的英文部分 - 處理混合語言歌名
-                    const englishMatch = searchTrack.match(/([A-Za-z\s]+)/);
-                    if (englishMatch && englishMatch[1].trim() && englishMatch[1].trim() !== searchTrack) {
-                        const englishTrack = englishMatch[1].trim();
-                        if (englishTrack.length >= 3) {
-                            searchVariants.push({ artist: '', track: englishTrack, label: '英文部分' });
-                            if (artist) {
-                                searchVariants.push({ artist, track: englishTrack, label: '歌手+英文部分' });
-                            }
-                        }
-                    }
-
-                    // 7. 提取第一個英文單詞
-                    const firstEnglishMatch = searchTrack.match(/[A-Za-z]+/);
-                    if (firstEnglishMatch && firstEnglishMatch[0].length >= 3) {
-                        const firstEnglish = firstEnglishMatch[0];
-                        if (firstEnglish !== searchTrack && !searchVariants.some(v => v.track === firstEnglish)) {
-                            searchVariants.push({ artist: '', track: firstEnglish, label: '第一個英文詞' });
-                        }
-                    }
-
-                    // 8. 清理後的歌手 + 中文詞
-                    if (artist && allChineseMatches && allChineseMatches.length > 0) {
-                        const cleanArtist = artist.replace(/^(MC|DJ|Mr\.|Ms\.)\s+/gi, '').trim();
-                        const firstChinese = allChineseMatches[0];
-                        if (cleanArtist && cleanArtist !== artist && firstChinese !== searchTrack) {
-                            searchVariants.push({ artist: cleanArtist, track: firstChinese, label: '清理後歌手+中文詞' });
-                        }
-                    }
-
-                    console.log(`🔍 checkLyricsAvailability: 準備搜尋，共 ${searchVariants.length} 種組合`);
-
-                    // 嘗試取得影片時長
-                    let videoDuration = null;
-                    if (AppState.player && AppState.player.getDuration) {
-                        try {
-                            videoDuration = AppState.player.getDuration();
-                            if (videoDuration && videoDuration > 0) {
-                                console.log('⏱️ 影片時長:', videoDuration, '秒');
-                            } else {
-                                videoDuration = null;
-                            }
-                        } catch (e) {
-                            console.log('⚠️ 無法取得影片時長');
-                        }
-                    }
-
-                    // 🚀 並行搜尋策略：同時發送所有請求，取最快返回的結果
-                    let lrcText = null;
-
-                    try {
-                        // 創建所有搜尋 Promise，傳入影片時長
-                        const searchPromises = searchVariants.map(variant =>
-                            fetchLyricsFromLRCLIB(variant.artist, variant.track, videoDuration)
-                                .then(result => {
-                                    if (result) {
-                                        console.log(`✅ 找到歌詞！使用: ${variant.label}`);
-                                        return { result, variant };
-                                    }
-                                    return null;
-                                })
-                                .catch(err => {
-                                    console.log(`❌ 搜尋失敗 (${variant.label}):`, err.message);
-                                    return null;
-                                })
-                        );
-
-                        // 等待第一個成功的結果（或全部失敗）
-                        const results = await Promise.all(searchPromises);
-
-                        // 找到第一個非空結果
-                        const successResult = results.find(r => r && r.result);
-                        if (successResult) {
-                            lrcText = successResult.result;
-                        }
-                    } catch (error) {
-                        console.error('❌ 並行搜尋出錯:', error);
-                    }
-
-                    // 如果並行搜尋都失敗，最後嘗試用完整清理後標題搜尋
-                    if (!lrcText) {
-                        console.log(`🔄 [Request ${requestId}] 所有組合都失敗，最後嘗試用完整清理後標題搜尋...`);
-
-                        // 檢查是否已被新請求取代
-                        if (requestId !== AppState.lyrics.requestId) {
-                            console.log(`❌ [Request ${requestId}] Cancelled before backup search`);
-                            return false;
-                        }
-
-                        // 先用解析後的 track（如果有的話）
-                        if (track && track.length >= 2) {
-                            console.log(`🔍 [Request ${requestId}] 使用解析後的 track:`, track);
-                            lrcText = await fetchLyricsFromLRCLIB('', track, videoDuration);
-
-                            // 檢查是否已被新請求取代
-                            if (requestId !== AppState.lyrics.requestId) {
-                                console.log(`❌ [Request ${requestId}] Cancelled after track search`);
-                                return false;
-                            }
-                        }
-
-                        // 如果還是找不到，用模糊搜尋（q 參數）
-                        if (!lrcText) {
-                            console.log(`🔄 [Request ${requestId}] 最後使用模糊搜尋（q 參數）...`);
-                            lrcText = await fetchLyricsBackup(songName);
-
-                            // 檢查是否已被新請求取代
-                            if (requestId !== AppState.lyrics.requestId) {
-                                console.log(`❌ [Request ${requestId}] Cancelled after backup search`);
-                                return false;
-                            }
-                        }
-                    }
-
-                    // ⚠️ 清除 currentSongName 鎖，允許後續請求
-                    AppState.lyrics.currentSongName = '';
-
-                    if (!lrcText) {
-                        console.log(`❌ [Request ${requestId}] No lyrics found`);
-                        // 找不到歌詞，顯示提示，但保持按鈕可點擊讓使用者可再嘗試
-                        if (toggleBtn) {
-                            toggleBtn.disabled = false;
-                            toggleBtn.style.opacity = '1';
-                            toggleBtn.style.cursor = 'pointer';
-                        }
-                        if (statusText) {
-                            statusText.style.display = 'block';
-                        }
-                        return false;
-                    } else {
-                        console.log(`✅ [Request ${requestId}] Lyrics found!`);
-                        // 找到歌詞，啟用按鈕並隱藏提示
-                        if (toggleBtn) {
-                            toggleBtn.disabled = false;
-                            toggleBtn.style.opacity = '1';
-                            toggleBtn.style.cursor = 'pointer';
-                        }
-                        if (statusText) {
-                            statusText.style.display = 'none';
-                        }
-                        return true;
-                    }
-                } catch (error) {
-                    console.error(`❌ [Request ${requestId}] Error checking lyrics:`, error);
-
-                    // ⚠️ 清除 currentSongName 鎖
-                    AppState.lyrics.currentSongName = '';
-
-                    const toggleBtn = AppState.domCache.get('toggleLyricsBtn');
-                    const statusText = AppState.domCache.get('lyricsStatusText');
-                    if (toggleBtn) {
-                        toggleBtn.disabled = false; // 保持可點擊
-                        toggleBtn.style.opacity = '1';
-                        toggleBtn.style.cursor = 'pointer';
-                    }
-                    if (statusText) {
-                        statusText.style.display = 'block';
-                    }
-                    return false;
-                }
+            // A queue refresh, a local skip and a remote skip all use one lookup per song.
+            function prepareLyrics(song) {
+                if (AppState.lyrics.songUrl === song.url) return;
+                clearLyrics();
+                AppState.lyrics.songUrl = song.url;
+                byId('fullLyricsContainer').textContent = '正在載入歌詞…';
+                loadLyrics(song.songName);
             }
 
-            // 載入歌詞
             async function loadLyrics(songName) {
+                const requestId = ++AppState.lyrics.requestId;
+                const panel = byId('fullLyricsContainer');
                 try {
-                    // 生成新的請求 ID
-                    byId('fullLyricsContainer').classList.remove('plain');
-                    const requestId = ++AppState.lyrics.requestId;
-                    console.log(`🎵 [Load Request ${requestId}] Loading lyrics for:`, songName);
-
-                    // 如果是同一首歌且還在載入中，直接返回現有的 Promise
-                    if (AppState.lyrics.currentSongName === songName && AppState.lyrics.loadingPromise) {
-                        console.log(`⏭️ [Load Request ${requestId}] Same song already loading, reusing existing promise`);
-                        return AppState.lyrics.loadingPromise;
-                    }
-
-                    // 更新當前歌曲名稱
-                    AppState.lyrics.currentSongName = songName;
-
-                    const lyricsContainer = AppState.domCache.get('lyricsContainer');
-                    const toggleBtn = AppState.domCache.get('toggleLyricsBtn');
-                    const statusText = AppState.domCache.get('lyricsStatusText');
-
-                    // 重置按鈕狀態和提示文字
-                    if (toggleBtn) {
-                        toggleBtn.disabled = false;
-                        toggleBtn.style.opacity = '1';
-                        toggleBtn.style.cursor = 'pointer';
-                    }
-                    if (statusText) {
-                        statusText.style.display = 'none';
-                    }
-
-                    if (!lyricsContainer) {
-                        console.error(`❌ [Load Request ${requestId}] Lyrics container not found`);
-                        AppState.lyrics.currentSongName = '';
-                        return;
-                    }
-
-                    // 顯示載入中
-                    lyricsContainer.innerHTML = '<div class="lyrics-loading"><span class="loader"></span><br>正在載入歌詞...</div>';
-
-                    // 檢查是否已被新請求取代
-                    if (requestId !== AppState.lyrics.requestId) {
-                        console.log(`❌ [Load Request ${requestId}] Cancelled after showing loading`);
-                        return;
-                    }
-
-                    // 解析歌名
                     const { artist, track } = parseSongTitle(songName);
-
                     if (!track) {
-                        console.log(`❌ [Load Request ${requestId}] Cannot parse song title`);
-                        // 不關閉 AppState.lyrics.enabled，只是清空顯示
-                        const toggleBtn = AppState.domCache.get('toggleLyricsBtn');
-                        if (toggleBtn) {
-
-                            toggleBtn.disabled = true;
-                            toggleBtn.style.opacity = '0.5';
-                            toggleBtn.style.cursor = 'not-allowed';
-                        }
-                        lyricsContainer.innerHTML = '';
-                        AppState.lyrics.currentSongName = '';
+                        panel.textContent = '找不到這首歌的歌詞';
                         return;
                     }
-
-                    // 檢查是否已被新請求取代
-                    if (requestId !== AppState.lyrics.requestId) {
-                        console.log(`❌ [Load Request ${requestId}] Cancelled after parsing`);
-                        return;
-                    }
-
                     // 準備多種搜尋關鍵字組合（優化：使用並行搜尋，可以增加更多組合）
                     const searchVariants = [];
 
@@ -2367,56 +2036,15 @@ input[type=checkbox]{width:18px;height:18px}
                     }
 
                     if (!lrcText) {
-                        console.log(`❌ [Load Request ${requestId}] No lyrics found after all attempts`);
-                        // 找不到歌詞，顯示 1 秒後自動消失
-                        if (toggleBtn) {
-                            toggleBtn.disabled = true;
-                            toggleBtn.style.opacity = '0.5';
-                            toggleBtn.style.cursor = 'not-allowed';
-                        }
-                        if (statusText) {
-                            statusText.style.display = 'block';
-                        }
-
-                        // 🔥 顯示「找不到歌詞」提示，1 秒後自動清除
-                        lyricsContainer.innerHTML = '<div class="no-lyrics">找不到歌詞</div>';
-
-                        // 清空歌詞並更新完整歌詞顯示
-                        AppState.lyrics.current = [];
-                        updateFullLyricsDisplay(); // 立即更新完整歌詞區塊
-
-                        setTimeout(() => {
-                            if (lyricsContainer) {
-                                lyricsContainer.innerHTML = '';
-                            }
-                        }, 1000); // 1 秒後清除浮動歌詞
-
-                        AppState.lyrics.currentSongName = '';
+                        panel.textContent = '找不到這首歌的歌詞';
                         return;
                     }
-
-                    // 找到歌詞，隱藏提示文字
-                    if (statusText) {
-                        statusText.style.display = 'none';
-                    }
-
-                    // 解析歌詞
                     AppState.lyrics.current = parseLRC(lrcText);
-                    AppState.lyrics.currentSongName = '';
-                    console.log(`✅ [Load Request ${requestId}] Parsed lyrics, count:`, AppState.lyrics.current.length);
-
-                    if (AppState.lyrics.current.length === 0) {
-                        // 如果是純文字歌詞（沒有時間軸）
-                        console.log('⚠️ Plain text lyrics without timestamps');
-
-                        lyricsContainer.replaceChildren();
-                        const panel = byId('fullLyricsContainer');
+                    if (!AppState.lyrics.current.length) {
                         panel.classList.add('plain');
                         panel.textContent = lrcText;
-                        byId('fullLyricsSection').style.display = 'block';
                         return;
                     }
-
                     // 檢查第一句歌詞時間是否超過 10 秒，如果是，插入倒數提醒
                     if (AppState.lyrics.current.length > 0 && AppState.lyrics.current[0].time > 10) {
                         const firstLyricTime = AppState.lyrics.current[0].time;
@@ -2446,7 +2074,7 @@ input[type=checkbox]{width:18px;height:18px}
                     console.log('📝 Calling updateFullLyricsDisplay()');
                     // 立即顯示完整歌詞
                     updateFullLyricsDisplay();
-
+                    updateLyricsHighlight();
                     // 只有在影片正在播放時才開始同步
                     if (AppState.player && AppState.player.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING) {
                         console.log('▶️ Video is playing, starting lyrics sync');
@@ -2455,30 +2083,15 @@ input[type=checkbox]{width:18px;height:18px}
                         console.log('⏸️ Video not playing, skipping lyrics sync');
                     }
                 } catch (error) {
-                    console.error('❌ Error loading lyrics:', error);
-                    const lyricsContainer = AppState.domCache.get('lyricsContainer');
-                    const fullLyricsContainer = AppState.domCache.get('fullLyricsContainer');
-
-                    // 不關閉 AppState.lyrics.enabled，保持歌詞功能開啟
-                    // 🔥 顯示「找不到歌詞」提示，1 秒後自動清除
-                    if (lyricsContainer) {
-                        lyricsContainer.innerHTML = '<div class="no-lyrics">找不到歌詞</div>';
-                        setTimeout(() => {
-                            lyricsContainer.innerHTML = '';
-                        }, 1000);
-                    }
-                    if (fullLyricsContainer) {
-                        fullLyricsContainer.innerHTML = '<div class="no-lyrics">找不到歌詞</div>';
-                        setTimeout(() => {
-                            fullLyricsContainer.innerHTML = '';
-                        }, 1000);
-                    }
+                    if (requestId !== AppState.lyrics.requestId) return;
+                    console.error('載入歌詞失敗', error);
+                    panel.textContent = '歌詞載入失敗';
                 }
             }
 
             // 顯示歌詞
             function displayLyrics() {
-                byId('lyricsSection').classList.toggle('show', AppState.lyrics.enabled);
+                byId('lyricsSection').classList.toggle('show', AppState.lyrics.overlay);
                 byId('fullLyricsContainer').classList.remove('plain');
                 const lyricsContainer = AppState.domCache.get('lyricsContainer');
 
@@ -2529,21 +2142,8 @@ input[type=checkbox]{width:18px;height:18px}
             // 更新完整歌詞顯示
             // 智能處理歌詞換行（手機版優化）
             function updateFullLyricsDisplay() {
-                const fullLyricsSection = AppState.domCache.get('fullLyricsSection');
-                const fullLyricsContainer = AppState.domCache.get('fullLyricsContainer');
-
-                if (!fullLyricsContainer) {
-                    console.log('⚠️ fullLyricsContainer not found');
-                    return;
-                }
-
-                console.log('🔄 updateFullLyricsDisplay called, lyrics count:', AppState.lyrics.current.length, 'enabled:', AppState.lyrics.enabled);
-
-                // 如果有歌詞且歌詞功能開啟，顯示完整歌詞區塊
-                if (fullLyricsContainer.classList.contains('plain') && AppState.lyrics.enabled) return;
-                if (AppState.lyrics.current.length > 0 && AppState.lyrics.enabled) {
-                    fullLyricsSection.style.display = 'block';
-
+                const fullLyricsContainer = byId('fullLyricsContainer');
+                if (AppState.lyrics.current.length) {
                     // 生成完整歌詞 HTML（排除倒數點）
                     let html = '';
                     AppState.lyrics.current.forEach((line, index) => {
@@ -2573,10 +2173,6 @@ input[type=checkbox]{width:18px;height:18px}
 
                     fullLyricsContainer.innerHTML = html || '<div class="no-lyrics">目前沒有歌詞</div>';
                     console.log('✅ Full lyrics displayed, HTML length:', html.length);
-                } else {
-                    console.log('⚠️ Not displaying full lyrics - count:', AppState.lyrics.current.length, 'enabled:', AppState.lyrics.enabled);
-                    fullLyricsSection.style.display = 'none';
-                    fullLyricsContainer.innerHTML = '<div class="no-lyrics">目前沒有歌詞</div>';
                 }
             }
 
@@ -2709,15 +2305,10 @@ input[type=checkbox]{width:18px;height:18px}
                     lyricsContainer.innerHTML = '';
                 }
 
-                // 清除完整歌詞
-                const fullLyricsSection = AppState.domCache.get('fullLyricsSection');
-                const fullLyricsContainer = AppState.domCache.get('fullLyricsContainer');
-                if (fullLyricsSection) {
-                    fullLyricsSection.style.display = 'none';
-                }
-                if (fullLyricsContainer) {
-                    fullLyricsContainer.innerHTML = '<div class="no-lyrics">目前沒有歌詞</div>';
-                }
+                AppState.lyrics.songUrl = '';
+                const panel = byId('fullLyricsContainer');
+                panel.scrollTop = 0;
+                panel.textContent = '點歌後會在這裡顯示歌詞';
             }
 
             // ========================================
@@ -2909,7 +2500,7 @@ input[type=checkbox]{width:18px;height:18px}
                     updateMobilePlayPauseButton();
 
                 } else if (event.data === YT.PlayerState.BUFFERING) {
-                    // 緩衝中，保持當前按鈕狀態
+                    byId('record').classList.remove('playing-record');
                     console.log('⏳ 影片緩衝中...');
                 }
             }
@@ -3242,81 +2833,6 @@ input[type=checkbox]{width:18px;height:18px}
                     return;
                 }
 
-                // 顯示倒數提醒 3...2...1...
-                // showCountdown(); // 已移除入歌倒數提醒
-
-                // 清除舊歌詞（包括完整歌詞區塊）並立即顯示載入中
-                const lyricsContainer = AppState.domCache.get('lyricsContainer');
-                const fullLyricsContainer = AppState.domCache.get('fullLyricsContainer');
-                const lyricsSection = AppState.domCache.get('lyricsSection');
-                const fullLyricsSection = AppState.domCache.get('fullLyricsSection');
-
-                // 停止舊歌詞同步
-                stopLyricsSync();
-                AppState.lyrics.current = [];
-                AppState.lyrics.currentIndex = -1;
-
-                // 如果歌詞功能開啟，立即顯示載入中（避免顯示上一首的歌詞）
-                if (AppState.lyrics.enabled) {
-                    if (lyricsContainer) {
-                        lyricsContainer.innerHTML = '<div class="lyrics-loading"><span class="loader"></span><br>正在載入歌詞...</div>';
-                    }
-                    if (fullLyricsContainer) {
-                        fullLyricsContainer.innerHTML = '<div class="lyrics-loading"><span class="loader"></span><br>正在載入歌詞...</div>';
-                    }
-                    if (lyricsSection) {
-                        lyricsSection.classList.add('show');
-                    }
-                    if (fullLyricsSection) {
-                        fullLyricsSection.style.display = 'block';
-                    }
-                } else {
-                    // 如果歌詞功能關閉，清空顯示
-                    if (lyricsContainer) {
-                        lyricsContainer.innerHTML = '';
-                    }
-                    if (fullLyricsContainer) {
-                        fullLyricsContainer.innerHTML = '<div class="no-lyrics">目前沒有歌詞</div>';
-                    }
-                    if (fullLyricsSection) {
-                        fullLyricsSection.style.display = 'none';
-                    }
-                }
-
-                // 先靜默檢查歌詞可用性，再更新按鈕狀態
-                const toggleBtn = AppState.domCache.get('toggleLyricsBtn');
-                const statusText = AppState.domCache.get('lyricsStatusText');
-
-                // 立即檢查歌詞可用性（不使用 setTimeout）
-                checkLyricsAvailability(song.songName).then(hasLyrics => {
-                    // 根據檢查結果設置按鈕狀態
-                    if (toggleBtn) {
-                        if (hasLyrics) {
-                            toggleBtn.disabled = false;
-                            toggleBtn.style.opacity = '1';
-                            toggleBtn.style.cursor = 'pointer';
-                        } else {
-                            toggleBtn.disabled = true;
-                            toggleBtn.style.opacity = '0.5';
-                            toggleBtn.style.cursor = 'not-allowed';
-                        }
-                    }
-                    if (statusText) {
-                        statusText.style.display = hasLyrics ? 'none' : 'block';
-                    }
-                }).catch(err => {
-                    console.error('檢查歌詞失敗:', err);
-                    // 如果檢查失敗，啟用按鈕讓用戶可以嘗試
-                    if (toggleBtn) {
-                        toggleBtn.disabled = false;
-                        toggleBtn.style.opacity = '1';
-                        toggleBtn.style.cursor = 'pointer';
-                    }
-                    if (statusText) {
-                        statusText.style.display = 'none';
-                    }
-                });
-
                 // 載入影片
                 try {
                     // 根據自動播放設定使用不同的方法
@@ -3344,24 +2860,7 @@ input[type=checkbox]{width:18px;height:18px}
                 } catch (error) {
                     console.error('Error playing video:', error);
                 }
-
-                // 在後台載入歌詞（如果已開啟）
-                if (AppState.lyrics.enabled) {
-                    console.log('🎤 歌詞功能已開啟，載入新歌曲的歌詞:', song.songName);
-
-                    // 立即載入歌詞
-                    loadLyrics(song.songName).then(() => {
-                        // 載入成功後，顯示完整歌詞
-                        if (AppState.lyrics.current.length > 0) {
-                            console.log('✅ 歌詞載入成功，顯示完整歌詞');
-                            updateFullLyricsDisplay();
-                        }
-                        // ⚠️ 移除 else 區塊，loadLyrics 已經處理了沒有歌詞的情況
-                    }).catch(err => {
-                        console.error('載入歌詞失敗:', err);
-                        // ⚠️ loadLyrics 已經處理了錯誤顯示，這裡不需要重複處理
-                    });
-                }
+                prepareLyrics(song);
 
                 await saveToFirebase();
 
@@ -3369,69 +2868,10 @@ input[type=checkbox]{width:18px;height:18px}
                 updateUIComponents('current', 'next');
             }
 
-            // 顯示入歌倒數提醒
-            async function toggleLyrics() {
-                const lyricsSection = AppState.domCache.get('lyricsSection');
-                const fullLyricsSection = AppState.domCache.get('fullLyricsSection');
-                const toggleBtn = AppState.domCache.get('toggleLyricsBtn');
-
-                if (AppState.lyrics.enabled) {
-                    // 關閉歌詞
-                    AppState.lyrics.enabled = false;
-                    lyricsSection.classList.remove('show');
-                    fullLyricsSection.style.display = 'none';
-                    toggleBtn.classList.remove('active');
-                    clearLyrics();
-                } else {
-                    // 開啟歌詞
-                    if (AppState.currentSongIndex >= 0 && AppState.currentSongIndex < AppState.queue.length) {
-                        const song = AppState.queue[AppState.currentSongIndex];
-
-                        // 先開啟歌詞面板
-                        AppState.lyrics.enabled = true;
-                        toggleBtn.classList.add('active');
-
-                        const lyricsContainer = AppState.domCache.get('lyricsContainer');
-                        const fullLyricsContainer = AppState.domCache.get('fullLyricsContainer');
-
-                        // 顯示載入中
-                        lyricsSection.classList.add('show');
-                        fullLyricsSection.style.display = 'block';
-                        lyricsContainer.innerHTML = '<div class="lyrics-loading"><span class="loader"></span><br>正在載入歌詞...</div>';
-                        fullLyricsContainer.innerHTML = '<div class="lyrics-loading"><span class="loader"></span><br>正在載入歌詞...</div>';
-
-                        try {
-                            // 嘗試載入歌詞
-                            await loadLyrics(song.songName);
-
-                            // 檢查是否成功載入歌詞
-                            if (byId('fullLyricsContainer').classList.contains('plain')) return;
-                            if (AppState.lyrics.current.length === 0) {
-                                // 沒有找到歌詞，但保持 AppState.lyrics.enabled 為 true
-                                console.log('⚠️ 當前歌曲沒有歌詞，但保持歌詞功能開啟');
-                                lyricsContainer.innerHTML = '<div class="no-lyrics">找不到歌詞</div>';
-                                fullLyricsContainer.innerHTML = '<div class="no-lyrics">找不到歌詞</div>';
-                            } else {
-                                // 成功載入歌詞，立即顯示完整歌詞
-                                console.log('✅ 成功載入歌詞，顯示完整歌詞');
-                                updateFullLyricsDisplay();
-
-                                // 如果影片正在播放，開始同步歌詞
-                                if (AppState.player && AppState.player.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING) {
-                                    startLyricsSync();
-                                }
-                            }
-                        } catch (err) {
-                            console.error('載入歌詞失敗:', err);
-                            // 發生錯誤也保持 AppState.lyrics.enabled 為 true
-                            console.log('⚠️ 載入歌詞出錯，但保持歌詞功能開啟');
-                            lyricsContainer.innerHTML = '<div class="no-lyrics">載入歌詞失敗</div>';
-                            fullLyricsContainer.innerHTML = '<div class="no-lyrics">載入歌詞失敗</div>';
-                        }
-                    } else {
-                        console.log('⚠️ 沒有正在播放的歌曲');
-                    }
-                }
+            function toggleLyrics() {
+                AppState.lyrics.overlay = !AppState.lyrics.overlay;
+                byId('toggleLyricsBtn').classList.toggle('active', AppState.lyrics.overlay);
+                byId('lyricsSection').classList.toggle('show', AppState.lyrics.overlay);
             }
 
             function toggleAutoplay() {
@@ -3451,17 +2891,11 @@ input[type=checkbox]{width:18px;height:18px}
             // 切換自動跟隨滾動
             function toggleAutoScroll() {
                 AppState.lyrics.autoScroll = !AppState.lyrics.autoScroll;
-
-                const toggleBtn = document.getElementById('toggleAutoScrollBtn');
-                if (toggleBtn) {
-                    if (AppState.lyrics.autoScroll) {
-                        toggleBtn.classList.add('active');
-                    } else {
-                        toggleBtn.classList.remove('active');
-                    }
-                }
-
-                console.log('📜 自動跟隨設定:', AppState.lyrics.autoScroll ? '開啟' : '關閉');
+                const follow = AppState.lyrics.autoScroll;
+                byId('toggleAutoScrollBtn').classList.toggle('active', follow);
+                const panel = byId('fullLyricsContainer');
+                if (follow) followLine(panel.querySelector('.current'));
+                else panel.scrollTo({top:panel.scrollTop, behavior:'instant'});
             }
 
             // 播放下一首
@@ -3480,8 +2914,8 @@ input[type=checkbox]{width:18px;height:18px}
                         stopProgressUpdate();
                         updateMobilePlayPauseButton();
                     }
-                    // 清除歌詞
-                    clearLyrics();
+                    // Keep the final song readable until a new song is selected.
+                    stopLyricsSync();
                     await saveToFirebase();
                 }
             }
@@ -3581,22 +3015,13 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             function updateMobilePlayPauseButton() {
-                const playSvg = document.getElementById('mobilePlayIconSvg');
-                const pauseSvg = document.getElementById('mobilePauseIconSvg');
-                if (AppState.player && AppState.player.getPlayerState) {
-                    const state = AppState.player.getPlayerState();
-                    const isPlaying = state === YT.PlayerState.PLAYING;
-                    if (playSvg && pauseSvg) {
-                        playSvg.style.display = isPlaying ? 'none' : 'block';
-                        pauseSvg.style.display = isPlaying ? 'block' : 'none';
-                    }
-                } else {
-                    if (playSvg && pauseSvg) {
-                        playSvg.style.display = 'block';
-                        pauseSvg.style.display = 'none';
-                    }
-                }
+                const isPlaying = Boolean(AppState.queue[AppState.currentSongIndex] &&
+                    AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING);
+                byId('record').classList.toggle('playing-record', isPlaying);
+                byId('mobilePlayIconSvg').style.display = isPlaying ? 'none' : 'block';
+                byId('mobilePauseIconSvg').style.display = isPlaying ? 'block' : 'none';
             }
+
             async function removeSong(index) {
                 const songName = AppState.queue[index]?.songName || '歌曲';
                 AppState.queue.splice(index, 1);
