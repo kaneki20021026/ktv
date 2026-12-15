@@ -291,6 +291,32 @@ input[type=checkbox]{width:18px;height:18px}
   .album-art:not([hidden]){transition:none}
 }
 
+/* B7 mobile sleeve and capsule. Desktop remains unchanged. */
+#b7Repeat{display:none}
+@media(max-width:768px){
+ .deck{--cover:clamp(83px,30vw,119px);padding:12px 11px 8px;border-radius:19px;grid-template-columns:var(--cover) minmax(0,1fr) auto;grid-template-rows:32px minmax(calc(var(--cover) - 32px),auto) auto auto;column-gap:12px;isolation:isolate}
+ .deck .now small{margin:0;align-self:center}
+ .deck .now h2{margin:0;position:relative;z-index:1;-webkit-line-clamp:4;line-height:1.45}
+ .deck .switches{padding:0}
+ .deck .b7-art{display:block;position:relative;grid-area:1/1/3/2;width:var(--cover);height:var(--cover);z-index:5;isolation:isolate;pointer-events:none}
+ .deck .b7-art[hidden]{display:none}
+ .deck:has(.b7-art[hidden]){grid-template-columns:0 minmax(0,1fr) auto;grid-template-rows:32px auto auto auto}
+ .deck:has(.album-art:not([hidden])) .song-preview,.deck .b7-art .song-preview{display:block;position:absolute;inset:0;width:100%;height:100%;aspect-ratio:1;object-fit:cover;margin:0;border-radius:6px;border:1px solid #36221955;box-shadow:2px 3px #b49d87,0 4px 8px #36221925;z-index:3}
+ .deck .b7-art .album-art:not([hidden]){display:grid;position:absolute;inset:4.5%;width:91%;height:91%;z-index:2;opacity:0;transform:scale(.94);transition:none;box-shadow:0 5px 9px #42271c3d}
+ .deck .album-art img{animation:record-spin 3.8s linear infinite paused}
+ .deck .album-art.playing-record img{animation-play-state:running}
+ .deck .transport,.deck:has(.album-art:not([hidden])) .transport{grid-template-columns:repeat(5,minmax(0,1fr));height:60px;min-height:60px;margin:10px 0 0;padding:4px 7px;gap:3px;border-radius:30px;background:#fffaf0;justify-items:center}
+ .deck .transport button{width:44px;height:44px;min-height:44px;border:0;background:transparent;box-shadow:none;color:var(--ink)}
+ .deck .transport .primary{width:50px;height:50px;background:var(--honey);border:1.5px solid var(--ink);box-shadow:1px 2px var(--ink)}
+ .deck .transport .icon{width:23px;height:23px}
+ .deck .transport .primary .icon{width:27px;height:27px}
+ #b7Repeat{display:flex;grid-column:1}
+ #b7Repeat.active{background:var(--cream);color:#995327}
+ #mobilePrevBtn{grid-column:2}
+ #mobileVolumeBtn{justify-self:center;margin:0}
+ .deck .timeline,.deck #mobileVolumeControl{column-gap:10px}
+}
+@media(max-width:359px){.deck{column-gap:8px;padding-inline:8px}.deck .transport{gap:1px;padding-inline:2px}.deck .transport button{width:37px}.deck .transport .primary{width:45px;height:45px}.deck .switch{font-size:10px}}
     </style>
 </head>
 <body>
@@ -345,9 +371,9 @@ input[type=checkbox]{width:18px;height:18px}
         <button class="close-screen" id="fullscreenCloseBtn" aria-label="退出大螢幕"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6"/></svg> 退出</button>
     </section>
     <section class="deck card" aria-label="播放控制">
-        <div class="now"><img id="songPreview" class="song-preview" alt=""><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2></div>
+        <div class="b7-art" id="b7Art" hidden><img id="songPreview" class="song-preview" alt=""><div class="album-art" id="record" aria-hidden="true" hidden><img id="recordCover" alt=""></div></div><div class="now"><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2></div>
         <div class="transport">
-            <div class="album-art" id="record" aria-hidden="true" hidden><img id="recordCover" alt=""></div>
+            <button id="b7Repeat" aria-label="循環播放：關閉"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M21 6H7a4 4 0 0 0-4 4v1m4 11-4-4 4-4M3 18h14a4 4 0 0 0 4-4v-1"/><text id="b7RepeatOne" x="12" y="15.4" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor" stroke="none" style="display:none">1</text></svg></button>
             <button id="mobilePrevBtn" aria-label="上一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
             <button id="mobilePlayPauseBtn" aria-label="播放或暫停" class="primary"><svg id="mobilePlayIconSvg" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg> <svg id="mobilePauseIconSvg" style="display:none" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
             <button id="mobileNextBtn" aria-label="下一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
@@ -870,6 +896,65 @@ input[type=checkbox]{width:18px;height:18px}
                 const panel = byId('fullLyricsContainer');
                 panel.scrollTo({top: line.offsetTop - (panel.clientHeight-line.offsetHeight)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
             }
+            // B7 visual state is independent of the shared player and queue.
+            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0};
+            function b7Draw(p){
+                b7.p=Math.max(0,Math.min(1,p));
+                const t=b7.p*b7.p*(3-2*b7.p), mix=(a,b,v)=>a+(b-a)*Math.max(0,Math.min(1,v));
+                const x=t<.48?mix(0,67,(t-.12)/.36):t<.62?67:mix(67,0,(t-.62)/.38);
+                const scale=t<.48?mix(.94,.98,t/.48):t<.62?.98:mix(.98,1.06,(t-.62)/.38);
+                const f=Math.max(0,Math.min(1,(t-.39)/.38));
+                const record=byId('record'),preview=byId('songPreview');
+                record.style.transform='translateX('+x+'%) scale('+scale+')';
+                record.style.opacity=Math.min(1,t/.12);
+                preview.style.transform='translateX('+(-24*f)+'%) scale('+(1-.12*f)+')';
+                preview.style.opacity=1-f;
+            }
+            function b7ResetAngle(){
+                const img=byId('recordCover');
+                byId('record').classList.remove('playing-record');
+                img.style.animation='none';void img.offsetWidth;img.style.animation='';
+            }
+            function b7Ready(){
+                try{return !!b7.wanted && AppState.player?.getPlayerState?.()===YT.PlayerState.PLAYING &&
+                    AppState.player?.getVideoData?.()?.video_id===b7.wanted;}catch(e){return false}
+            }
+            function b7Artwork(){
+                b7.shown=b7.wanted;
+                const id=b7.shown, record=byId('record'),cover=byId('recordCover'),preview=byId('songPreview');
+                byId('b7Art').hidden=!id;record.hidden=!id;
+                if(id){cover.onerror=()=>{if(b7.shown===id){record.hidden=true;byId('b7Art').hidden=true}};cover.src=getThumbnailUrl(id);preview.src=cover.src;}
+                else{cover.removeAttribute('src');preview.removeAttribute('src')}
+                b7Draw(0);b7ResetAngle();
+            }
+            function b7Move(open){
+                cancelAnimationFrame(b7.frame);
+                if(open){b7Draw(0);b7ResetAngle()}else byId('record').classList.remove('playing-record');
+                b7.phase=open?'opening':'closing';
+                const from=b7.p,to=open?1:0,start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1500*Math.abs(to-from);
+                function tick(now){
+                    const t=duration?Math.min(1,(now-start)/duration):1;
+                    b7Draw(from+(to-from)*t);
+                    if(t<1){b7.frame=requestAnimationFrame(tick);return}
+                    b7.frame=0;b7.phase=open?'spinning':'closed';
+                    if(open)byId('record').classList.add('playing-record');
+                    else{b7ResetAngle();if(b7.shown!==b7.wanted)b7Artwork()}
+                    b7Sync();
+                }
+                b7.frame=requestAnimationFrame(tick);
+            }
+            function b7Sync(){
+                const song=AppState.queue[AppState.currentSongIndex];
+                b7.wanted=song?extractVideoId(song.url):null;
+                if(b7.phase==='closing')return;
+                if(b7.shown!==b7.wanted){
+                    if(b7.phase!=='closed'){b7Move(false);return}
+                    b7Artwork();
+                }
+                const ready=b7Ready();
+                if(ready&&b7.phase==='closed')b7Move(true);
+                else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'))b7Move(false);
+            }
             function updateCurrentSong() {
                 const song = AppState.queue[AppState.currentSongIndex];
                 byId('welcome').hidden = Boolean(song);
@@ -880,19 +965,7 @@ input[type=checkbox]{width:18px;height:18px}
                 byId('mobileVolumeBtn').disabled = !song;
                 byId('position').disabled = !song;
                 if (byId('currentSong').dataset.url !== (song?.url || '')) {
-                    const record = byId('record');
-                    const cover = byId('recordCover');
-                    const preview = byId('songPreview');
-                    const id = song && extractVideoId(song.url);
-                    record.hidden = !id;
-                    if (id) {
-                        cover.onerror = () => { record.hidden = true; };
-                        cover.src = getThumbnailUrl(id);
-                        preview.src = cover.src;
-                    } else {
-                        cover.removeAttribute('src');
-                        preview.removeAttribute('src');
-                    }
+                    b7Sync();
                     byId('currentSong').dataset.url = song?.url || '';
                     updateProgressBar(0,0,0);
                 }
@@ -2513,7 +2586,11 @@ input[type=checkbox]{width:18px;height:18px}
                 if (event.data === YT.PlayerState.ENDED) {
                     stopProgressUpdate();
                     updateMobilePlayPauseButton();
-                    playNext();
+                    if(b7.repeat===2 && AppState.queue[AppState.currentSongIndex]){
+                        AppState.player.seekTo(0,true);AppState.player.playVideo();
+                    }else if(b7.repeat===1 && AppState.currentSongIndex===AppState.queue.length-1 && AppState.queue.length){
+                        playSong(0);
+                    }else playNext();
                     stopLyricsSync();
                 }
 
@@ -2550,7 +2627,7 @@ input[type=checkbox]{width:18px;height:18px}
                     updateMobilePlayPauseButton();
 
                 } else if (event.data === YT.PlayerState.BUFFERING) {
-                    byId('record').classList.remove('playing-record');
+                    // Keep the record stable during transient buffering.
                     console.log('⏳ 影片緩衝中...');
                 }
             }
@@ -3067,7 +3144,7 @@ input[type=checkbox]{width:18px;height:18px}
             function updateMobilePlayPauseButton() {
                 const isPlaying = Boolean(AppState.queue[AppState.currentSongIndex] &&
                     AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING);
-                byId('record').classList.toggle('playing-record', isPlaying);
+                b7Sync();
                 byId('mobilePlayIconSvg').style.display = isPlaying ? 'none' : 'block';
                 byId('mobilePauseIconSvg').style.display = isPlaying ? 'block' : 'none';
             }
@@ -3497,6 +3574,12 @@ input[type=checkbox]{width:18px;height:18px}
                 if (mobilePrevBtn) mobilePrevBtn.onclick = playPrevious;
                 if (mobileNextBtn) mobileNextBtn.onclick = playNext;
                 if (mobilePlayPauseBtn) mobilePlayPauseBtn.onclick = toggleMobilePlayPause;
+                byId('b7Repeat').onclick=()=>{
+                    b7.repeat=(b7.repeat+1)%3;
+                    byId('b7Repeat').classList.toggle('active',b7.repeat!==0);
+                    byId('b7RepeatOne').style.display=b7.repeat===2?'inline':'none';
+                    byId('b7Repeat').setAttribute('aria-label','循環播放：'+['關閉','歌單循環','單曲循環'][b7.repeat]);
+                };
                 if (mobileVolumeBtn) mobileVolumeBtn.onclick = toggleMobileVolume;
                 if (mobileVolumeSlider) mobileVolumeSlider.oninput = (e) => setVolume(e.target.value);
 
