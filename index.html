@@ -421,7 +421,7 @@ input[type=checkbox]{width:18px;height:18px}
     <section class="player-section" aria-label="播放畫面">
         <div id="player-container">
             <div id="player"></div>
-            <div id="welcome">
+            <div id="welcome" hidden>
                 <img class="idle-art" src="./78F41770-B253-4EA0-963A-8E9BA5E9A497.png" alt="暹羅貓坐在壓壞的唱片機上">
                 <button class="primary" onclick="document.getElementById('addSongBtn').click()"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> 點第一首歌</button>
             </div>
@@ -685,6 +685,10 @@ input[type=checkbox]{width:18px;height:18px}
             const playerStateRef = firebase.database().ref('player_state');
 
             // 監聽 Firebase 數據變化
+            let initialQueueReady = false, initialIndexReady = false;
+            function refreshWelcomeVisibility() {
+                byId("welcome").hidden = !initialQueueReady || !initialIndexReady || Boolean(AppState.queue[AppState.currentSongIndex]);
+            }
             function setupFirebaseListeners() {
                 // 監聽排隊列表變化
                 queueRef.on('value', (snapshot) => {
@@ -694,12 +698,14 @@ input[type=checkbox]{width:18px;height:18px}
                         return;
                     }
 
+                    initialQueueReady = true;
                     const data = snapshot.val();
                     if (data) {
                         AppState.queue = data;
                     } else {
                         AppState.queue = [];
                     }
+                    refreshWelcomeVisibility();
                     scheduleUIUpdate();
                 });
 
@@ -742,6 +748,7 @@ input[type=checkbox]{width:18px;height:18px}
                         return;
                     }
 
+                    initialIndexReady = true;
                     const index = snapshot.val();
                     if (index !== null && index !== AppState.currentSongIndex) {
                         const oldIndex = AppState.currentSongIndex;
@@ -773,6 +780,7 @@ input[type=checkbox]{width:18px;height:18px}
                         }
                         scheduleUIUpdate();
                     }
+                    refreshWelcomeVisibility();
                 });
             }
 
@@ -1280,7 +1288,7 @@ input[type=checkbox]{width:18px;height:18px}
             }
             function updateCurrentSong() {
                 const song = AppState.queue[AppState.currentSongIndex];
-                byId('welcome').hidden = Boolean(song);
+                refreshWelcomeVisibility();
                 byId('currentSong').textContent = song?.songName || '等待點歌';
                 updateCurrentChannel(song);
                 byId('mobilePrevBtn').disabled = AppState.currentSongIndex <= 0;
