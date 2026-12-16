@@ -897,7 +897,7 @@ input[type=checkbox]{width:18px;height:18px}
                 panel.scrollTo({top: line.offsetTop - (panel.clientHeight-line.offsetHeight)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
             }
             // B7 visual state is independent of the shared player and queue.
-            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0};
+            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0};
             function b7Draw(p){
                 b7.p=Math.max(0,Math.min(1,p));
                 const t=b7.p*b7.p*(3-2*b7.p), mix=(a,b,v)=>a+(b-a)*Math.max(0,Math.min(1,v));
@@ -945,15 +945,35 @@ input[type=checkbox]{width:18px;height:18px}
             }
             function b7Sync(){
                 const song=AppState.queue[AppState.currentSongIndex];
-                b7.wanted=song?extractVideoId(song.url):null;
+                const wanted=song?extractVideoId(song.url):null;
+                if(wanted!==b7.wanted){
+                    b7.delay=!!wanted && !!b7.wanted;
+                    b7.wanted=wanted;
+                    b7.readySince=null;
+                    clearTimeout(b7.waitTimer);b7.waitTimer=0;
+                }
+                const ready=b7Ready();
+                if(!ready){
+                    b7.readySince=null;
+                    clearTimeout(b7.waitTimer);b7.waitTimer=0;
+                }else if(b7.delay && b7.readySince===null){
+                    b7.readySince=performance.now();
+                }
                 if(b7.phase==='closing')return;
                 if(b7.shown!==b7.wanted){
                     if(b7.phase!=='closed'){b7Move(false);return}
                     b7Artwork();
                 }
-                const ready=b7Ready();
-                if(ready&&b7.phase==='closed')b7Move(true);
-                else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'))b7Move(false);
+                if(ready&&b7.phase==='closed'){
+                    const remaining=b7.delay?2000-(performance.now()-b7.readySince):0;
+                    if(remaining>0){
+                        if(!b7.waitTimer)b7.waitTimer=setTimeout(()=>{b7.waitTimer=0;b7Sync()},Math.ceil(remaining));
+                        return;
+                    }
+                    b7.delay=false;b7.readySince=null;
+                    clearTimeout(b7.waitTimer);b7.waitTimer=0;
+                    b7Move(true);
+                }else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'))b7Move(false);
             }
             function updateCurrentSong() {
                 const song = AppState.queue[AppState.currentSongIndex];
@@ -2627,7 +2647,8 @@ input[type=checkbox]{width:18px;height:18px}
                     updateMobilePlayPauseButton();
 
                 } else if (event.data === YT.PlayerState.BUFFERING) {
-                    // Keep the record stable during transient buffering.
+                    // Restart the post-switch waiting period if playback buffers.
+                    if(b7.delay){b7.readySince=null;clearTimeout(b7.waitTimer);b7.waitTimer=0;}
                     console.log('⏳ 影片緩衝中...');
                 }
             }
