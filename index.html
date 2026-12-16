@@ -486,7 +486,9 @@ input[type=checkbox]{width:18px;height:18px}
         <button class="tab-btn active" data-tab="queue">待唱 <span id="queueCount">0</span></button>
         <button class="tab-btn" data-tab="all">全部 <span id="allSongsCount">0</span></button>
         <button class="tab-btn" data-tab="history">歷史 <span id="historyCount">0</span></button>
+        <button class="tab-btn" data-tab="listSearch">搜尋</button>
     </div>
+    <div id="listSearchTab" class="tab-content"></div>
     <div id="queueTab" class="tab-content active"><div id="queueList"></div></div>
     <div id="allTab" class="tab-content"><div id="allSongsList"></div></div>
     <div id="historyTab" class="tab-content">
@@ -3574,13 +3576,25 @@ input[type=checkbox]{width:18px;height:18px}
             const qrCodeBtn = document.getElementById('qrCodeBtn');
             const songListBtn = document.getElementById('songListBtn');
 
+            const sharedSearchPanel = document.getElementById("searchTabContent");
+            const searchPanelHome = document.getElementById("urlTabContent");
+            function moveSearchPanel(toList) {
+                if (toList) {
+                    document.getElementById("listSearchTab").appendChild(sharedSearchPanel);
+                    sharedSearchPanel.classList.add("active");
+                } else {
+                    addSongModal.insertBefore(sharedSearchPanel, searchPanelHome);
+                }
+            }
             addSongBtn.onclick = () => {
+                moveSearchPanel(false);
                 document.querySelectorAll('#addSongModal .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === 'search'));
                 document.querySelectorAll('#addSongModal .add-song-tab-content').forEach(panel => panel.classList.toggle('active', panel.id === 'searchTabContent'));
                 addSongModal.showModal();
             };
 
             songListBtn.onclick = () => {
+                if (AppState.currentTab === "listSearch") moveSearchPanel(true);
                 songListModal.showModal();
                 updateUI();
             };
@@ -3603,7 +3617,7 @@ input[type=checkbox]{width:18px;height:18px}
                     if (tabName === 'url' || tabName === 'search') {
                         // 加入歌曲 Modal 的 Tab 切換
                         document.querySelectorAll('#addSongModal .tab-btn').forEach(b => b.classList.remove('active'));
-                        document.querySelectorAll('.add-song-tab-content').forEach(c => c.classList.remove('active'));
+                        document.querySelectorAll('#addSongModal .add-song-tab-content').forEach(c => c.classList.remove('active'));
 
                         this.classList.add('active');
                         document.getElementById(tabName + 'TabContent').classList.add('active');
@@ -3616,6 +3630,7 @@ input[type=checkbox]{width:18px;height:18px}
                         document.getElementById(tabName + 'Tab').classList.add('active');
 
                         AppState.currentTab = tabName;
+                        if (tabName === 'listSearch') moveSearchPanel(true);
                     }
                 });
             });
