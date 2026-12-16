@@ -903,7 +903,7 @@ input[type=checkbox]{width:18px;height:18px}
                 panel.scrollTo({top: line.offsetTop - (panel.clientHeight-line.offsetHeight)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
             }
             // B7 visual state is independent of the shared player and queue.
-            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0};
+            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0,ending:false};
             function b7Draw(p){
                 b7.p=Math.max(0,Math.min(1,p));
                 const t=b7.p*b7.p*(3-2*b7.p), mix=(a,b,v)=>a+(b-a)*Math.max(0,Math.min(1,v));
@@ -956,6 +956,9 @@ input[type=checkbox]{width:18px;height:18px}
                 if(wanted!==b7.wanted){
                     b7.delay=!!wanted && !!b7.wanted;
                     b7.wanted=wanted;
+                    b7.ending=false;
+                    cancelAnimationFrame(b7.frame);b7.frame=0;b7.phase='closed';
+                    b7Artwork();
                     // Update the visible sleeve and title immediately, independently of the old disc.
                     byId('currentSong').textContent=song?.songName || '等待點歌';
                     const preview=byId('songPreview');
@@ -975,13 +978,25 @@ input[type=checkbox]{width:18px;height:18px}
                 }else if(b7.delay && b7.readySince===null){
                     b7.readySince=performance.now();
                 }
-                if(b7.phase==='closing')return;
+                if(ready){
+                    const player=AppState.player;
+                    const duration=Number(player.getDuration?.()), position=Number(player.getCurrentTime?.());
+                    const nearEnd=b7.repeat!==2 && duration>0 && position>=0 && duration-position<=1.5;
+                    if(nearEnd){
+                        b7.ending=true;
+                        clearTimeout(b7.waitTimer);b7.waitTimer=0;
+                        if(b7.phase==='opening'||b7.phase==='spinning')b7Move(false);
+                        return;
+                    }
+                    b7.ending=false;
+                }
+                if(b7.ending || b7.phase==='closing')return;
                 if(b7.shown!==b7.wanted){
                     if(b7.phase!=='closed'){b7Move(false);return}
                     b7Artwork();
                 }
                 if(ready&&b7.phase==='closed'){
-                    const remaining=b7.delay?1500-(performance.now()-b7.readySince):0;
+                    const remaining=b7.delay?1000-(performance.now()-b7.readySince):0;
                     if(remaining>0){
                         if(!b7.waitTimer)b7.waitTimer=setTimeout(()=>{b7.waitTimer=0;b7Sync()},Math.ceil(remaining));
                         return;
@@ -1102,6 +1117,7 @@ input[type=checkbox]{width:18px;height:18px}
                         if (duration > 0) {
                             const percentage = (currentTime / duration) * 100;
                             updateProgressBar(percentage, currentTime, duration);
+                            b7Sync();
                         }
                     } catch (error) {
                         console.error('更新進度條錯誤:', error);
@@ -2621,7 +2637,7 @@ input[type=checkbox]{width:18px;height:18px}
                 // 當影片結束時自動播放下一首
                 if (event.data === YT.PlayerState.ENDED) {
                     stopProgressUpdate();
-                    updateMobilePlayPauseButton();
+                    if(b7.repeat!==2)updateMobilePlayPauseButton();
                     if(b7.repeat===2 && AppState.queue[AppState.currentSongIndex]){
                         AppState.player.seekTo(0,true);AppState.player.playVideo();
                     }else if(b7.repeat===1 && AppState.currentSongIndex===AppState.queue.length-1 && AppState.queue.length){
@@ -3617,6 +3633,7 @@ input[type=checkbox]{width:18px;height:18px}
                     byId('b7Repeat').classList.toggle('active',b7.repeat!==0);
                     byId('b7RepeatOne').style.display=b7.repeat===2?'inline':'none';
                     byId('b7Repeat').setAttribute('aria-label','循環播放：'+['關閉','歌單循環','單曲循環'][b7.repeat]);
+                    b7Sync();
                 };
                 if (mobileVolumeBtn) mobileVolumeBtn.onclick = toggleMobileVolume;
                 if (mobileVolumeSlider) mobileVolumeSlider.oninput = (e) => setVolume(e.target.value);
