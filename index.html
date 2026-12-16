@@ -3575,6 +3575,8 @@ input[type=checkbox]{width:18px;height:18px}
             const songListBtn = document.getElementById('songListBtn');
 
             addSongBtn.onclick = () => {
+                document.querySelectorAll('#addSongModal .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === 'search'));
+                document.querySelectorAll('#addSongModal .add-song-tab-content').forEach(panel => panel.classList.toggle('active', panel.id === 'searchTabContent'));
                 addSongModal.showModal();
             };
 
@@ -3642,11 +3644,11 @@ input[type=checkbox]{width:18px;height:18px}
 
                     const response = await fetch(apiUrl);
 
-                    if (!response.ok) {
-                        throw new Error('搜尋失敗');
-                    }
-
                     const data = await response.json();
+                    if (!response.ok || data.error) {
+                        const reason = data.error?.errors?.[0]?.reason || '';
+                        throw new Error(/quotaExceeded|dailyLimitExceeded/i.test(reason) ? 'YouTube 搜尋額度已用完，暫時可使用貼上連結點歌' : `YouTube 搜尋失敗（HTTP ${response.status}）`);
+                    }
                     AppState.search.results = data.items;
                     AppState.search.nextPageToken = data.nextPageToken || null;
                     AppState.search.prevPageToken = data.prevPageToken || null;
@@ -3656,7 +3658,8 @@ input[type=checkbox]{width:18px;height:18px}
                 } catch (error) {
                     console.error('Search error:', error);
                     const searchResults = AppState.domCache.get('searchResults');
-                    searchResults.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--muted);">搜尋失敗，請稍後再試</div>';
+                    searchResults.innerHTML = '<div class="hint">' + escapeText(error.message.startsWith('YouTube') ? error.message : '搜尋失敗，請稍後再試') + '</div>';
+                    document.getElementById('pagination').style.display = 'none';
                 } finally {
                     searchBtn.textContent = originalText;
                 }
