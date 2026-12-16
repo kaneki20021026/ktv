@@ -115,10 +115,18 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 #nextSongDisplay .empty-queue{grid-column:1/-1;padding:12px 0;text-align:left;border-top:1px dashed #af8d6d}
 #fullLyricsSection{padding:14px 22px}
 #fullLyricsContainer{position:relative;max-height:48vh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:10px 0}
-.full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei","Yuanti TC","LiHei Pro","STHeiti",Arial,sans-serif;font-size:18px;padding:9px;color:#fff;text-align:center;line-height:1.5;opacity:.6;transition:color .3s,opacity .3s;text-shadow:2px 2px 4px #000c,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;overflow-wrap:anywhere;white-space:pre-wrap}
-.full-lyric-line.current{color:#1B47C3;font-weight:600;opacity:1;background:none;border:none;box-shadow:none;text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,2px 2px 8px #0008}
-.full-lyric-line.past{color:#fff;opacity:.5;text-shadow:2px 2px 4px #000c,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
-.full-lyric-line.future{color:#fff;opacity:.8;font-weight:600;text-shadow:2px 2px 6px #000c,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
+/* Complete lyrics: approved scheme B, independent outline and fill. */
+#fullLyricsContainer{margin-inline:-12px}
+.full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--full-base,18px);font-weight:600;padding:10px 0;color:#fff;--full-fill:#fff;text-align:center;line-height:1.4;opacity:.9;transition:font-size .24s ease,opacity .25s;overflow-wrap:anywhere;white-space:pre-wrap}
+.full-lyric-line.current{--full-fill:#ffc675;font-size:calc(var(--full-base,18px) * 1.1);font-weight:700;opacity:1;background:none;border:none;box-shadow:none}
+.full-lyric-line.past{opacity:.55;font-weight:500}
+.full-lyric-line.future{opacity:.9;font-weight:600}
+.full-lyric-segment{display:grid;grid-template-areas:"text";max-width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+.full-lyric-segment>span{grid-area:text;min-width:0;text-shadow:none}
+.full-lyric-segment .full-lyric-outline{color:#362219;-webkit-text-stroke:2.8px #362219;paint-order:stroke fill;pointer-events:none;user-select:none}
+.full-lyric-segment .full-lyric-fill{z-index:1;color:var(--full-fill)}
+@media(max-width:768px){#fullLyricsContainer{margin-inline:-2px}}
+@media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}
 /* Sheets */
 dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#26130799;backdrop-filter:blur(4px)}
@@ -286,7 +294,6 @@ input[type=checkbox]{width:18px;height:18px}
   .album-art.playing-record img{animation-play-state:running}
   @keyframes record-spin{to{transform:rotate(360deg)}}
   #fullLyricsContainer{max-height:38dvh}
-  .full-lyric-line,.full-lyric-line.current{font-size:17px}
 }
 @media(max-width:389px){
   .deck .transport button{width:44px;height:44px}
@@ -959,6 +966,115 @@ input[type=checkbox]{width:18px;height:18px}
                 const panel = byId('fullLyricsContainer');
                 panel.scrollTo({top: line.offsetTop - (panel.clientHeight-line.offsetHeight)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
             }
+
+            // Measure at the maximum active size, keeping wrapping stable as highlighting moves.
+            function layoutFullLyric(text, width, measure) {
+                const floor = n => Math.floor(n * 10) / 10;
+                const base = floor(Math.max(18, Math.min(40, width * .075)) * .9);
+                const tokens = t => t.match(/[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*|\s+|[，。！？、；：,.!?;:]+|[^\s]/gu) || [t];
+                const punctStart = /^[，。！？、；：,.!?;:]/;
+                const punctEnd = /[，。！？、；：,.!?;:]$/;
+                const active = 1.1;
+                const natural = measure(text, base * active);
+                if (natural <= width) return {size:base, parts:[text]};
+                if (natural <= width * 1.12) return {size:floor(base * width / natural), parts:[text]};
+                const min = Math.min(base, 16.5);
+                const units = tokens(text);
+                let best = null;
+                for (let i = 1; i < units.length; i++) {
+                    const left = units.slice(0,i).join('').trim();
+                    const right = units.slice(i).join('').trim();
+                    if (!left || !right || punctStart.test(right)) continue;
+                    const lw = measure(left,base*active), rw = measure(right,base*active);
+                    const max = Math.max(lw,rw);
+                    const size = Math.min(base,floor(base*width/max));
+                    if (size < min) continue;
+                    const score = size/base + Math.min(lw,rw)/max*.19 + (punctEnd.test(left) ? .035 : 0);
+                    if (!best || score > best.score) best = {size,parts:[left,right],score};
+                }
+                if (best) return best;
+                const size = floor(Math.max(min,base*.75));
+                const m = t => measure(t,size*active);
+                let remaining = units.slice(), parts = [];
+                while (remaining.length) {
+                    const whole = remaining.join('').trim();
+                    if (!whole) break;
+                    if (m(whole) <= width) { parts.push(whole); break; }
+                    let fit = 0;
+                    for (let i=1;i<=remaining.length;i++) {
+                        if (m(remaining.slice(0,i).join('').trim()) <= width) fit=i;
+                        else break;
+                    }
+                    if (!fit) {
+                        const first=remaining.shift(), chars=Array.from(first);
+                        let j=1;
+                        while(j<chars.length && m(chars.slice(0,j+1).join(''))<=width) j++;
+                        parts.push(chars.slice(0,j).join(''));
+                        if(j<chars.length) remaining.unshift(chars.slice(j).join(''));
+                        continue;
+                    }
+                    const target=m(whole)/Math.ceil(m(whole)/width);
+                    let chosen=fit, score=Infinity;
+                    for(let i=1;i<=fit;i++){
+                        const left=remaining.slice(0,i).join('').trim(),right=remaining.slice(i).join('').trim();
+                        if(!left||!right||punctStart.test(right)) continue;
+                        const value=Math.abs(m(left)-target)-(punctEnd.test(left)?width*.17:0);
+                        if(value<score){score=value;chosen=i}
+                    }
+                    parts.push(remaining.slice(0,chosen).join('').trim());
+                    remaining=remaining.slice(chosen);
+                }
+                return {size,parts:parts.length?parts:[text]};
+            }
+            const fullLyricPanel = byId('fullLyricsContainer');
+            const fullLyricMeasure = document.createElement('canvas').getContext('2d');
+            let fullLyricFrame = 0, fullLyricWidth = 0;
+            function fitFullLyrics() {
+                if (!fullLyricPanel.clientWidth || !fullLyricMeasure) return;
+                const lines = fullLyricPanel.querySelectorAll('.full-lyric-line[data-lyric]');
+                if (!lines.length) return;
+                const width = Math.max(40,fullLyricPanel.clientWidth-7);
+                const family = getComputedStyle(lines[0]).fontFamily;
+                const measure = (text,size) => {
+                    fullLyricMeasure.font = '700 '+size+'px '+family;
+                    return fullLyricMeasure.measureText(text).width;
+                };
+                for (const line of lines) {
+                    const fit = layoutFullLyric(line.dataset.lyric,width,measure);
+                    line.style.setProperty('--full-base',fit.size+'px');
+                    const fragment = document.createDocumentFragment();
+                    for (const text of fit.parts) {
+                        const segment = document.createElement('div');
+                        segment.className = 'full-lyric-segment';
+                        const outline = document.createElement('span');
+                        outline.className = 'full-lyric-outline';
+                        outline.setAttribute('aria-hidden','true');
+                        outline.textContent = text;
+                        const fill = document.createElement('span');
+                        fill.className = 'full-lyric-fill';
+                        fill.textContent = text;
+                        segment.append(outline,fill);
+                        fragment.append(segment);
+                    }
+                    line.replaceChildren(fragment);
+                }
+            }
+            function scheduleFullLyricFit() {
+                cancelAnimationFrame(fullLyricFrame);
+                fullLyricFrame=requestAnimationFrame(()=>{
+                    fitFullLyrics();
+                    followLine(fullLyricPanel.querySelector('.current'));
+                });
+            }
+            new ResizeObserver(()=>{
+                const width=fullLyricPanel.clientWidth;
+                if(width && width!==fullLyricWidth){fullLyricWidth=width;scheduleFullLyricFit()}
+            }).observe(fullLyricPanel);
+            if(document.fonts) document.fonts.ready.then(scheduleFullLyricFit);
+            fullLyricPanel.addEventListener('transitionend',event=>{
+                if(event.propertyName==='font-size' && event.target.classList.contains('full-lyric-line') && event.target.classList.contains('current')) followLine(event.target);
+            });
+
             // B7 visual state is independent of the shared player and queue.
             const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0,ending:false,needleTimer:0};
             function b7NeedleReset(){
@@ -2498,11 +2614,12 @@ input[type=checkbox]{width:18px;height:18px}
 
                             // 使用智能換行處理歌詞
                             const formattedText = escapeText(line.text);
-                            html += `<div class="full-lyric-line ${classList.join(' ')}" data-index="${index}">${formattedText}</div>`;
+                            html += `<div class="full-lyric-line ${classList.join(' ')}" data-index="${index}" data-lyric="${formattedText}">${formattedText}</div>`;
                         }
                     });
 
                     fullLyricsContainer.innerHTML = html || '<div class="no-lyrics">目前沒有歌詞</div>';
+                    fitFullLyrics();
                     console.log('✅ Full lyrics displayed, HTML length:', html.length);
                 }
             }
