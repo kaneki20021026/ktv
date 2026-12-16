@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：3fb2af6b5ccfe7c22a0a4e3975ca3996f371d070
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=3fb2af6
+- 最新功能提交：88a72c18231c81b7b5214c192e019a3ce185f749
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=88a72c1
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -75,3 +75,6 @@
 - 長歌詞優先單行或雙行，按實際文字寬度、標點及單詞平衡換行；極長歌詞必要時多行。預留當前句放大空間，切換高亮時不重建分行；ResizeObserver 及字型載入後重新計算。
 - 完整歌詞內容左右有效內距約 10px；保留卡片標題、外框、高度及自動跟隨開關，保留 data-index 及現有本地／遠端同步流程。未修改影片內歌詞、Firebase 或其他卡片；預覽專用測試控制未加入正式網站。
 - 驗證：完整 inline JavaScript 語法檢查通過；以合成文字寬度測試 5 種寬度、7 種文字，共 35 組，確認無文字遺失及計算寬度溢出。GitHub 回讀核對成功。尚未實際瀏覽器、iOS 或 YouTube/Firebase 跨裝置播放驗證。
+
+## 2026-12-16 補充更新（88a72c1）
+- 手機版（max-width:768px）隱藏頁首「大螢幕」按鈕，保留電腦版及原有全螢幕事件、YouTube 原生控制與其他 UI。僅修改一條手機版 CSS；語法檢查及 GitHub 回讀通過，尚未實際瀏覽器驗證。
