@@ -926,11 +926,61 @@ input[type=checkbox]{width:18px;height:18px}
                 try{return !!b7.wanted && AppState.player?.getPlayerState?.()===YT.PlayerState.PLAYING &&
                     AppState.player?.getVideoData?.()?.video_id===b7.wanted;}catch(e){return false}
             }
+            // Cache bounded, shared crop results. Never block the original artwork.
+            const b7CropCache=new Map();
+            function b7CropThumbnail(url){
+                if(b7CropCache.has(url))return b7CropCache.get(url);
+                const task=new Promise(resolve=>{
+                    const img=new Image();
+                    let settled=false;
+                    const finish=value=>{if(settled)return;settled=true;clearTimeout(timeout);resolve(value)};
+                    const timeout=setTimeout(()=>finish(url),5000);
+                    img.crossOrigin='anonymous';
+                    img.onerror=()=>finish(url);
+                    img.onload=()=>{
+                        if(settled)return;
+                        try{
+                            const w=img.naturalWidth,h=img.naturalHeight;
+                            if(w<32||h<32)return finish(url);
+                            const canvas=document.createElement('canvas');
+                            canvas.width=w;canvas.height=h;
+                            const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                            ctx.drawImage(img,0,0);
+                            const data=ctx.getImageData(0,0,w,h).data;
+                            const dark=(x,y)=>{const i=(y*w+x)*4;return data[i+3]>240 && Math.max(data[i],data[i+1],data[i+2])<=22};
+                            const row=y=>{let n=0;for(let x=0;x<w;x++)if(dark(x,y))n++;return n/w>=.98};
+                            const col=x=>{let n=0;for(let y=0;y<h;y++)if(dark(x,y))n++;return n/h>=.98};
+                            const scan=(length,test,reverse)=>{let n=0;while(n<Math.floor(length*.24)&&test(reverse?length-1-n:n))n++;return n>=2?n:0};
+                            let top=scan(h,row,false),bottom=scan(h,row,true),left=scan(w,col,false),right=scan(w,col,true);
+                            // Require paired, approximately symmetric bars to avoid cropping dark scenes.
+                            if(!top||!bottom||Math.abs(top-bottom)>Math.max(3,.35*Math.max(top,bottom)))top=bottom=0;
+                            if(!left||!right||Math.abs(left-right)>Math.max(3,.35*Math.max(left,right)))left=right=0;
+                            if(!(top||bottom||left||right))return finish(url);
+                            const cw=w-left-right,ch=h-top-bottom;
+                            const out=document.createElement('canvas');out.width=cw;out.height=ch;
+                            out.getContext('2d').drawImage(img,left,top,cw,ch,0,0,cw,ch);
+                            finish(out.toDataURL('image/jpeg',.94));
+                        }catch(e){finish(url)}
+                    };
+                    img.src=url;
+                });
+                b7CropCache.set(url,task);
+                if(b7CropCache.size>64)b7CropCache.delete(b7CropCache.keys().next().value);
+                return task;
+            }
             function b7Artwork(){
                 b7.shown=b7.wanted;
                 const id=b7.shown, record=byId('record'),cover=byId('recordCover'),preview=byId('songPreview');
                 byId('b7Art').hidden=!id;record.hidden=!id;
-                if(id){cover.onerror=()=>{if(b7.shown===id){record.hidden=true;byId('b7Art').hidden=true}};cover.src=getThumbnailUrl(id);preview.src=cover.src;}
+                if(id){
+                    const url=getThumbnailUrl(id);
+                    cover.onerror=()=>{if(b7.shown===id){if(cover.src!==url){cover.src=url;preview.src=url}else{record.hidden=true;byId('b7Art').hidden=true}}};
+                    cover.src=url;preview.src=url;
+                    b7CropThumbnail(url).then(src=>{
+                        if(b7.shown!==id||b7.wanted!==id||src===url)return;
+                        cover.src=src;preview.src=src;
+                    });
+                }
                 else{cover.removeAttribute('src');preview.removeAttribute('src')}
                 b7Draw(0);b7ResetAngle();
             }
@@ -963,7 +1013,6 @@ input[type=checkbox]{width:18px;height:18px}
                     byId('currentSong').textContent=song?.songName || '等待點歌';
                     const preview=byId('songPreview');
                     if(wanted){
-                        preview.src=getThumbnailUrl(wanted);
                         byId('b7Art').hidden=false;
                         preview.style.opacity='1';
                         preview.style.transform='none';
