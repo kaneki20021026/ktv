@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：88a72c18231c81b7b5214c192e019a3ce185f749
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=88a72c1
+- 最新功能提交：42090c2e3f42f9f21df216e01f8ac3086c5b42c0
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=42090c2
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -78,3 +78,6 @@
 
 ## 2026-12-16 補充更新（88a72c1）
 - 手機版（max-width:768px）隱藏頁首「大螢幕」按鈕，保留電腦版及原有全螢幕事件、YouTube 原生控制與其他 UI。僅修改一條手機版 CSS；語法檢查及 GitHub 回讀通過，尚未實際瀏覽器驗證。
+
+## 2026-12-16 補充更新（42090c2）
+- 手機及電腦共用的播放三角形 SVG 向右平移 2px，補償按鈕陰影造成的視覺偏差；暫停 Icon、按鈕大小、外框、陰影、播放事件均不變。JavaScript 語法檢查及 GitHub 回讀通過，尚未實際瀏覽器驗證。
