@@ -337,6 +337,17 @@ input[type=checkbox]{width:18px;height:18px}
   html,body,button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
   input:not([type="range"]),select,textarea{font-size:16px}
 }
+/* Hide desktop transport and remove the unused mobile timeline row. */
+@media(min-width:769px){
+  .deck{grid-template-columns:minmax(0,1fr) auto}
+  .deck .now{grid-column:auto}
+  .deck .transport,.deck #mobileVolumeControl{display:none!important}
+}
+@media(max-width:768px){
+  .deck{grid-template-rows:32px minmax(calc(var(--cover) - 32px),auto) auto}
+  .deck:has(.b7-art[hidden]){grid-template-rows:32px auto auto}
+  .deck #mobileVolumeControl{grid-row:4}
+}
     </style>
 </head>
 <body>
@@ -402,7 +413,7 @@ input[type=checkbox]{width:18px;height:18px}
         <div class="switches">
             <button id="toggleAutoplayBtn" class="switch">自動播放</button>
         </div>
-        <div class="timeline"><span id="currentTime">0:00</span><input id="position" type="range" min="0" max="1000" value="0" aria-label="播放進度"><span id="totalTime">0:00</span></div>
+        
         <div id="mobileVolumeControl" style="display:none"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><input aria-label="調整音量" type="range" min="0" max="100" value="100" id="mobileVolumeSlider"><output id="mobileVolumeValue">100</output></div>
     </section>
     <section class="card" id="fullLyricsSection">
@@ -1098,7 +1109,7 @@ input[type=checkbox]{width:18px;height:18px}
                 byId('mobileNextBtn').disabled = !song || AppState.currentSongIndex >= AppState.queue.length-1;
                 byId('mobilePlayPauseBtn').disabled = !song;
                 byId('mobileVolumeBtn').disabled = !song;
-                byId('position').disabled = !song;
+
                 if (byId('currentSong').dataset.url !== (song?.url || '')) {
                     b7Sync();
                     byId('currentSong').dataset.url = song?.url || '';
@@ -1152,14 +1163,7 @@ input[type=checkbox]{width:18px;height:18px}
             function updateMobileControlButtonsState() {
                 updateMobilePlayPauseButton();
             }
-            byId('position').oninput = event => {
-                const duration = AppState.player?.getDuration?.();
-                if (duration > 0) {
-                    const fraction = event.target.value / 1000;
-                    AppState.player.seekTo(fraction * duration, true);
-                    updateProgressBar(100 * fraction, fraction * duration, duration);
-                }
-            };
+
             function setVolume(value) {
                 if (!AppState.player || !AppState.player.setVolume) {
                     console.log('播放器尚未初始化');
@@ -1218,9 +1222,7 @@ input[type=checkbox]{width:18px;height:18px}
 
             function updateProgressBar(percentage, currentTime, duration) {
 
-                byId('position').value = Math.round(percentage*10);
-                byId('currentTime').textContent = formatTime(currentTime);
-                byId('totalTime').textContent = formatTime(duration);
+                // Playback timing remains available for synchronization; no visible timeline.
             }
             function formatTime(seconds) {
                 if (isNaN(seconds) || seconds < 0) return '0:00';
@@ -2661,7 +2663,7 @@ input[type=checkbox]{width:18px;height:18px}
                     width: '100%',
                     playerVars: {
                         'autoplay': 0,
-                        'controls': 1,
+                        'controls': 0,
                         'rel': 0,              // 關閉相關影片推薦
                         'showinfo': 0,         // 關閉影片資訊
                         'modestbranding': 1,   // 簡化 YouTube Logo
