@@ -340,7 +340,7 @@ input[type=checkbox]{width:18px;height:18px}
 /* Hide desktop transport and remove the unused mobile timeline row. */
 .desktop-now-heading,#currentChannel{display:none}
 @media(min-width:769px){
-  .deck{--cover:110px;--art-offset:14px;grid-template-columns:calc(var(--cover) + var(--art-offset)) minmax(0,1fr) auto;grid-template-rows:auto auto;gap:14px 20px;padding:14px 22px;align-items:center}
+  .deck{--cover:110px;--art-offset:0px;grid-template-columns:calc(var(--cover) + var(--art-offset)) minmax(0,1fr) auto;grid-template-rows:auto auto;gap:14px 20px;padding:14px 22px;align-items:center}
   .deck .desktop-now-heading{display:flex;grid-area:1/1/2/3}
   .deck .switches{grid-area:1/3;justify-content:flex-end}
   .deck .now{grid-area:2/2/3/-1;min-width:0}
@@ -355,8 +355,8 @@ input[type=checkbox]{width:18px;height:18px}
   .deck:has(.b7-art[hidden]) .now{grid-column:1/-1;margin-left:0;padding-left:0;transform:none}
   .deck .b7-art .song-preview{display:block;position:absolute;inset:0;width:100%;height:100%;aspect-ratio:1;object-fit:cover;margin:0;border-radius:6px;border:1px solid #36221955;box-shadow:2px 3px #b49d87,0 4px 8px #36221925;z-index:3}
   .deck .b7-art .album-art:not([hidden]){display:grid;place-items:center;position:absolute;inset:4.5%;width:91%;height:91%;z-index:2;opacity:0;transform:scale(.94);transition:none;border-radius:50%;background:repeating-radial-gradient(circle,#211914 0 2px,#49382e 2px 3px,#211914 3px 4px);border:2px solid #291c15;box-shadow:0 5px 9px #42271c3d}
-  .deck .album-art:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--paper);border:1px solid #39251c;box-shadow:none;z-index:1}
-  .deck .album-art img{width:33%;height:33%;position:absolute;top:33.5%;left:33.5%;object-fit:cover;border-radius:50%;border:1px solid #77543d;animation:record-spin 3.8s linear infinite paused}
+  .deck .album-art:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid #39251c;box-shadow:0 0 0 3px #ffcd82;z-index:1}
+  .deck .album-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;border-radius:50%;animation:record-spin 3.8s linear infinite paused}
   .deck .album-art.playing-record img{animation-play-state:running}
   #b7Needle{display:block;position:absolute;inset:0 auto auto 53%;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:7;opacity:0;transition:opacity .2s}
   #b7Needle.show{opacity:1}
