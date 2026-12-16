@@ -317,6 +317,11 @@ input[type=checkbox]{width:18px;height:18px}
  .deck .timeline,.deck #mobileVolumeControl{column-gap:10px}
 }
 @media(max-width:359px){.deck{column-gap:8px;padding-inline:8px}.deck .transport{gap:1px;padding-inline:2px}.deck .transport button{width:37px}.deck .transport .primary{width:45px;height:45px}.deck .switch{font-size:10px}}
+/* Prevent accidental double-tap zoom on mobile without disabling accessible pinch zoom. */
+@media (hover:none) and (pointer:coarse){
+  html,body,button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+  input:not([type="range"]),select,textarea{font-size:16px}
+}
     </style>
 </head>
 <body>
