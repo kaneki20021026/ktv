@@ -343,16 +343,23 @@ input[type=checkbox]{width:18px;height:18px}
   .deck{--cover:110px;--art-offset:0px;grid-template-columns:calc(var(--cover) + var(--art-offset)) minmax(0,1fr) auto;grid-template-rows:auto auto;gap:14px 20px;padding:14px 22px;align-items:center}
   .deck .desktop-now-heading{display:flex;grid-area:1/1/2/3}
   .deck .switches{grid-area:1/3;justify-content:flex-end}
-  .deck .now{grid-area:2/2/3/-1;min-width:0}
+  .deck .now{grid-area:2/2/3/3;min-width:0}
   .deck .now small{display:none}
   .deck .now h2{font-size:20px}
   .deck .now{display:block;margin-left:var(--record-reserve,0px);padding-left:8px;transform:translateY(-10px)}
   #currentChannel:not([hidden]){display:block;margin-top:4px;font-size:13px;font-weight:500;color:#77543d;overflow-wrap:anywhere}
-  .deck .transport,.deck #mobileVolumeControl{display:none!important}
+  .deck #mobileVolumeControl{display:none!important}
+  .deck .transport{display:flex;grid-area:2/3;align-items:center;justify-content:center;gap:3px;background:#fffaf0;border-radius:30px;padding:4px 7px;min-height:60px;margin:0}
+  .deck .transport button{width:44px;height:44px;min-height:44px;border:0;background:transparent;box-shadow:none;color:var(--ink);border-radius:50%;padding:0;justify-content:center}
+  .deck .transport .primary{width:50px;height:50px;background:var(--honey);border:1.5px solid var(--ink);box-shadow:1px 2px var(--ink)}
+  .deck .transport .icon{width:23px;height:23px}
+  .deck .transport .primary .icon{width:27px;height:27px}
+  .deck .transport button:active{background:var(--shade);box-shadow:inset 0 1px 4px #42200c22}
+  .deck #b7Repeat,.deck #mobileVolumeBtn{display:none!important}
   .deck .b7-art{display:block;position:relative;grid-area:2/1;margin-left:var(--art-offset);width:var(--cover);height:var(--cover);isolation:isolate;pointer-events:none}
   .deck .b7-art[hidden]{display:none}
   .deck:has(.b7-art[hidden]){grid-template-columns:0 minmax(0,1fr) auto;column-gap:0}
-  .deck:has(.b7-art[hidden]) .now{grid-column:1/-1;margin-left:0;padding-left:0;transform:none}
+  .deck:has(.b7-art[hidden]) .now{grid-column:1/3;margin-left:0;padding-left:0;transform:none}
   .deck .b7-art .song-preview{display:block;position:absolute;inset:0;width:100%;height:100%;aspect-ratio:1;object-fit:cover;margin:0;border-radius:6px;border:1px solid #36221955;box-shadow:2px 3px #b49d87,0 4px 8px #36221925;z-index:3}
   .deck .b7-art .album-art:not([hidden]){display:grid;place-items:center;position:absolute;inset:4.5%;width:91%;height:91%;z-index:2;opacity:0;transform:scale(.94);transition:none;border-radius:50%;background:repeating-radial-gradient(circle,#211914 0 2px,#49382e 2px 3px,#211914 3px 4px);border:2px solid #291c15;box-shadow:0 5px 9px #42271c3d}
   .deck .album-art:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid #39251c;box-shadow:0 0 0 3px #ffcd82;z-index:1}
@@ -2731,7 +2738,7 @@ input[type=checkbox]{width:18px;height:18px}
                     width: '100%',
                     playerVars: {
                         'autoplay': 0,
-                        'controls': 0,
+                        'controls': 1,
                         'rel': 0,              // 關閉相關影片推薦
                         'showinfo': 0,         // 關閉影片資訊
                         'modestbranding': 1,   // 簡化 YouTube Logo
