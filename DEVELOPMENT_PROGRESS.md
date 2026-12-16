@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：351946e3eb6d1759bb7a451feed4f45a078c883f
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=351946e
+- 最新功能提交：ff2f6267140dd5b44862317f01cf6c05733017dc
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=ff2f626
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -91,3 +91,9 @@
 ## 2026-12-16 更新（351946e）
 - 等待畫面使用新上傳 PNG 78F41770-B253-4EA0-963A-8E9BA5E9A497.png，移除混色及遮罩，保留背景與獨立按鈕排版。
 - B7 切歌後持續播放確認門檻由 1000ms 改為 500ms；其他同步間隔不變。語法及回讀通過，尚未驗證 PNG alpha 或實際播放。
+
+## 2026-12-16 更新（ff2f626）
+- 歌單固定高度：桌面 88dvh、手機 92dvh；三分頁內容獨立滾動，標題及分頁固定。
+- 四個 dialog 初始焦點改為標題，避免關閉按鈕自動高亮；點歌搜尋框不再自動聚焦，保留鍵盤焦點提示。
+- 前序更新：566cf44 放大等待圖片；30be2ec B7 持續播放確認改為 100ms。
+- 語法及回讀檢查通過，尚未實際瀏覽器驗證。
