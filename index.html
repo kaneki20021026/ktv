@@ -56,7 +56,7 @@ nav .primary{border:0;box-shadow:none}
 #player-container{position:relative;aspect-ratio:16/9;overflow:hidden;isolation:isolate;border-radius:14px;outline:var(--edge);background:#170f0b;container-type:size}
 #player,#welcome,.land{position:absolute;inset:0;width:100%;height:100%;border:0}
 #welcome{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:2cqh;padding:3cqh 4% 4cqh;background:radial-gradient(#bc87583d 1px,transparent 1.2px) 0 0/17px 17px,#f9efdf}
-#welcome .idle-art{display:block;width:100%;height:100%;min-height:0;max-width:88%;object-fit:contain;pointer-events:none;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse closest-side,#000 88%,transparent 100%)}
+#welcome .idle-art{display:block;width:100%;height:100%;min-height:0;max-width:88%;object-fit:contain;pointer-events:none}
 .land{z-index:0}
 .mascot{width:37cqh;height:35cqh;z-index:1;transform:rotate(-4deg);filter:drop-shadow(0 5px 0 #4c261848)}
 #welcome button{z-index:1;font-size:clamp(14px,3cqh,22px);padding: .68em 1.2em;background:var(--paper)}
@@ -416,7 +416,7 @@ input[type=checkbox]{width:18px;height:18px}
         <div id="player-container">
             <div id="player"></div>
             <div id="welcome">
-                <img class="idle-art" src="./544ED660-0F2B-4DAE-AA9C-3213B6E232F4.png" alt="暹羅貓坐在壓壞的唱片機上">
+                <img class="idle-art" src="./78F41770-B253-4EA0-963A-8E9BA5E9A497.png" alt="暹羅貓坐在壓壞的唱片機上">
                 <button class="primary" onclick="document.getElementById('addSongBtn').click()"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> 點第一首歌</button>
             </div>
             <div class="lyrics-section" id="lyricsSection"><div id="lyricsContainer"></div></div>
@@ -1231,7 +1231,7 @@ input[type=checkbox]{width:18px;height:18px}
                     b7Artwork();
                 }
                 if(ready&&b7.phase==='closed'){
-                    const remaining=b7.delay?1000-(performance.now()-b7.readySince):0;
+                    const remaining=b7.delay?500-(performance.now()-b7.readySince):0;
                     if(remaining>0){
                         if(!b7.waitTimer)b7.waitTimer=setTimeout(()=>{b7.waitTimer=0;b7Sync()},Math.ceil(remaining));
                         return;
