@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：42090c2e3f42f9f21df216e01f8ac3086c5b42c0
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=42090c2
+- 最新功能提交：b680c16d50b7fabd71cb7d3da8b1255972063668
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=b680c16
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -81,3 +81,6 @@
 
 ## 2026-12-16 補充更新（42090c2）
 - 手機及電腦共用的播放三角形 SVG 向右平移 2px，補償按鈕陰影造成的視覺偏差；暫停 Icon、按鈕大小、外框、陰影、播放事件均不變。JavaScript 語法檢查及 GitHub 回讀通過，尚未實際瀏覽器驗證。
+
+## 2026-12-16 補充更新（b680c16）
+- 等待點歌時，手機及電腦播放控制列的停用按鈕保持原色（opacity:1）；保留 disabled 行為，避免無歌時誤操作。有歌時的停用樣式及其他按鈕不變。JavaScript 語法檢查及 GitHub 回讀通過，尚未實際瀏覽器驗證。
