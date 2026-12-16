@@ -55,7 +55,8 @@ nav .primary{border:0;box-shadow:none}
 .player-section{position:relative;padding:8px;background:var(--shade)}
 #player-container{position:relative;aspect-ratio:16/9;overflow:hidden;isolation:isolate;border-radius:14px;outline:var(--edge);background:#170f0b;container-type:size}
 #player,#welcome,.land{position:absolute;inset:0;width:100%;height:100%;border:0}
-#welcome{display:grid;justify-items:center;align-content:center;gap:3cqh;background:#67311d}
+#welcome{display:grid;justify-items:center;align-content:end;padding-bottom:3cqh;background:#faf2e9}
+#welcome .idle-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .land{z-index:0}
 .mascot{width:37cqh;height:35cqh;z-index:1;transform:rotate(-4deg);filter:drop-shadow(0 5px 0 #4c261848)}
 #welcome button{z-index:1;font-size:clamp(14px,3cqh,22px);padding: .68em 1.2em;background:var(--paper)}
@@ -415,24 +416,7 @@ input[type=checkbox]{width:18px;height:18px}
         <div id="player-container">
             <div id="player"></div>
             <div id="welcome">
-                <svg class="land" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="sky" x2="0" y2="1">
-                            <stop stop-color="#913f2b"/><stop offset=".55" stop-color="#f4a35f"/><stop offset="1" stop-color="#ffdf97"/>
-                        </linearGradient>
-                        <path id="star" d="M0-14Q1-1 11 0Q1 2 0 14Q-2 1-11 0Q-1-1 0-14" fill="#ffe6a2"/>
-                    </defs>
-                    <rect width="1200" height="675" fill="url(#sky)"/>
-                    <circle cx="600" cy="325" r="250" fill="#ffefb1" opacity=".13"/>
-                    <circle cx="600" cy="325" r="210" fill="#ffe9ad"/>
-                    <g fill="#ffdaa1"><path d="M65 241q12-32 51-22q41-87 111-13q34-7 50 21q46-5 50 14Z"/><path d="M857 176q14-24 46-21q23-65 85-24q21 19 26 28q42-4 55 17Z"/></g>
-                    <use href="#star" x="340" y="130"/><use href="#star" x="795" y="74"/><use href="#star" x="900" y="303"/><use href="#star" x="87" y="92"/><use href="#star" x="1040" y="237"/>
-                    <path fill="#d07e48" d="M0 369Q140 224 370 388T790 360Q949 260 1200 388V675H0Z"/>
-                    <path fill="#994c30" d="M0 319Q161 346 380 440Q600 553 919 375T1200 321V675H0Z"/>
-                    <path fill="#663621" d="M0 404Q309 481 544 435T952 441T1200 391V675H0Z"/>
-                    <path fill="#42271c" d="M0 460Q320 415 597 512T1200 431V675H0Z"/>
-                </svg>
-                <svg class="mascot" viewBox="0 0 156 144" aria-hidden="true"><use href="#siam"/></svg>
+                <img class="idle-art" src="./544ED660-0F2B-4DAE-AA9C-3213B6E232F4.png" alt="暹羅貓坐在壓壞的唱片機上">
                 <button class="primary" onclick="document.getElementById('addSongBtn').click()"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> 點第一首歌</button>
             </div>
             <div class="lyrics-section" id="lyricsSection"><div id="lyricsContainer"></div></div>
