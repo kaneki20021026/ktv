@@ -91,10 +91,7 @@ nav .primary{border:0;box-shadow:none}
   width:fit-content;max-width:100%;margin-inline:auto;
 }
 @media(forced-colors:active){.lyrics-section .lyrics-line.active:not(.lyrics-countdown){color:CanvasText}}
-#qrCodeBtn img{width:38px;height:38px;border-radius:5px}
-#qrCodeBtn{padding-block:3px}
-@media(min-width:961px){#qrCodeBtn .icon{display:none}}
-@media(max-width:960px){#qrCodeBtn img{display:none}}
+
 .fake-fullscreen.idle .close-screen:hover{opacity:1}
 
 .deck{padding:16px 22px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-top:17px}
@@ -118,8 +115,10 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 #nextSongDisplay .empty-queue{grid-column:1/-1;padding:12px 0;text-align:left;border-top:1px dashed #af8d6d}
 #fullLyricsSection{padding:14px 22px}
 #fullLyricsContainer{position:relative;max-height:48vh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:10px 0}
-.full-lyric-line{font-size:18px;padding:9px;color:var(--muted);overflow-wrap:anywhere}
-.full-lyric-line.current{background:#ffe5ba;color:var(--ink);border-radius:12px;box-shadow:inset 4px 0 #a6521e}
+.full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei","Yuanti TC","LiHei Pro","STHeiti",Arial,sans-serif;font-size:18px;padding:9px;color:#fff;text-align:center;line-height:1.5;opacity:.6;transition:color .3s,opacity .3s;text-shadow:2px 2px 4px #000c,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;overflow-wrap:anywhere;white-space:pre-wrap}
+.full-lyric-line.current{color:#1B47C3;font-weight:600;opacity:1;background:none;border:none;box-shadow:none;text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,2px 2px 8px #0008}
+.full-lyric-line.past{color:#fff;opacity:.5;text-shadow:2px 2px 4px #000c,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
+.full-lyric-line.future{color:#fff;opacity:.8;font-weight:600;text-shadow:2px 2px 6px #000c,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
 /* Sheets */
 dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#26130799;backdrop-filter:blur(4px)}
@@ -158,8 +157,7 @@ input[type=checkbox]{width:18px;height:18px}
 #qrCodeModal .qr-brand{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 14px;color:var(--ink)}
 #qrCodeModal .qr-brand strong{font-size:24px;line-height:1.3}
 #qrCodeModal .qr-brand small{font-size:11px;letter-spacing:.22em;font-weight:800}
-#qrCodeModal .qr-cat{display:block;width:58px;height:54px}
-#qrCodeModal .qr-cat svg{width:100%;height:100%}
+
 #qrCodeModal .qr-frame{width:min(100%,252px);margin:0 auto;padding:9px;background:var(--honey);border:2px solid var(--ink);border-radius:17px;box-shadow:3px 4px var(--ink)}
 #qrCodeModal .qr-invite{font-weight:800;font-size:17px;margin:19px 0 5px}
 #qrCodeModal .qr-link{font-size:12px;color:var(--ink);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
@@ -399,7 +397,7 @@ input[type=checkbox]{width:18px;height:18px}
             <button id="addSongBtn" class="primary"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> 點歌</button>
             <button id="songListBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 歌單</button>
             <button id="controlPanelBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg> 控制台</button>
-            <button id="qrCodeBtn" aria-label="掃碼加入"><img src="SIAM_QR_Close_Fit.png" alt=""><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> <span>掃碼加入</span></button>
+            <button id="qrCodeBtn" aria-label="掃碼加入"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> <span>掃碼加入</span></button>
         </nav>
         <button class="expand" id="expandBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/></svg> 大螢幕</button>
     </header>
@@ -523,7 +521,7 @@ input[type=checkbox]{width:18px;height:18px}
 </dialog>
 <dialog id="qrCodeModal" aria-labelledby="qrTitle">
     <div class="heading"><h2 id="qrTitle"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> 掃碼加入</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
-    <div class="qr-brand"><span class="qr-cat" aria-hidden="true"></span><strong>暹羅唱房</strong><small>SIAM KTV</small></div>
+    <div class="qr-brand"><strong>暹羅唱房</strong><small>SIAM KTV</small></div>
     <div class="qr-frame"><img src="SIAM_QR_Close_Fit.png" alt="暹羅唱房正式網址 QR Code"></div>
     <p class="qr-invite">掃一掃，一起點歌！</p>
     <a class="qr-link" href="https://kaneki20021026.github.io/ktv/" target="_blank" rel="noopener">kaneki20021026.github.io/ktv/</a>
@@ -3458,8 +3456,6 @@ input[type=checkbox]{width:18px;height:18px}
             };
 
             qrCodeBtn.onclick = () => {
-                const cat=qrCodeModal.querySelector('.qr-cat');
-                if(cat&&!cat.firstChild){const logo=document.querySelector('header h1>svg');if(logo){const clone=logo.cloneNode(true);clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));clone.removeAttribute('id');clone.setAttribute('aria-hidden','true');cat.appendChild(clone)}}
                 qrCodeModal.showModal();
             };
 
