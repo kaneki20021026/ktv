@@ -292,8 +292,14 @@ input[type=checkbox]{width:18px;height:18px}
 }
 
 /* B7 mobile sleeve and capsule. Desktop remains unchanged. */
-#b7Repeat{display:none}
+#b7Repeat,#b7Needle{display:none}
 @media(max-width:768px){
+ #b7Needle{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:7;opacity:0;transition:opacity .2s}
+ #b7Needle.show{opacity:1}
+ #b7Needle .b7-wand{transform-origin:96px 13px;transform:rotate(-33deg);transition:transform .55s cubic-bezier(.2,.7,.3,1)}
+ #b7Needle.contact .b7-wand{transform:rotate(-14deg)}
+ #b7Needle.instant,#b7Needle.instant .b7-wand{transition:none!important}
+ @media(prefers-reduced-motion:reduce){#b7Needle,#b7Needle .b7-wand{transition:none}}
  .deck{--cover:clamp(83px,30vw,119px);padding:12px 11px 8px;border-radius:19px;grid-template-columns:var(--cover) minmax(0,1fr) auto;grid-template-rows:32px minmax(calc(var(--cover) - 32px),auto) auto auto;column-gap:12px;isolation:isolate}
  .deck .now small{margin:0;align-self:center}
  .deck .now h2{margin:0;position:relative;z-index:1;-webkit-line-clamp:4;line-height:1.45}
@@ -376,7 +382,7 @@ input[type=checkbox]{width:18px;height:18px}
         <button class="close-screen" id="fullscreenCloseBtn" aria-label="退出大螢幕"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6"/></svg> 退出</button>
     </section>
     <section class="deck card" aria-label="播放控制">
-        <div class="b7-art" id="b7Art" hidden><img id="songPreview" class="song-preview" alt=""><div class="album-art" id="record" aria-hidden="true" hidden><img id="recordCover" alt=""></div></div><div class="now"><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2></div>
+        <div class="b7-art" id="b7Art" hidden><img id="songPreview" class="song-preview" alt=""><div class="album-art" id="record" aria-hidden="true" hidden><img id="recordCover" alt=""></div><svg id="b7Needle" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-4 -3)"><circle cx="96" cy="13" r="7.5" fill="#ffc675" stroke="#362219" stroke-width="2"/><circle cx="96" cy="13" r="3" fill="#77543d"/><g class="b7-wand"><path d="M96 13L89 46 77 63" stroke="#362219" stroke-width="5.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 13L89 46 77 63" stroke="#e9bc80" stroke-width="2.8" fill="none" stroke-linecap="round"/><rect x="71" y="59" width="10" height="15" rx="2" transform="rotate(35 76 65)" fill="#77543d" stroke="#362219" stroke-width="1.5"/><path d="M72 72l-2 4" stroke="#362219" stroke-width="1.8"/></g></g></svg></div><div class="now"><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2></div>
         <div class="transport">
             <button id="b7Repeat" aria-label="循環播放：關閉"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M21 6H7a4 4 0 0 0-4 4v1m4 11-4-4 4-4M3 18h14a4 4 0 0 0 4-4v-1"/><text id="b7RepeatOne" x="12" y="15.4" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor" stroke="none" style="display:none">1</text></svg></button>
             <button id="mobilePrevBtn" aria-label="上一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
@@ -903,7 +909,15 @@ input[type=checkbox]{width:18px;height:18px}
                 panel.scrollTo({top: line.offsetTop - (panel.clientHeight-line.offsetHeight)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
             }
             // B7 visual state is independent of the shared player and queue.
-            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0,ending:false};
+            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0,ending:false,needleTimer:0};
+            function b7NeedleReset(){
+                clearTimeout(b7.needleTimer);b7.needleTimer=0;
+                const n=byId('b7Needle');n.classList.add('instant');n.classList.remove('show','contact');void n.getBoundingClientRect();n.classList.remove('instant');
+            }
+            function b7NeedleDelay(ms,fn){
+                clearTimeout(b7.needleTimer);
+                b7.needleTimer=setTimeout(()=>{b7.needleTimer=0;fn()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms);
+            }
             function b7Draw(p){
                 b7.p=Math.max(0,Math.min(1,p));
                 const t=b7.p*b7.p*(3-2*b7.p), mix=(a,b,v)=>a+(b-a)*Math.max(0,Math.min(1,v));
@@ -984,8 +998,15 @@ input[type=checkbox]{width:18px;height:18px}
                 else{cover.removeAttribute('src');preview.removeAttribute('src')}
                 b7Draw(0);b7ResetAngle();
             }
-            function b7Move(open){
+            function b7Move(open,afterNeedle=false){
                 cancelAnimationFrame(b7.frame);
+                const needle=byId('b7Needle'),mobile=matchMedia('(max-width:768px)').matches;
+                clearTimeout(b7.needleTimer);b7.needleTimer=0;
+                if(open)b7NeedleReset();
+                else if(!afterNeedle&&mobile&&needle.classList.contains('show')){
+                    b7.phase='needle-out';needle.classList.remove('contact');
+                    b7NeedleDelay(550,()=>{b7NeedleReset();b7Move(false,true)});return;
+                }else b7NeedleReset();
                 if(open){b7Draw(0);b7ResetAngle()}else byId('record').classList.remove('playing-record');
                 b7.phase=open?'opening':'closing';
                 const from=b7.p,to=open?1:0,start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1500*Math.abs(to-from);
@@ -994,7 +1015,10 @@ input[type=checkbox]{width:18px;height:18px}
                     b7Draw(from+(to-from)*t);
                     if(t<1){b7.frame=requestAnimationFrame(tick);return}
                     b7.frame=0;b7.phase=open?'spinning':'closed';
-                    if(open)byId('record').classList.add('playing-record');
+                    if(open&&mobile){
+                        b7.phase='needle-in';needle.classList.add('show');
+                        b7NeedleDelay(100,()=>{needle.classList.add('contact');b7NeedleDelay(550,()=>{b7.phase='spinning';byId('record').classList.add('playing-record');b7Sync()})});
+                    }else if(open)byId('record').classList.add('playing-record');
                     else{b7ResetAngle();if(b7.shown!==b7.wanted)b7Artwork()}
                     b7Sync();
                 }
@@ -1008,7 +1032,7 @@ input[type=checkbox]{width:18px;height:18px}
                     b7.wanted=wanted;
                     b7.ending=false;
                     cancelAnimationFrame(b7.frame);b7.frame=0;b7.phase='closed';
-                    b7Artwork();
+                    b7NeedleReset();b7Artwork();
                     // Update the visible sleeve and title immediately, independently of the old disc.
                     byId('currentSong').textContent=song?.songName || '等待點歌';
                     const preview=byId('songPreview');
@@ -1030,16 +1054,16 @@ input[type=checkbox]{width:18px;height:18px}
                 if(ready){
                     const player=AppState.player;
                     const duration=Number(player.getDuration?.()), position=Number(player.getCurrentTime?.());
-                    const nearEnd=b7.repeat!==2 && duration>0 && position>=0 && duration-position<=1.5;
+                    const nearEnd=b7.repeat!==2 && duration>0 && position>=0 && duration-position<=(matchMedia('(max-width:768px)').matches?2.1:1.5);
                     if(nearEnd){
                         b7.ending=true;
                         clearTimeout(b7.waitTimer);b7.waitTimer=0;
-                        if(b7.phase==='opening'||b7.phase==='spinning')b7Move(false);
+                        if(b7.phase==='opening'||b7.phase==='spinning'||b7.phase==='needle-in')b7Move(false);
                         return;
                     }
                     b7.ending=false;
                 }
-                if(b7.ending || b7.phase==='closing')return;
+                if(b7.ending || b7.phase==='closing'||b7.phase==='needle-out')return;
                 if(b7.shown!==b7.wanted){
                     if(b7.phase!=='closed'){b7Move(false);return}
                     b7Artwork();
@@ -1053,7 +1077,7 @@ input[type=checkbox]{width:18px;height:18px}
                     b7.delay=false;b7.readySince=null;
                     clearTimeout(b7.waitTimer);b7.waitTimer=0;
                     b7Move(true);
-                }else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'))b7Move(false);
+                }else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'||b7.phase==='needle-in'))b7Move(false);
             }
             function updateCurrentSong() {
                 const song = AppState.queue[AppState.currentSongIndex];
