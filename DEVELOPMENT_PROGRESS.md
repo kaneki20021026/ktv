@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：6d2043797ad9579ab911de574ed00ddcb16604fd
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=6d20437
+- 最新功能提交：f529f5cc5d341d9089242190ae1638cd7eccc2a8
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=f529f5c
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -62,3 +62,9 @@
 - 每次修改先讀取最新 index.html 與本文件，核對實際程式，僅修改指定範圍。
 - /html 先提供可操作預覽及多方案切換，未經明確要求不修改 GitHub。預覽應保留原主題及手機版設計，示範資料不等於正式功能。
 - 正式提交後提供帶 commit 短 SHA 的測試網址，並更新本文件，明確區分已完成與待測試事項。
+
+## 2026-12-16 補充更新（f529f5c）
+- 電腦掃碼加入按鈕改用原有 SVG 示意 Icon，移除按鈕 QR 縮圖；彈窗內正式 QR Code 保留。
+- 移除掃碼彈窗品牌文字上方的貓圖及複製 Logo 邏輯。
+- 參考歷史提交 b511059 的完整歌詞描邊：白字黑描邊、當前句藍字白描邊，移除黃色高亮背景及左側色條；保留目前 18px／手機 17px 字級及卡片排版，已唱句亦保留描邊以適應米色背景。
+- JavaScript 語法檢查通過，尚未實際瀏覽器驗證。
