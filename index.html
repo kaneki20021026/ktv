@@ -133,12 +133,12 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 @media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}
 /* Sheets */
 dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
-#songListModal{height:88dvh}
-#songListModal[open]{display:flex;flex-direction:column;overflow:hidden}
-#songListModal>.heading,#songListModal>.tab-navigation{flex:none}
-#songListModal>.tab-content.active{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#songListModal,#addSongModal{height:88dvh}
+#songListModal[open],#addSongModal[open]{display:flex;flex-direction:column;overflow:hidden}
+#songListModal>.heading,#songListModal>.tab-navigation,#addSongModal>.heading,#addSongModal>.tab-navigation{flex:none}
+#songListModal>.tab-content.active,#addSongModal>.add-song-tab-content.active{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 dialog>.heading h2:focus{outline:none}
-@media(max-width:768px){#songListModal{height:92dvh}}
+@media(max-width:768px){#songListModal,#addSongModal{height:92dvh}}
 dialog::backdrop{background:#26130799;backdrop-filter:blur(4px)}
 dialog>.heading{padding:16px 0;position:sticky;top:0;background:var(--paper);z-index:2}
 .tab-navigation,.actions{display:flex;border-radius:24px;padding:4px;background:var(--cream);gap:4px;margin-bottom:16px}
