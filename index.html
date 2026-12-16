@@ -981,7 +981,7 @@ input[type=checkbox]{width:18px;height:18px}
                     b7Artwork();
                 }
                 if(ready&&b7.phase==='closed'){
-                    const remaining=b7.delay?2000-(performance.now()-b7.readySince):0;
+                    const remaining=b7.delay?1500-(performance.now()-b7.readySince):0;
                     if(remaining>0){
                         if(!b7.waitTimer)b7.waitTimer=setTimeout(()=>{b7.waitTimer=0;b7Sync()},Math.ceil(remaining));
                         return;
