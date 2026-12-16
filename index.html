@@ -701,7 +701,7 @@ input[type=checkbox]{width:18px;height:18px}
                     initialQueueReady = true;
                     const data = snapshot.val();
                     if (data) {
-                        AppState.queue = data;
+                        AppState.queue = normalizeSongTitles(data);
                     } else {
                         AppState.queue = [];
                     }
@@ -713,7 +713,7 @@ input[type=checkbox]{width:18px;height:18px}
                 historyRef.on('value', (snapshot) => {
                     const data = snapshot.val();
                     if (data) {
-                        AppState.history = data;
+                        AppState.history = normalizeSongTitles(data);
                     } else {
                         AppState.history = [];
                     }
@@ -957,6 +957,21 @@ input[type=checkbox]{width:18px;height:18px}
             }
             initCaptions();
 
+            // Decode only entity tokens, never interpret a title as HTML markup.
+            function decodeTitle(value) {
+                const node = document.createElement('textarea');
+                return String(value ?? '').replace(/&(?:#[0-9]+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi, token => {
+                    node.innerHTML = token;
+                    return node.value;
+                });
+            }
+            function normalizeSongTitles(items) {
+                return Array.isArray(items) ? items.map(song => song && typeof song === 'object' ? {
+                    ...song,
+                    songName: decodeTitle(song.songName),
+                    ...(typeof song.channelTitle === 'string' ? {channelTitle: decodeTitle(song.channelTitle)} : {})
+                } : song) : items;
+            }
             function escapeText(value) {
                 const node = document.createElement('span');
                 node.textContent = String(value);
@@ -2789,7 +2804,7 @@ input[type=checkbox]{width:18px;height:18px}
                             console.log('📦 API Response data:', data);
 
                             if (data.items && data.items.length > 0) {
-                                const title = data.items[0].snippet.title;
+                                const title = decodeTitle(data.items[0].snippet.title);
                                 rememberChannel(videoId,data.items[0].snippet.channelTitle);
                                 console.log('✅ Successfully fetched from YouTube API:', title);
                                 return title;
@@ -2817,7 +2832,7 @@ input[type=checkbox]{width:18px;height:18px}
                         if (data.title) {
                             console.log('✅ Successfully fetched from oEmbed:', data.title);
                             rememberChannel(videoId,data.author_name);
-                            return data.title;
+                            return decodeTitle(data.title);
                         }
                     }
                 } catch (error) {
@@ -2835,7 +2850,7 @@ input[type=checkbox]{width:18px;height:18px}
                         if (data.title) {
                             console.log('✅ Successfully fetched from noembed:', data.title);
                             rememberChannel(videoId,data.author_name);
-                            return data.title;
+                            return decodeTitle(data.title);
                         }
                     }
                 } catch (error) {
@@ -3688,8 +3703,8 @@ input[type=checkbox]{width:18px;height:18px}
 
                 searchResults.innerHTML = items.map(item => {
                     const videoId = item.id.videoId;
-                    const title = escapeText(item.snippet.title);
-                    const channelTitle = escapeText(item.snippet.channelTitle);
+                    const title = escapeText(decodeTitle(item.snippet.title));
+                    const channelTitle = escapeText(decodeTitle(item.snippet.channelTitle));
                     const thumbnailUrl = item.snippet.thumbnails.medium.url;
                     const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
 
