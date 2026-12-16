@@ -338,7 +338,7 @@ input[type=checkbox]{width:18px;height:18px}
   input:not([type="range"]),select,textarea{font-size:16px}
 }
 /* Hide desktop transport and remove the unused mobile timeline row. */
-.desktop-now-heading{display:none}
+.desktop-now-heading,#currentChannel{display:none}
 @media(min-width:769px){
   .deck{--cover:90px;grid-template-columns:var(--cover) minmax(0,1fr) auto;grid-template-rows:auto auto;gap:14px 20px;padding:14px 22px;align-items:center}
   .deck .desktop-now-heading{display:flex;grid-area:1/1/2/3}
@@ -346,6 +346,9 @@ input[type=checkbox]{width:18px;height:18px}
   .deck .now{grid-area:2/2/3/-1;min-width:0}
   .deck .now small{display:none}
   .deck .now h2{font-size:18px}
+  .deck .now{display:block;margin-left:var(--record-reserve,0px)}
+  #currentChannel:not([hidden]){display:block;margin-top:4px;font-size:13px;font-weight:500;color:#77543d;overflow-wrap:anywhere}
+  #b7Needle{left:53%}
   .deck .transport,.deck #mobileVolumeControl{display:none!important}
   .deck .b7-art{display:block;position:relative;grid-area:2/1;width:var(--cover);height:var(--cover);isolation:isolate;pointer-events:none}
   .deck .b7-art[hidden]{display:none}
@@ -424,7 +427,7 @@ input[type=checkbox]{width:18px;height:18px}
     </section>
     <section class="deck card" aria-label="播放控制">
         <div class="desktop-now-heading heading"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 1 6 6M12 18a6 6 0 0 1-6-6"/></svg> 現正播放</h2></div>
-        <div class="b7-art" id="b7Art" hidden><img id="songPreview" class="song-preview" alt=""><div class="album-art" id="record" aria-hidden="true" hidden><img id="recordCover" alt=""></div><svg id="b7Needle" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-4 -3)"><circle cx="96" cy="13" r="7.5" fill="#ffc675" stroke="#362219" stroke-width="2"/><circle cx="96" cy="13" r="3" fill="#77543d"/><g class="b7-wand"><path d="M96 13L89 46 77 63" stroke="#362219" stroke-width="5.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 13L89 46 77 63" stroke="#e9bc80" stroke-width="2.8" fill="none" stroke-linecap="round"/><rect x="71" y="59" width="10" height="15" rx="2" transform="rotate(35 76 65)" fill="#77543d" stroke="#362219" stroke-width="1.5"/><path d="M72 72l-2 4" stroke="#362219" stroke-width="1.8"/></g></g></svg></div><div class="now"><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2></div>
+        <div class="b7-art" id="b7Art" hidden><img id="songPreview" class="song-preview" alt=""><div class="album-art" id="record" aria-hidden="true" hidden><img id="recordCover" alt=""></div><svg id="b7Needle" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-4 -3)"><circle cx="96" cy="13" r="7.5" fill="#ffc675" stroke="#362219" stroke-width="2"/><circle cx="96" cy="13" r="3" fill="#77543d"/><g class="b7-wand"><path d="M96 13L89 46 77 63" stroke="#362219" stroke-width="5.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 13L89 46 77 63" stroke="#e9bc80" stroke-width="2.8" fill="none" stroke-linecap="round"/><rect x="71" y="59" width="10" height="15" rx="2" transform="rotate(35 76 65)" fill="#77543d" stroke="#362219" stroke-width="1.5"/><path d="M72 72l-2 4" stroke="#362219" stroke-width="1.8"/></g></g></svg></div><div class="now"><small>現正播放</small><h2 id="currentSong" aria-live="polite">等待點歌</h2><div id="currentChannel" hidden></div></div>
         <div class="transport">
             <button id="b7Repeat" aria-label="循環播放：關閉"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M21 6H7a4 4 0 0 0-4 4v1m4 11-4-4 4-4M3 18h14a4 4 0 0 0 4-4v-1"/><text id="b7RepeatOne" x="12" y="15.4" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor" stroke="none" style="display:none">1</text></svg></button>
             <button id="mobilePrevBtn" aria-label="上一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
@@ -969,12 +972,20 @@ input[type=checkbox]{width:18px;height:18px}
                 const scale=t<.48?mix(.94,.98,t/.48):t<.62?.98:mix(.98,1.06,(t-.62)/.38);
                 const f=Math.max(0,Math.min(1,(t-.39)/.38));
                 const record=byId('record'),preview=byId('songPreview');
+                if(matchMedia('(min-width:769px)').matches){
+                    record.style.transform='translateX('+(55*t)+'%) scale('+(0.94+0.06*t)+')';
+                    record.style.opacity=Math.min(1,t/.12);
+                    preview.style.transform='none';preview.style.opacity='1';
+                    record.closest('.deck').style.setProperty('--record-reserve',(49*t)+'px');
+                    return;
+                }
                 record.style.transform='translateX('+x+'%) scale('+scale+')';
                 record.style.opacity=Math.min(1,t/.12);
                 preview.style.transform='translateX('+(-24*f)+'%) scale('+(1-.12*f)+')';
                 preview.style.opacity=b7.shown!==b7.wanted && b7.wanted?1:1-f;
                 if(b7.shown!==b7.wanted && b7.wanted)preview.style.transform='none';
             }
+            matchMedia("(min-width:769px)").addEventListener("change",()=>b7Draw(b7.p));
             function b7ResetAngle(){
                 const img=byId('recordCover');
                 byId('record').classList.remove('playing-record');
@@ -1078,6 +1089,7 @@ input[type=checkbox]{width:18px;height:18px}
                     b7NeedleReset();b7Artwork();
                     // Update the visible sleeve and title immediately, independently of the old disc.
                     byId('currentSong').textContent=song?.songName || '等待點歌';
+                    updateCurrentChannel(song);
                     const preview=byId('songPreview');
                     if(wanted){
                         byId('b7Art').hidden=false;
@@ -1122,10 +1134,42 @@ input[type=checkbox]{width:18px;height:18px}
                     b7Move(true);
                 }else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'||b7.phase==='needle-in'))b7Move(false);
             }
+            const channelCache=new Map(), channelPending=new Map();
+            function rememberChannel(id,name){
+                if(id&&typeof name==='string'&&name.trim()){
+                    channelCache.set(id,name.trim());
+                    if(channelCache.size>256)channelCache.delete(channelCache.keys().next().value);
+                }
+            }
+            function updateCurrentChannel(song){
+                const el=byId('currentChannel'),id=song&&extractVideoId(song.url);
+                el.dataset.video=id||'';
+                const known=song?.channelTitle||channelCache.get(id)||'';
+                el.textContent=known;el.hidden=!known;
+                if(!id||known)return;
+                if(!channelPending.has(id)){
+                    const task=(async()=>{
+                        try{
+                            if(YOUTUBE_API_KEY&&YOUTUBE_API_KEY!=="YOUR-API-KEY"){
+                                const res=await fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet&id='+encodeURIComponent(id)+'&key='+encodeURIComponent(YOUTUBE_API_KEY));
+                                if(res.ok){const data=await res.json();const name=data.items?.[0]?.snippet?.channelTitle;if(name)return name}
+                            }
+                        }catch(e){}
+                        for(const base of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){
+                            try{const res=await fetch(base+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(res.ok){const data=await res.json();if(data.author_name)return data.author_name}}catch(e){}
+                        }
+                        return '';
+                    })().then(name=>{rememberChannel(id,name);return name});
+                    channelPending.set(id,task);
+                    task.then(name=>{if(name)channelPending.delete(id);else setTimeout(()=>channelPending.delete(id),60000)});
+                }
+                channelPending.get(id).then(name=>{if(el.dataset.video===id&&name){el.textContent=name;el.hidden=false}});
+            }
             function updateCurrentSong() {
                 const song = AppState.queue[AppState.currentSongIndex];
                 byId('welcome').hidden = Boolean(song);
                 byId('currentSong').textContent = song?.songName || '等待點歌';
+                updateCurrentChannel(song);
                 byId('mobilePrevBtn').disabled = AppState.currentSongIndex <= 0;
                 byId('mobileNextBtn').disabled = !song || AppState.currentSongIndex >= AppState.queue.length-1;
                 byId('mobilePlayPauseBtn').disabled = !song;
@@ -1583,6 +1627,7 @@ input[type=checkbox]{width:18px;height:18px}
                     // 添加到本地數組開頭（最新的在前面）
                     const newHistoryItem = {
                         songName: song.songName,
+                        ...(song.channelTitle?{channelTitle:song.channelTitle}:{}),
                         url: song.url,
                         addedAt: new Date().toISOString()
                     };
@@ -2623,6 +2668,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                             if (data.items && data.items.length > 0) {
                                 const title = data.items[0].snippet.title;
+                                rememberChannel(videoId,data.items[0].snippet.channelTitle);
                                 console.log('✅ Successfully fetched from YouTube API:', title);
                                 return title;
                             } else {
@@ -2648,6 +2694,7 @@ input[type=checkbox]{width:18px;height:18px}
                         const data = await response.json();
                         if (data.title) {
                             console.log('✅ Successfully fetched from oEmbed:', data.title);
+                            rememberChannel(videoId,data.author_name);
                             return data.title;
                         }
                     }
@@ -2665,6 +2712,7 @@ input[type=checkbox]{width:18px;height:18px}
                         const data = await response.json();
                         if (data.title) {
                             console.log('✅ Successfully fetched from noembed:', data.title);
+                            rememberChannel(videoId,data.author_name);
                             return data.title;
                         }
                     }
@@ -3029,6 +3077,8 @@ input[type=checkbox]{width:18px;height:18px}
 
             // 添加歌曲
             async function addSong(songData, fromSearch = false, fromHistory = false) {
+                const channel=channelCache.get(extractVideoId(songData.url));
+                if(channel&&!songData.channelTitle)songData.channelTitle=channel;
                 AppState.queue.push(songData);
 
                 // 添加到歷史記錄
@@ -3524,7 +3574,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
 
                     // 移除「已存在」檢查，允許同一首歌加入多次
-                    const buttonHTML = `<button class="search-result-add-btn" data-video-id="${videoId}" data-video-url="${videoUrl}" data-video-title="${title}">＋ 加入</button>`;
+                    const buttonHTML = `<button class="search-result-add-btn" data-video-id="${videoId}" data-video-url="${videoUrl}" data-video-title="${title}" data-channel-title="${channelTitle}">＋ 加入</button>`;
 
                     return `
                         <div class="search-result-item">
@@ -3585,6 +3635,7 @@ input[type=checkbox]{width:18px;height:18px}
                     // 等待歌曲添加完成
                     await addSong({
                         songName: title,
+                        channelTitle: button.getAttribute("data-channel-title") || "",
                         url: url,
                         addedAt: new Date().toISOString()
                     }, true); // 傳遞 fromSearch = true
