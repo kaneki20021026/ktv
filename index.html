@@ -684,6 +684,7 @@ input[type=checkbox]{width:18px;height:18px}
                     if (index !== null && index !== AppState.currentSongIndex) {
                         const oldIndex = AppState.currentSongIndex;
                         AppState.currentSongIndex = index;
+                        b7Sync();
 
                         // 如果索引改變且播放器已準備好，載入新歌曲
                         if (oldIndex !== index && AppState.currentSongIndex >= 0 && AppState.currentSongIndex < AppState.queue.length) {
@@ -908,7 +909,8 @@ input[type=checkbox]{width:18px;height:18px}
                 record.style.transform='translateX('+x+'%) scale('+scale+')';
                 record.style.opacity=Math.min(1,t/.12);
                 preview.style.transform='translateX('+(-24*f)+'%) scale('+(1-.12*f)+')';
-                preview.style.opacity=1-f;
+                preview.style.opacity=b7.shown!==b7.wanted && b7.wanted?1:1-f;
+                if(b7.shown!==b7.wanted && b7.wanted)preview.style.transform='none';
             }
             function b7ResetAngle(){
                 const img=byId('recordCover');
@@ -949,6 +951,15 @@ input[type=checkbox]{width:18px;height:18px}
                 if(wanted!==b7.wanted){
                     b7.delay=!!wanted && !!b7.wanted;
                     b7.wanted=wanted;
+                    // Update the visible sleeve and title immediately, independently of the old disc.
+                    byId('currentSong').textContent=song?.songName || '等待點歌';
+                    const preview=byId('songPreview');
+                    if(wanted){
+                        preview.src=getThumbnailUrl(wanted);
+                        byId('b7Art').hidden=false;
+                        preview.style.opacity='1';
+                        preview.style.transform='none';
+                    }else preview.removeAttribute('src');
                     b7.readySince=null;
                     clearTimeout(b7.waitTimer);b7.waitTimer=0;
                 }
@@ -2966,6 +2977,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 console.log('🎵 playSong called with index:', index);
                 AppState.currentSongIndex = index;
+                b7Sync();
                 const song = AppState.queue[index];
                 const videoId = extractVideoId(song.url);
 
