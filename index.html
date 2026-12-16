@@ -133,6 +133,12 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 @media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}
 /* Sheets */
 dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
+#songListModal{height:88dvh}
+#songListModal[open]{display:flex;flex-direction:column;overflow:hidden}
+#songListModal>.heading,#songListModal>.tab-navigation{flex:none}
+#songListModal>.tab-content.active{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+dialog>.heading h2:focus{outline:none}
+@media(max-width:768px){#songListModal{height:92dvh}}
 dialog::backdrop{background:#26130799;backdrop-filter:blur(4px)}
 dialog>.heading{padding:16px 0;position:sticky;top:0;background:var(--paper);z-index:2}
 .tab-navigation,.actions{display:flex;border-radius:24px;padding:4px;background:var(--cream);gap:4px;margin-bottom:16px}
@@ -449,14 +455,14 @@ input[type=checkbox]{width:18px;height:18px}
     </section>
 </main>
 <dialog id="addSongModal" aria-labelledby="addTitle">
-    <div class="heading"><h2 id="addTitle"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg> 點歌</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+    <div class="heading"><h2 id="addTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg> 點歌</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
     <div class="tab-navigation">
         <button class="tab-btn active" data-tab="search" id="searchTabBtn">搜尋影片</button>
         <button class="tab-btn" data-tab="url" id="urlTabBtn">貼上連結</button>
     </div>
     <div id="searchTabContent" class="add-song-tab-content active">
         <div class="search-line">
-            <input type="search" id="searchInput" placeholder="歌名、歌手或關鍵字" aria-label="搜尋 YouTube" autofocus>
+            <input type="search" id="searchInput" placeholder="歌名、歌手或關鍵字" aria-label="搜尋 YouTube">
             <button id="searchBtn" class="primary"><span id="searchBtnText">搜尋</span></button>
         </div>
         <div id="searchResults" aria-live="polite"><div class="hint">搜尋 YouTube，選擇想唱的歌曲</div></div>
@@ -475,7 +481,7 @@ input[type=checkbox]{width:18px;height:18px}
     </div>
 </dialog>
 <dialog id="songListModal" aria-labelledby="listTitle">
-    <div class="heading"><h2 id="listTitle"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 歌單</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+    <div class="heading"><h2 id="listTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 歌單</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
     <div class="tab-navigation">
         <button class="tab-btn active" data-tab="queue">待唱 <span id="queueCount">0</span></button>
         <button class="tab-btn" data-tab="all">全部 <span id="allSongsCount">0</span></button>
@@ -489,7 +495,7 @@ input[type=checkbox]{width:18px;height:18px}
     </div>
 </dialog>
 <dialog id="controlModal" aria-labelledby="controlTitle">
-    <div class="heading"><h2 id="controlTitle"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg> 控制台</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+    <div class="heading"><h2 id="controlTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg> 控制台</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
     <div class="summary"><div id="controlThumbnail"></div><div><small>現正播放</small><h3 id="controlCurrentSong">等待點歌</h3></div></div>
     <div class="actions">
         <button id="prevBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg> 上一首</button><button id="nextBtn">下一首 <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
@@ -514,7 +520,7 @@ input[type=checkbox]{width:18px;height:18px}
     <button class="danger" id="clearQueueBtn">清空排隊列表</button>
 </dialog>
 <dialog id="qrCodeModal" aria-labelledby="qrTitle">
-    <div class="heading"><h2 id="qrTitle"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> 掃碼加入</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+    <div class="heading"><h2 id="qrTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> 掃碼加入</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
     <div class="qr-brand"><strong>暹羅唱房</strong><small>SIAM KTV</small></div>
     <div class="qr-frame"><img src="SIAM_QR_Close_Fit.png" alt="暹羅唱房正式網址 QR Code"></div>
     <p class="qr-invite">掃一掃，一起點歌！</p>
