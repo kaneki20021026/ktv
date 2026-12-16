@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：b680c16d50b7fabd71cb7d3da8b1255972063668
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=b680c16
+- 最新功能提交：52be81b4bb31ad18f01ce31db0b471b215c3f85c
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=52be81b
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -84,3 +84,6 @@
 
 ## 2026-12-16 補充更新（b680c16）
 - 等待點歌時，手機及電腦播放控制列的停用按鈕保持原色（opacity:1）；保留 disabled 行為，避免無歌時誤操作。有歌時的停用樣式及其他按鈕不變。JavaScript 語法檢查及 GitHub 回讀通過，尚未實際瀏覽器驗證。
+
+## 2026-12-16 等待畫面更新（52be81b）
+- 使用使用者上傳的 544ED660-0F2B-4DAE-AA9C-3213B6E232F4.png 替換等待畫面舊插畫，object-fit:contain，保留點第一首歌按鈕及原有歌曲狀態切換。語法及回讀檢查通過，尚未實際瀏覽器驗證。
