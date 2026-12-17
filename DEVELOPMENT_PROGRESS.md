@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：ae476359026d6c2ff458111b8c60799cb616563a
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=ae47635
+- 最新功能提交：5640d68ebf3bb66c4a83219b85df6d566f07d5b2
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=5640d68
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -227,3 +227,7 @@
 - 採用最新預覽：中文下移4 SVG單位（基線47），KTV字距-9（字母中心-29/0/29），大小100%，17度斜體，中文黑描邊3.5。
 - 光碟半徑62/5，中心孔15/1.75，中心105/56。保留原碰撞、變色、黑背景及載入邏輯。
 - 增加專用CSS避免既有文字stroke覆蓋中文黑描邊。JS語法及GitHub回讀通過，未實機或部署驗證。
+
+
+## DVD 可見邊界碰撞修正（5640d68）
+- 以 SVG getBBox 及 viewBox 縮放計算四邊碰撞，排除透明留白；保留 Logo、速度、顏色及其他功能。getBBox 預設不含描邊，可能有細微差異。JS 語法及回讀通過，未實機驗證。
