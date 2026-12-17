@@ -116,3 +116,8 @@
 - Previous production commit `42859be`: individual upcoming song cards use `#fffbf1`.
 - UI commit `7184d53dca260106e6fc664e912c75d608b8ee1e`: mobile-only (max-width 768px) paper background behind the existing artwork/title grid row, using a non-interactive grid pseudo-element with 11px radius; controls and volume remain on the original cream background. Complete lyrics container uses paper background and 11px radius, with no added border or shadow. Upcoming queue remains unchanged (no shared paper content area).
 - Existing HTML, JavaScript, animation and desktop CSS unchanged. Existing mobile channel visibility retained. Source diff checked; live browser/iOS and Firebase playback regression tests remain pending.
+
+## 2026-12-17 A2.1 方案 B 均衡留白（8f02fc8）
+- 手機版現正播放：標題下方 8px、唱片上下 10px、控制列間距 16px；米白區與完整歌詞區統一左右 inset 2px（相對卡片原有 padding），完整歌詞較前版增加 4px 左右外距。現正播放為對齊歌詞區，實際左右外距較 A2 增加 8px，而非預覽的 4px。
+- 完整歌詞標題下方 10px，保留 11px 圓角、原有歌詞描邊及滾動邏輯。接下來、電腦版、HTML、JavaScript、Firebase 不變。
+- 尚未實際驗證手機瀏覽器排版、唱片動畫及 GitHub Pages 部署。
