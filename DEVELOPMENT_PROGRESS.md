@@ -110,3 +110,9 @@
 - 838a821：依使用者要求將 index.html 完整還原至 1bd1ef3281935da046774de570155b9ced07cbf5，內容 SHA ac4becdb55f5e0d70d67ba756099ac5fdcf9f413 完全一致。保留 Git 歷史，未修改 Firebase 或其他資產。
 - 現行手機版：所有卡片奶油色背景，不設新增米白內框；保留五鍵控制、G3-D 推桿、44px 音量區及原有唱片動畫。電腦版保持原樣。
 - 驗證：還原檔案 SHA 一致、inline JavaScript 語法通過。尚未實際驗證 GitHub Pages 部署、iPhone 播放、歌詞同步及跨裝置行為。
+
+
+### 2026-12-17 — Mobile A2 card separation
+- Previous production commit `42859be`: individual upcoming song cards use `#fffbf1`.
+- UI commit `7184d53dca260106e6fc664e912c75d608b8ee1e`: mobile-only (max-width 768px) paper background behind the existing artwork/title grid row, using a non-interactive grid pseudo-element with 11px radius; controls and volume remain on the original cream background. Complete lyrics container uses paper background and 11px radius, with no added border or shadow. Upcoming queue remains unchanged (no shared paper content area).
+- Existing HTML, JavaScript, animation and desktop CSS unchanged. Existing mobile channel visibility retained. Source diff checked; live browser/iOS and Firebase playback regression tests remain pending.
