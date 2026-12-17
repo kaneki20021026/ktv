@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：7858d2b93ea531889c8db85afe7c11b3b7914691
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=7858d2b
+- 最新功能提交：e09dc5df7b71a56a85ccad98170cc784c3544011
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=e09dc5d
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -177,3 +177,10 @@
 - 功能提交：7858d2b93ea531889c8db85afe7c11b3b7914691。
 - 直接 clone header h1 svg，保留原圖路徑、顏色及 156×144 viewBox；置中於 180×180 米白色 #fffbf1 SVG 封套，左右 12、上下 18 單位留白，完整比例不裁切。
 - 僅替換 b7IdleSleeve，黑膠及其他功能不變。JavaScript 語法檢查通過，尚未實機驗證及確認 Pages 部署。
+
+
+### 2026-12-17 — 黑膠反光移除及 DVD 文字縮小
+- 功能提交：e09dc5df7b71a56a85ccad98170cc784c3544011。
+- 移除待機黑膠 SVG 的兩側扇形反光 path，保留黑膠底色、紋理、中心、外圈文字及旋轉。
+- DVD 文字群組以 (105,45) 為中心縮放至 85%，保留原斜體及壓縮比例；CD 橢圓、Logo 容器、反彈轉色動畫不變。
+- 已通過 JavaScript 語法檢查，尚未實機驗證及確認 Pages 部署。
