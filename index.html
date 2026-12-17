@@ -419,7 +419,8 @@ input[type=checkbox]{width:18px;height:18px}
   .deck #b7Needle{left:53%}
   .deck:has(.b7-art[hidden]) .now h2{max-width:none;width:auto;transform:none;clip-path:none}
   .deck .album-art:after{box-shadow:0 0 0 3px #fffbf1}
-  .deck:has(.album-art:not([hidden])) .song-preview,.deck .b7-art .song-preview{box-shadow:2px 3px #362219}
+  .deck:has(.album-art:not([hidden])) .song-preview,.deck .b7-art .song-preview{box-shadow:none}
+  .deck .b7-art:not([hidden])::before{content:"";position:absolute;inset:0;border-radius:6px;background:#362219;transform:translate(2px,3px);z-index:1;pointer-events:none}
   .deck .now small{display:flex;align-items:center;gap:6px}
   .deck .now small .icon{width:20px;height:20px;flex:none}
 }
