@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：d5f389b9217e803fc877e5c58b1e6f9447b9abd9
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=d5f389b
+- 最新功能提交：b97b3e2e8c91368956646e2a63232173972ed92c
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=b97b3e2
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -190,3 +190,9 @@
 - 按互動預覽替換共用 b7IdleSleeve 為奶油白錄音帶 SVG：暖米色背景 #f1dfbf、奶油白帶身 #fffbf1、香檳金標籤 #e4c18d、雙轉軸及 SIAM / C90 / SIDE A / STEREO CASSETTE 字樣。
 - 僅替換無歌曲時的方形封套圖像；保留頁首暹羅貓、黑膠、唱針、動畫、排版、控制及資料同步。無新增外部資源。
 - inline JavaScript 語法檢查及 GitHub index.html 回讀一致；尚未實際瀏覽器或部署驗證。
+
+
+## 2026-12-17 完整歌詞待機提示及穩定高度（b97b3e2）
+- 未點歌提示「點歌後會在這裡顯示歌詞」重用 full-lyrics-not-found 置中樣式，水平及垂直置中。
+- 手機完整歌詞高度及最大高度由 38dvh 改為 38svh（38vh 相容回退），避免瀏覽器工具列收合造成動態高度變化；桌面 48vh 不變。
+- 保留歌詞滾動、同步、字級及自動跟隨；未修改其他功能或資料。inline JavaScript 語法及 GitHub 回讀通過；尚未實機驗證滑動問題是否完全解決。
