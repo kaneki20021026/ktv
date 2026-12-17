@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：72c14671d92161ecaf108ac1d9c48e29780e198d
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=72c1467
+- 最新功能提交：6726662b9a6d94d71161928e66f5d9c2fe053b27
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=6726662
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -212,3 +212,9 @@
 - 初始 b7-loading 隱藏未就緒的歌名及封套，手機保留正常內容列高度；Firebase queue/index 均就緒後同步封套再解除隱藏。
 - 無封套時修正歌名寬度及 inline-size containment，避免文字擠成直列。正常播放及待機設計不變。
 - JavaScript 語法及 GitHub 回讀通過，尚未實機驗證慢速載入。
+
+
+## 2026-12-17 彈跳暹羅貓 Loading M（6726662）
+- 原有頁首貓咪 SVG 路徑複製至獨立載入區，加入彈跳、搖尾、眨眼、口水伸縮及三點動畫，保留原 Logo。
+- 沿用 b7-loading 及 Firebase queue/index 就緒判斷，無固定等待時間；手機維持既有內容列高度，桌面載入區最低110px，支援 reduced motion。
+- 正常封套、播放及資料不變；JavaScript 語法及 GitHub 回讀通過，尚未實機或部署驗證。
