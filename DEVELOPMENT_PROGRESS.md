@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：284aba1905688381f8480d33fec2769f894897cb
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=284aba1
+- 最新功能提交：72c14671d92161ecaf108ac1d9c48e29780e198d
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=72c1467
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -206,3 +206,9 @@
 ## 2026-12-17 DVD 待機文字縮小（284aba1）
 - 「點歌啦契弟」文字以現有尺寸再縮小 30%，SVG scale(.85) 改為 scale(.595)，保留中心縮放基準、CD 尺寸、顏色及反彈動畫。
 - JavaScript 語法及 GitHub 回讀通過，尚未實際瀏覽器驗證。
+
+
+## 2026-12-17 現正播放初始載入修正（72c1467）
+- 初始 b7-loading 隱藏未就緒的歌名及封套，手機保留正常內容列高度；Firebase queue/index 均就緒後同步封套再解除隱藏。
+- 無封套時修正歌名寬度及 inline-size containment，避免文字擠成直列。正常播放及待機設計不變。
+- JavaScript 語法及 GitHub 回讀通過，尚未實機驗證慢速載入。
