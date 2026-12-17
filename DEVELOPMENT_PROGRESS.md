@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：e09dc5df7b71a56a85ccad98170cc784c3544011
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=e09dc5d
+- 最新功能提交：d5f389b9217e803fc877e5c58b1e6f9447b9abd9
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=d5f389b
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -184,3 +184,9 @@
 - 移除待機黑膠 SVG 的兩側扇形反光 path，保留黑膠底色、紋理、中心、外圈文字及旋轉。
 - DVD 文字群組以 (105,45) 為中心縮放至 85%，保留原斜體及壓縮比例；CD 橢圓、Logo 容器、反彈轉色動畫不變。
 - 已通過 JavaScript 語法檢查，尚未實機驗證及確認 Pages 部署。
+
+
+## 2026-12-17 待機封套方案 S（d5f389b）
+- 按互動預覽替換共用 b7IdleSleeve 為奶油白錄音帶 SVG：暖米色背景 #f1dfbf、奶油白帶身 #fffbf1、香檳金標籤 #e4c18d、雙轉軸及 SIAM / C90 / SIDE A / STEREO CASSETTE 字樣。
+- 僅替換無歌曲時的方形封套圖像；保留頁首暹羅貓、黑膠、唱針、動畫、排版、控制及資料同步。無新增外部資源。
+- inline JavaScript 語法檢查及 GitHub index.html 回讀一致；尚未實際瀏覽器或部署驗證。
