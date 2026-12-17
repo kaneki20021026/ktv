@@ -129,7 +129,7 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 #nextSongDisplay h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #nextSongDisplay .empty-queue{grid-column:1/-1;padding:12px 0;text-align:left;border-top:1px dashed #af8d6d}
 #fullLyricsSection{padding:14px 22px}
-#fullLyricsContainer{position:relative;max-height:48vh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:10px 0}
+#fullLyricsContainer{position:relative;box-sizing:border-box;height:48vh;max-height:48vh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:10px 0}
 /* Complete lyrics: approved scheme B, independent outline and fill. */
 #fullLyricsContainer{margin-inline:-12px}
 .full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--full-base,18px);font-weight:600;padding:10px 0;color:#fff;--full-fill:#fff;text-align:center;line-height:1.4;opacity:.9;transition:font-size .24s ease,opacity .25s;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -317,7 +317,7 @@ input[type=checkbox]{width:18px;height:18px}
   .album-art.playing-record{transform:scale(1.2);box-shadow:0 7px 12px #42271c42}
   .album-art.playing-record img{animation-play-state:running}
   @keyframes record-spin{to{transform:rotate(360deg)}}
-  #fullLyricsContainer{max-height:38dvh}
+  #fullLyricsContainer{height:38dvh;max-height:38dvh}
 }
 @media(max-width:389px){
   .deck .transport button{width:44px;height:44px}
