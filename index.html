@@ -996,7 +996,7 @@ input[type=checkbox]{width:18px;height:18px}
                 const lines = AppState.lyrics.current;
                 const container = byId('lyricsContainer');
                 const countdown = lines[index]?.isCountdown;
-                const remaining = countdown ? Math.max(0, lines[index+1].time - time) : 0;
+                const remaining = countdown ? Math.max(0, (lines[index+1]?.time ?? time) - time) : 0;
                 container.querySelectorAll('.caption-dot').forEach(dot => {
                     const done = !countdown || remaining <= Number(dot.dataset.dot);
                     const value = done ? '1' : '0';
@@ -1701,9 +1701,9 @@ input[type=checkbox]{width:18px;height:18px}
                     }
                 }
 
-                shadeCaption(newIndex, adjustedTime);
+                try { shadeCaption(newIndex, adjustedTime); } catch (error) { console.warn('Caption paint:', error); }
                 // 如果索引改變，更新顯示
-                if (newIndex !== AppState.lyrics.currentIndex) {
+                if (newIndex !== AppState.lyrics.currentIndex || (newIndex >= 0 && !byId('lyricsContainer').querySelector('.lyrics-line.active[data-index="' + newIndex + '"]'))) {
                     AppState.lyrics.currentIndex = newIndex;
 
                     console.log('🔄 同步更新歌詞索引至:', newIndex);
@@ -2648,6 +2648,13 @@ input[type=checkbox]{width:18px;height:18px}
                 });
 
                 lyricsContainer.innerHTML = html;
+                // Restore visibility even when a rebuild occurs at the same playback index.
+                const current = AppState.lyrics.currentIndex;
+                lyricsContainer.querySelectorAll('.lyrics-line').forEach((line, index) => {
+                    line.classList.add(index === current ? 'active' : index < current ? 'past' : 'future');
+                });
+                captionPaintLayer = null;
+                scheduleCaptionFit();
             }
 
             // 更新完整歌詞顯示
@@ -2747,9 +2754,9 @@ input[type=checkbox]{width:18px;height:18px}
                     console.log('🕐 Update - Time:', currentTime.toFixed(2), 'Adjusted:', adjustedTime.toFixed(2), 'newIndex:', newIndex, 'currentIndex:', AppState.lyrics.currentIndex, 'First lyric time:', AppState.lyrics.current[0]?.time.toFixed(2));
                 }
 
-                shadeCaption(newIndex, adjustedTime);
+                try { shadeCaption(newIndex, adjustedTime); } catch (error) { console.warn('Caption paint:', error); }
                 // 如果索引沒變，不需要更新
-                if (newIndex === AppState.lyrics.currentIndex) {
+                if (newIndex === AppState.lyrics.currentIndex && (newIndex < 0 || byId('lyricsContainer').querySelector('.lyrics-line.active[data-index="' + newIndex + '"]'))) {
                     return;
                 }
 
