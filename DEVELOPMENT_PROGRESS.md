@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：aff046a29409823c8445aa596229b474349b552c
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=aff046a
+- 最新功能提交：f178cba4f126652e6862d1467bd27b5b75b05e44
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=f178cba
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -158,3 +158,10 @@
 - Logo 斜向移動、碰邊反彈及八色輪換；有歌曲時取消動畫，保留 Firebase 初始隊列與索引就緒判斷。支援 reduced motion。
 - 移除待機圖片及畫面內點第一首歌按鈕；原有頁首點歌入口不變。其他卡片（包括現正播放）不變。
 - 已通過 inline JavaScript 語法檢查；尚未進行實機及 GitHub Pages 部署驗證。
+
+
+### 2026-12-17 — 現正播放復古黑膠待機設計
+- 功能提交：f178cba4f126652e6862d1467bd27b5b75b05e44。
+- 無歌曲且 Firebase 初始隊列及索引就緒時，顯示暹羅貓 SVG 封套、黑膠紋理、純蜜糖黃色中心（無 SIAM KTV 文字）、反向弧形「冇點歌啊老細！」及 6 秒旋轉，沿用 B7 唱針與排版。
+- 顯示等待點歌及加入歌曲，開始播放；有歌曲時退出待機並回復原 B7 歌曲封面及動畫。支援 reduced motion；不修改播放器、Firebase 資料或 DVD 待機畫面。
+- 手機與桌面沿用各自既有尺寸；已通過 JavaScript 語法檢查，尚未實機驗證及確認 Pages 部署。
