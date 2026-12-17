@@ -411,6 +411,14 @@ input[type=checkbox]{width:18px;height:18px}
   .deck:has(.b7-art[hidden]) .now h2{grid-column:1/-1;padding-left:0}
 }
 @media(max-width:359px){.deck{padding-inline:8px;--cover:83px}.deck .now h2{font-size:15px;padding-left:8px}}
+/* Mobile B: half-exposed record, bounded two-line title. */
+@media(max-width:768px){
+  .deck{grid-template-columns:calc(var(--cover) * (1 + var(--mobile-record-reserve,0))) minmax(0,1fr) auto}
+  .deck .now h2{max-width:150px;width:100%;box-sizing:border-box;padding-left:0;margin-left:0;justify-self:start}
+  .deck .transport,.deck:has(.album-art:not([hidden])) .transport{margin-top:10px}
+  .deck #b7Needle{left:53%}
+  .deck:has(.b7-art[hidden]) .now h2{max-width:none;width:auto}
+}
 </style>
 </head>
 <body>
@@ -1135,11 +1143,10 @@ input[type=checkbox]{width:18px;height:18px}
                     record.closest('.deck').style.setProperty('--record-reserve',(60.5*t)+'px');
                     return;
                 }
-                record.style.transform='translateX('+x+'%) scale('+scale+')';
+                record.style.transform='translateX('+(55*t)+'%) scale('+(0.94+0.06*t)+')';
                 record.style.opacity=Math.min(1,t/.12);
-                preview.style.transform='translateX('+(-24*f)+'%) scale('+(1-.12*f)+')';
-                preview.style.opacity=b7.shown!==b7.wanted && b7.wanted?1:1-f;
-                if(b7.shown!==b7.wanted && b7.wanted)preview.style.transform='none';
+                preview.style.transform='none';preview.style.opacity='1';
+                record.closest('.deck').style.setProperty('--mobile-record-reserve',(0.5*t)+'');
             }
             matchMedia("(min-width:769px)").addEventListener("change",()=>b7Draw(b7.p));
             function b7ResetAngle(){
