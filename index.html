@@ -73,7 +73,7 @@ nav .primary{border:0;box-shadow:none}
 .fake-fullscreen.idle .close-screen:not(:focus-visible){opacity:0;pointer-events:none}
 .fake-fullscreen.idle{cursor:none}
 /* Keep lyrics inside the lower edge and out of the YouTube controls. */
-.lyrics-section.show{display:block;position:absolute;bottom:0;width:100%;padding:5cqh 4% var(--gap);text-align:center;pointer-events:none;
+.lyrics-section.show{display:block;position:absolute;z-index:5;bottom:0;width:100%;padding:5cqh 4% var(--gap);text-align:center;pointer-events:none;
   background:linear-gradient(transparent,#170b0499 34%,#160a05c4);color:white;font-size:var(--size);line-height:1.22;font-weight:800;
   text-shadow:0 .055em .08em #150a02,0 0 .12em #150a02;overflow-wrap:anywhere;text-wrap:balance}
 .lyrics-section.show:not(:has(.active,.lyrics-loading,.no-lyrics,.future:first-child)){display:none}
@@ -2724,7 +2724,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 🔥 關鍵修改：如果有主裝置且自己不是主裝置，不執行本地歌詞更新
                 // 完全依賴 Firebase 同步的歌詞進度
-                if (AppState.lyricsSync.hasMasterDevice && !AppState.lyricsSync.isMasterDevice) {
+                if (AppState.lyricsSync.hasMasterDevice && !AppState.lyricsSync.isMasterDevice && Date.now() - AppState.lyricsSync.lastSyncTime < 2000) {
                     // 有其他主裝置存在，停止本地更新，完全跟隨主裝置
                     return;
                 }
