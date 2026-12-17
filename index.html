@@ -234,6 +234,7 @@ input[type=checkbox]{width:18px;height:18px}
 
 .album-art,.song-preview{display:none}
 #fullLyricsContainer{overflow-anchor:none}
+#fullLyricsContainer .full-lyrics-not-found{display:grid;place-items:center;min-height:100%;text-align:center}
 #fullLyricsContainer.plain{line-height:2;overflow-wrap:anywhere;font-size:calc(1em * var(--full-plain-scale,1))}
 #toggleAutoScrollBtn{min-width:104px}
 @media(max-width:768px){
@@ -2429,7 +2430,7 @@ input[type=checkbox]{width:18px;height:18px}
                 try {
                     const { artist, track } = parseSongTitle(songName);
                     if (!track) {
-                        panel.textContent = '找不到這首歌的歌詞';
+                        panel.innerHTML = '<div class="full-lyrics-not-found">找不到這首歌的歌詞</div>';
                         return;
                     }
                     // 準備多種搜尋關鍵字組合（優化：使用並行搜尋，可以增加更多組合）
@@ -2609,7 +2610,7 @@ input[type=checkbox]{width:18px;height:18px}
                     }
 
                     if (!lrcText) {
-                        panel.textContent = '找不到這首歌的歌詞';
+                        panel.innerHTML = '<div class="full-lyrics-not-found">找不到這首歌的歌詞</div>';
                         return;
                     }
                     AppState.lyrics.current = parseLRC(lrcText);
