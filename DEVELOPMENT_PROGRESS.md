@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：756eb9148871be6290c8f39e296f05af85e8b01d
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=756eb91
+- 最新功能提交：284aba1905688381f8480d33fec2769f894897cb
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=284aba1
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -200,4 +200,9 @@
 
 ## 2026-12-17 接下來待機提示置中（756eb91）
 - 僅將 #nextSongDisplay .empty-queue 的 text-align:left 改為 center，手機及桌面提示「還沒有下一首，點歌加入歌單」水平置中，其他樣式及功能不變。
+- JavaScript 語法及 GitHub 回讀通過，尚未實際瀏覽器驗證。
+
+
+## 2026-12-17 DVD 待機文字縮小（284aba1）
+- 「點歌啦契弟」文字以現有尺寸再縮小 30%，SVG scale(.85) 改為 scale(.595)，保留中心縮放基準、CD 尺寸、顏色及反彈動畫。
 - JavaScript 語法及 GitHub 回讀通過，尚未實際瀏覽器驗證。
