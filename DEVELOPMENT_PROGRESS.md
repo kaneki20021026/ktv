@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：b97b3e2e8c91368956646e2a63232173972ed92c
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=b97b3e2
+- 最新功能提交：756eb9148871be6290c8f39e296f05af85e8b01d
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=756eb91
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -196,3 +196,8 @@
 - 未點歌提示「點歌後會在這裡顯示歌詞」重用 full-lyrics-not-found 置中樣式，水平及垂直置中。
 - 手機完整歌詞高度及最大高度由 38dvh 改為 38svh（38vh 相容回退），避免瀏覽器工具列收合造成動態高度變化；桌面 48vh 不變。
 - 保留歌詞滾動、同步、字級及自動跟隨；未修改其他功能或資料。inline JavaScript 語法及 GitHub 回讀通過；尚未實機驗證滑動問題是否完全解決。
+
+
+## 2026-12-17 接下來待機提示置中（756eb91）
+- 僅將 #nextSongDisplay .empty-queue 的 text-align:left 改為 center，手機及桌面提示「還沒有下一首，點歌加入歌單」水平置中，其他樣式及功能不變。
+- JavaScript 語法及 GitHub 回讀通過，尚未實際瀏覽器驗證。
