@@ -47,6 +47,7 @@ html{-webkit-tap-highlight-color:transparent}
 main{max-width:min(94%,max(960px,139vh),1440px);margin:auto;padding:12px 0 max(36px,env(safe-area-inset-bottom))}
 header,.heading{justify-content:space-between}
 header{margin-bottom:15px}
+#qrCodeBtn .qr-mobile-icon{display:none}
 h1{font-size:23px;letter-spacing:.04em;line-height:1.2}
 h1>svg{width:72px;height:66px;transform:rotate(-6deg)}
 h1 small{display:block;font-size:11px;letter-spacing:.22em;margin-top:5px}
@@ -194,7 +195,9 @@ input[type=checkbox]{width:18px;height:18px}
   h1{font-size:20px;gap:5px}h1>svg{width:56px;height:52px}h1 small{font-size:10px}
   #expandBtn{display:none}
   nav{order:3;width:100%;padding:3px}nav button{flex:1;padding:8px 2px;font-size:14px}
-  #qrCodeBtn{flex:0 0 48px}
+  #qrCodeBtn{flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;align-self:center;margin-left:auto;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);box-shadow:2px 2px var(--ink)}
+  #qrCodeBtn span,#qrCodeBtn .icon:not(.qr-mobile-icon){display:none}
+  #qrCodeBtn .qr-mobile-icon{display:block;width:23px;height:23px;margin:0}
   .player-section{padding:5px;border-radius:16px}#player-container{border-radius:10px}
   .deck{margin-top:13px}
   .now h2{font-size:16px}.now small{font-size:11px}
@@ -418,7 +421,7 @@ input[type=checkbox]{width:18px;height:18px}
             <button id="addSongBtn" class="primary"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> 點歌</button>
             <button id="songListBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 歌單</button>
             <button id="controlPanelBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg> 控制台</button>
-            <button id="qrCodeBtn" aria-label="掃碼加入"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> <span>掃碼加入</span></button>
+            <button id="qrCodeBtn" aria-label="掃碼加入"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg><svg class="icon qr-mobile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="2"/><rect x="13.5" y="2.5" width="8" height="8" rx="2"/><rect x="2.5" y="13.5" width="8" height="8" rx="2"/><g fill="currentColor" stroke="none"><rect x="5" y="5" width="3" height="3" rx=".7"/><rect x="16" y="5" width="3" height="3" rx=".7"/><rect x="5" y="16" width="3" height="3" rx=".7"/><rect x="13" y="13" width="4" height="4" rx="1"/><rect x="19" y="13" width="3" height="3" rx=".6"/><rect x="18" y="18" width="4" height="4" rx="1"/><rect x="13" y="19" width="3" height="3" rx=".6"/></g></svg> <span>掃碼加入</span></button>
         </nav>
         <button class="expand" id="expandBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/></svg> 大螢幕</button>
     </header>
@@ -3568,6 +3571,16 @@ input[type=checkbox]{width:18px;height:18px}
             const addSongBtn = document.getElementById('addSongBtn');
             const controlPanelBtn = document.getElementById('controlPanelBtn');
             const qrCodeBtn = document.getElementById('qrCodeBtn');
+            const qrHome = qrCodeBtn.parentElement;
+            const qrHeader = qrHome.parentElement;
+            const qrMobile = matchMedia('(max-width:768px)');
+            function positionQrButton() {
+                if (qrMobile.matches) qrHeader.insertBefore(qrCodeBtn, qrHome);
+                else qrHome.appendChild(qrCodeBtn);
+            }
+            positionQrButton();
+            if (qrMobile.addEventListener) qrMobile.addEventListener('change', positionQrButton);
+            else qrMobile.addListener(positionQrButton);
             const songListBtn = document.getElementById('songListBtn');
 
             const sharedSearchPanel = document.getElementById("searchTabContent");
