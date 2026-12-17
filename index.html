@@ -90,12 +90,19 @@ nav .primary{border:0;box-shadow:none}
 .lyrics-line{font-size:var(--fit,1em)}
 .lyrics-section .lyrics-line.future{font-size:var(--fit,.69em)}
 
-.lyrics-section .lyrics-line.active:not(.lyrics-countdown){
-  background:linear-gradient(90deg,#ffce6d var(--sung,100%),#fff9e9 var(--sung,100%));
-  background-clip:text;-webkit-background-clip:text;color:transparent;
-  -webkit-text-stroke:0;text-shadow:none;filter:drop-shadow(0 .045em .045em #190d07) drop-shadow(0 0 .04em #190d07);
-  width:fit-content;max-width:100%;margin-inline:auto;
+.lyrics-section .lyrics-line:not(.lyrics-countdown){
+  position:relative;width:fit-content;max-width:100%;margin-inline:auto;color:#fff;
+  -webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:none;
 }
+.lyrics-section .caption-base,.lyrics-section .caption-sung{display:block;white-space:inherit;overflow-wrap:inherit;text-wrap:inherit}
+.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:5px #fff;paint-order:stroke fill;clip-path:inset(-3px calc(100% - var(--sung,0%)) -3px -3px);visibility:hidden;pointer-events:none}
+.lyrics-section .lyrics-line.active:not(.lyrics-countdown) .caption-sung{visibility:visible}
+.lyrics-section .lyrics-countdown.active + .lyrics-line .caption-sung{visibility:hidden}
+.lyrics-section .lyrics-countdown.active{display:none}
+.lyrics-section .caption-char{position:relative}
+.lyrics-section .caption-dot{display:none;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:.37em;height:.37em;border:1.5px solid #000;border-radius:50%;background:#ffc675;box-sizing:border-box;pointer-events:none}
+.lyrics-section .lyrics-countdown.active + .lyrics-line .caption-dot{display:block}
+.lyrics-section .caption-dot[data-done="1"]{visibility:hidden}
 @media(forced-colors:active){.lyrics-section .lyrics-line.active:not(.lyrics-countdown){color:CanvasText}}
 
 .fake-fullscreen.idle .close-screen:hover{opacity:1}
@@ -964,7 +971,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const box = byId('lyricsContainer');
                     if (!box.offsetWidth) return;
                     const maxWidth = box.clientWidth;
-                    const visible = box.querySelectorAll('.active, .active + .future, .future:first-child');
+                    const visible = box.querySelectorAll('.active, .active + .future, .lyrics-countdown.active + .lyrics-line, .future:first-child');
                     for (const line of visible) {
                         if (!line.offsetWidth || line.classList.contains('lyrics-countdown')) continue;
                         line.style.removeProperty('--fit');
@@ -986,7 +993,16 @@ input[type=checkbox]{width:18px;height:18px}
             // LRC gives line timestamps. Interpolate between lines rather than assuming word timing.
             function shadeCaption(index, time) {
                 const lines = AppState.lyrics.current;
-                if (!lines[index]) return;
+                const container = byId('lyricsContainer');
+                const countdown = lines[index]?.isCountdown;
+                const remaining = countdown ? Math.max(0, lines[index+1].time - time) : 0;
+                container.querySelectorAll('.caption-dot').forEach(dot => {
+                    const done = !countdown || remaining <= Number(dot.dataset.dot);
+                    const value = done ? '1' : '0';
+                    if (dot.dataset.done !== value) dot.dataset.done = value;
+                });
+                if (!lines[index]) { container.style.setProperty('--sung','0%'); return; }
+                if (countdown) { container.style.setProperty('--sung','0%'); return; }
                 const start = lines[index].time;
                 const length = Math.min(8, (lines[index+1]?.time ?? start+4) - start);
                 const ratio = Math.max(0, Math.min(1, (time - start) / Math.max(.1,length)));
@@ -2541,7 +2557,7 @@ input[type=checkbox]{width:18px;height:18px}
                     if (AppState.lyrics.current.length > 0 && AppState.lyrics.current[0].time > 10) {
                         const firstLyricTime = AppState.lyrics.current[0].time;
                         // 倒數點在第一句歌詞前 2.7 秒出現（實際顯示時會提早 0.5 秒，所以總共提早 3.2 秒）
-                        const countdownTime = firstLyricTime - 2.7;
+                        const countdownTime = firstLyricTime - 3;
                         const countdownLyric = {
                             time: countdownTime,
                             text: '●●●',
@@ -2608,24 +2624,17 @@ input[type=checkbox]{width:18px;height:18px}
                     }
                 });
 
-                // 生成 HTML
+                // Separate base and sung layers so fill and outline advance together.
                 AppState.lyrics.current.forEach((line, index) => {
                     if (line.isCountdown) {
-                        // 倒數點單獨一行
-                        html += `<div class="lyrics-line lyrics-countdown" data-index="${index}" data-time="${line.time}">
-                            <span class="countdown-dot dot-1">●</span>
-                            <span class="countdown-dot dot-2">●</span>
-                            <span class="countdown-dot dot-3">●</span>
-                        </div>`;
-                        console.log('🔵 Generated countdown HTML at index:', index, 'time:', line.time);
-                    } else if (hasCountdown && index === firstLyricIndex) {
-                        // 第一句歌詞（有倒數時添加特殊 class）
-                        html += `<div class="lyrics-line first-lyric-with-countdown" data-index="${index}" data-time="${line.time}">${escapeText(line.text)}</div>`;
-                        console.log('🔵 Generated first lyric HTML at index:', index, 'time:', line.time);
-                    } else {
-                        // 其他歌詞
-                        html += `<div class="lyrics-line" data-index="${index}" data-time="${line.time}">${escapeText(line.text)}</div>`;
+                        html += `<div class="lyrics-line lyrics-countdown" data-index="${index}" data-time="${line.time}" aria-hidden="true"></div>`;
+                        return;
                     }
+                    const first = hasCountdown && index === firstLyricIndex;
+                    const raw = String(line.text);
+                    const chars = Array.from(raw);
+                    const base = first ? chars.map((ch, n) => n < 3 ? `<span class="caption-char">${escapeText(ch)}<span class="caption-dot" data-dot="${n}" data-done="0" aria-hidden="true"></span></span>` : escapeText(ch)).join('') : escapeText(raw);
+                    html += `<div class="lyrics-line${first ? ' first-lyric-with-countdown' : ''}" data-index="${index}" data-time="${line.time}"><span class="caption-base">${base}</span><span class="caption-sung" aria-hidden="true">${escapeText(raw)}</span></div>`;
                 });
 
                 lyricsContainer.innerHTML = html;
