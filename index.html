@@ -441,6 +441,10 @@ input[type=checkbox]{width:18px;height:18px}
   /* Scheme C: consistent mobile card backgrounds only. */
   .card,.player-section,.deck{background:#f8eddd}
   #nextSongDisplay .queue-item{background:#fffbf1}
+  /* A2: paint the song grid row only; keep artwork/title animation and controls unchanged. */
+  .deck::after{content:"";grid-area:2/1/3/-1;align-self:stretch;justify-self:stretch;margin:-3px -6px -4px;background:#fffbf1;border-radius:11px;pointer-events:none;z-index:0}
+  #fullLyricsContainer{background:#fffbf1;border-radius:11px}
+
   .deck .transport,.deck:has(.album-art:not([hidden])) .transport{background:transparent;box-shadow:none;border-radius:0;padding:0;gap:6px;height:48px;min-height:48px}
   .deck .transport button{width:38px;height:38px;min-height:38px;border:1.5px solid #362219;border-radius:50%;background:#fffbf1;box-shadow:1px 2px #362219;color:#362219}
   .deck .transport .primary{width:48px;height:48px;min-height:48px;background:#ffc675}
