@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：838a8215b769c34637b2db0f36b45490ce18f195
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=838a821
+- 最新功能提交：aff046a29409823c8445aa596229b474349b552c
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=aff046a
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
