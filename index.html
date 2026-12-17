@@ -319,7 +319,7 @@ input[type=checkbox]{width:18px;height:18px}
   .album-art.playing-record{transform:scale(1.2);box-shadow:0 7px 12px #42271c42}
   .album-art.playing-record img{animation-play-state:running}
   @keyframes record-spin{to{transform:rotate(360deg)}}
-  #fullLyricsContainer{height:38dvh;max-height:38dvh}
+  #fullLyricsContainer{height:38vh;max-height:38vh;height:38svh;max-height:38svh}
 }
 @media(max-width:389px){
   .deck .transport button{width:44px;height:44px}
@@ -2947,7 +2947,7 @@ input[type=checkbox]{width:18px;height:18px}
                 AppState.lyrics.songUrl = '';
                 const panel = byId('fullLyricsContainer');
                 panel.scrollTop = 0;
-                panel.textContent = '點歌後會在這裡顯示歌詞';
+                panel.innerHTML = '<div class="full-lyrics-not-found">點歌後會在這裡顯示歌詞</div>';
             }
 
             // ========================================
