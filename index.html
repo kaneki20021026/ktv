@@ -404,6 +404,11 @@ input[type=checkbox]{width:18px;height:18px}
   @media(prefers-reduced-motion:reduce){#b7Needle,#b7Needle .b7-wand{transition:none}.deck .album-art.playing-record img{animation:none}}
 }
 @keyframes record-spin{to{transform:rotate(360deg)}}
+.deck.b7-idle .album-art:after{display:none}
+.deck.b7-idle .album-art.playing-record img{animation-duration:6s}
+.deck.b7-idle #currentSong::after{content:"加入歌曲，開始播放";display:block;font-size:12px;font-weight:500;line-height:1.5;margin-top:5px;color:#362219}
+@media(max-width:768px){.deck.b7-idle #currentSong{display:block;overflow:visible;-webkit-line-clamp:unset}}
+@media(prefers-reduced-motion:reduce){.deck.b7-idle .album-art.playing-record img{animation:none}}
 @media(max-width:768px){
   .deck{grid-template-rows:32px minmax(calc(var(--cover) - 32px),auto) auto}
   .deck:has(.b7-art[hidden]){grid-template-rows:32px auto auto}
@@ -1368,9 +1373,34 @@ input[type=checkbox]{width:18px;height:18px}
                 }
                 b7.frame=requestAnimationFrame(tick);
             }
+            const b7IdleSleeve = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 92 92\"><defs><radialGradient id=\"bg\"><stop stop-color=\"#f4dfbd\"/><stop offset=\"1\" stop-color=\"#a58a69\"/></radialGradient><radialGradient id=\"fur\"><stop stop-color=\"#fff0d2\"/><stop offset=\"1\" stop-color=\"#c6a783\"/></radialGradient><radialGradient id=\"mask\"><stop stop-color=\"#30221d\"/><stop offset=\".75\" stop-color=\"#654a3a\"/><stop offset=\"1\" stop-color=\"#b69b7b\"/></radialGradient></defs><rect width=\"92\" height=\"92\" fill=\"url(#bg)\"/><ellipse cx=\"46\" cy=\"89\" rx=\"31\" ry=\"31\" fill=\"url(#fur)\"/><path d=\"M19 42L12 6Q13 2 19 7L38 29M73 42L80 6Q79 2 73 7L54 29\" fill=\"#51382b\"/><path d=\"M20 30L17 12L32 29M72 30L75 12L60 29\" fill=\"#967260\"/><ellipse cx=\"46\" cy=\"49\" rx=\"31\" ry=\"31\" fill=\"url(#fur)\"/><path d=\"M46 29Q23 23 19 44Q14 66 46 76Q78 66 73 44Q69 23 46 29\" fill=\"url(#mask)\"/><path d=\"M25 45Q34 40 42 45Q33 51 25 45M50 45Q59 40 67 45Q59 51 50 45\" fill=\"#9bc7d4\"/><path d=\"M34 42v6m25-6v6\" stroke=\"#171c20\" stroke-width=\"3\"/><path d=\"M40 56Q46 53 52 56L46 61Z\" fill=\"#241915\"/><path d=\"M46 61v4m0 0q-5 4-10 0m10 0q5 4 10 0\" stroke=\"#2b1c17\" stroke-width=\"1.5\" fill=\"none\"/><g stroke=\"#e4cfb5\" stroke-width=\".7\"><path d=\"M35 59L8 53M35 62L5 62M35 65L9 72M57 59L84 53M57 62L87 62M57 65L83 72\"/></g></svg>");
+            const b7IdleVinyl = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 100 100\"><defs><radialGradient id=\"black\"><stop stop-color=\"#34302d\"/><stop offset=\".7\" stop-color=\"#171513\"/><stop offset=\"1\" stop-color=\"#302b28\"/></radialGradient><path id=\"words\" d=\"M90 50 A40 40 0 0 0 10 50\"/></defs><circle cx=\"50\" cy=\"50\" r=\"50\" fill=\"url(#black)\"/><g fill=\"none\" stroke=\"#625a52\" stroke-width=\".6\" opacity=\".7\"><circle cx=\"50\" cy=\"50\" r=\"47\"/><circle cx=\"50\" cy=\"50\" r=\"44\"/><circle cx=\"50\" cy=\"50\" r=\"41\"/><circle cx=\"50\" cy=\"50\" r=\"38\"/><circle cx=\"50\" cy=\"50\" r=\"35\"/><circle cx=\"50\" cy=\"50\" r=\"32\"/><circle cx=\"50\" cy=\"50\" r=\"29\"/><circle cx=\"50\" cy=\"50\" r=\"26\"/><circle cx=\"50\" cy=\"50\" r=\"23\"/></g><path d=\"M50 50L9 22A49 49 0 0 1 24 8Z M50 50L91 78A49 49 0 0 1 76 92Z\" fill=\"#fff\" opacity=\".09\"/><circle cx=\"50\" cy=\"50\" r=\"19\" fill=\"#ffc675\" stroke=\"#362219\"/><circle cx=\"50\" cy=\"50\" r=\"15\" fill=\"none\" stroke=\"#362219\" stroke-width=\".7\"/><text font-family=\"sans-serif\" fill=\"#fffbf1\" stroke=\"#171513\" stroke-width=\"1.8\" paint-order=\"stroke fill\" font-size=\"11\" font-weight=\"900\"><textPath xlink:href=\"#words\" startOffset=\"50%\" text-anchor=\"middle\">冇點歌啊老細！</textPath></text><circle cx=\"50\" cy=\"50\" r=\"7\" fill=\"#fffbf1\" stroke=\"#362219\" stroke-width=\"2\"/></svg>");
+            function b7ShowIdle(){
+                const record=byId('record'),deck=record.closest('.deck');
+                if(deck.classList.contains('b7-idle'))return;
+                cancelAnimationFrame(b7.frame);b7.frame=0;
+                clearTimeout(b7.waitTimer);b7.waitTimer=0;
+                b7NeedleReset();b7ResetAngle();
+                b7.wanted=b7.shown=null;b7.phase='closed';b7.ending=false;b7.delay=false;b7.readySince=null;
+                deck.classList.add('b7-idle');
+                byId('b7Art').hidden=false;record.hidden=false;
+                byId('recordCover').onerror=null;
+                byId('recordCover').src=b7IdleVinyl;byId('songPreview').src=b7IdleSleeve;
+                b7.phase='idle';b7Draw(1);
+                record.classList.add('playing-record');
+                byId('b7Needle').classList.add('show','contact');
+            }
             function b7Sync(){
                 const song=AppState.queue[AppState.currentSongIndex];
                 const wanted=song?extractVideoId(song.url):null;
+                if(!song){if(initialQueueReady&&initialIndexReady)b7ShowIdle();return}
+                const deck=byId('record').closest('.deck');
+                if(deck.classList.contains('b7-idle')){
+                    deck.classList.remove('b7-idle');
+                    b7.phase='closed';b7NeedleReset();b7ResetAngle();
+                    b7Draw(0);
+                    if(!wanted)b7Artwork();
+                }
                 if(wanted!==b7.wanted){
                     b7.delay=!!wanted && !!b7.wanted;
                     b7.wanted=wanted;
@@ -1465,7 +1495,7 @@ input[type=checkbox]{width:18px;height:18px}
                 byId('mobilePlayPauseBtn').disabled = !song;
                 byId('mobileVolumeBtn').disabled = !song;
 
-                if (byId('currentSong').dataset.url !== (song?.url || '')) {
+                if (!song || byId('currentSong').dataset.url !== (song?.url || '')) {
                     b7Sync();
                     byId('currentSong').dataset.url = song?.url || '';
                     updateProgressBar(0,0,0);
