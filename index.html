@@ -439,7 +439,8 @@ input[type=checkbox]{width:18px;height:18px}
 /* Mobile transport and G3-D volume fader. */
 @media(max-width:768px){
   /* Scheme C: consistent mobile card backgrounds only. */
-  .card,.player-section,.deck,#nextSongDisplay .queue-item{background:#f8eddd}
+  .card,.player-section,.deck{background:#f8eddd}
+  #nextSongDisplay .queue-item{background:#fffbf1}
   .deck .transport,.deck:has(.album-art:not([hidden])) .transport{background:transparent;box-shadow:none;border-radius:0;padding:0;gap:6px;height:48px;min-height:48px}
   .deck .transport button{width:38px;height:38px;min-height:38px;border:1.5px solid #362219;border-radius:50%;background:#fffbf1;box-shadow:1px 2px #362219;color:#362219}
   .deck .transport .primary{width:48px;height:48px;min-height:48px;background:#ffc675}
