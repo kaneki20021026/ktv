@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：f178cba4f126652e6862d1467bd27b5b75b05e44
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=f178cba
+- 最新功能提交：245c013b90fcf65e781cf77fb7100319d8feb259
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=245c013
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -165,3 +165,9 @@
 - 無歌曲且 Firebase 初始隊列及索引就緒時，顯示暹羅貓 SVG 封套、黑膠紋理、純蜜糖黃色中心（無 SIAM KTV 文字）、反向弧形「冇點歌啊老細！」及 6 秒旋轉，沿用 B7 唱針與排版。
 - 顯示等待點歌及加入歌曲，開始播放；有歌曲時退出待機並回復原 B7 歌曲封面及動畫。支援 reduced motion；不修改播放器、Firebase 資料或 DVD 待機畫面。
 - 手機與桌面沿用各自既有尺寸；已通過 JavaScript 語法檢查，尚未實機驗證及確認 Pages 部署。
+
+
+### 2026-12-17 — 待機唱片封套還原原有暹羅貓圖片
+- 功能提交：245c013b90fcf65e781cf77fb7100319d8feb259。
+- 僅將 b7IdleSleeve 改為原影片待機使用的 `78F41770-B253-4EA0-963A-8E9BA5E9A497.png`，移除新繪 SVG 封套；沿用原封套 object-fit:cover。
+- 黑膠、旋轉、唱針、DVD 待機及其他功能不變。已確認資源存在及 JavaScript 語法通過；尚未實機檢查裁切效果或部署。
