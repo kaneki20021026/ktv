@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：245c013b90fcf65e781cf77fb7100319d8feb259
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=245c013
+- 最新功能提交：7858d2b93ea531889c8db85afe7c11b3b7914691
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=7858d2b
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -171,3 +171,9 @@
 - 功能提交：245c013b90fcf65e781cf77fb7100319d8feb259。
 - 僅將 b7IdleSleeve 改為原影片待機使用的 `78F41770-B253-4EA0-963A-8E9BA5E9A497.png`，移除新繪 SVG 封套；沿用原封套 object-fit:cover。
 - 黑膠、旋轉、唱針、DVD 待機及其他功能不變。已確認資源存在及 JavaScript 語法通過；尚未實機檢查裁切效果或部署。
+
+
+### 2026-12-17 — 待機封套使用網站左上角原版 Logo
+- 功能提交：7858d2b93ea531889c8db85afe7c11b3b7914691。
+- 直接 clone header h1 svg，保留原圖路徑、顏色及 156×144 viewBox；置中於 180×180 米白色 #fffbf1 SVG 封套，左右 12、上下 18 單位留白，完整比例不裁切。
+- 僅替換 b7IdleSleeve，黑膠及其他功能不變。JavaScript 語法檢查通過，尚未實機驗證及確認 Pages 部署。
