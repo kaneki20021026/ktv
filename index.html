@@ -35,7 +35,9 @@ button:active{transform:translateY(1px)}
 button:disabled{cursor:default;opacity:.52}
 /* Keep the transport's normal appearance while waiting for a song. */
 .deck .transport:has(#mobilePlayPauseBtn:disabled) button:disabled{opacity:1}
-:focus-visible{outline:3px solid #b6501d;outline-offset:2px}
+/* Suppress focus outline without changing normal borders or selected states. */
+:focus,:focus-visible{outline:none!important}
+html{-webkit-tap-highlight-color:transparent}
 .icon{width:21px;height:21px;flex:none}
 .primary,.expand,button[aria-pressed=true]:not(.switch){border:var(--edge);background:var(--honey);box-shadow:1px 2px var(--ink)}
 .primary:hover,.expand:hover{background:#ffb255}
