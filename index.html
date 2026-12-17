@@ -446,6 +446,8 @@ input[type=checkbox]{width:18px;height:18px}
   .deck{grid-template-rows:32px calc(var(--cover) + 28px) auto;grid-template-columns:calc(var(--cover) * (1 + var(--mobile-title-target,0)) + 8px) minmax(0,1fr) auto}
   .deck:has(.b7-art[hidden]){grid-template-columns:0 minmax(0,1fr) auto;grid-template-rows:32px minmax(60px,auto) auto}
   .deck .b7-art{margin-top:8px;margin-left:8px}
+  .deck .now h2{padding-right:14px}
+  @media(max-width:359px){.deck .now h2{padding-right:10px}}
   .deck::after{content:"";grid-area:2/1/3/-1;align-self:stretch;justify-self:stretch;margin:8px 2px 0;background:#fffbf1;border-radius:11px;box-shadow:inset 0 0 0 1.5px #362219,2px 2px 0 #362219;pointer-events:none;z-index:0}
   .deck .transport,.deck:has(.album-art:not([hidden])) .transport{margin-top:16px}
   #fullLyricsContainer{background:#fffbf1;border-radius:11px;box-shadow:inset 0 0 0 1.5px #362219,2px 2px 0 #362219;margin:10px 2px 0;padding:10px 0}
