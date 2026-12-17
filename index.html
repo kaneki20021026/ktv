@@ -234,7 +234,7 @@ input[type=checkbox]{width:18px;height:18px}
 
 .album-art,.song-preview{display:none}
 #fullLyricsContainer{overflow-anchor:none}
-#fullLyricsContainer.plain{line-height:2;overflow-wrap:anywhere}
+#fullLyricsContainer.plain{line-height:2;overflow-wrap:anywhere;font-size:calc(1em * var(--full-plain-scale,1))}
 #toggleAutoScrollBtn{min-width:104px}
 @media(max-width:768px){
   /* 手機版：唱片疊在縮圖和控制列之間，預留播放時放大所需的空間。 */
@@ -586,6 +586,12 @@ input[type=checkbox]{width:18px;height:18px}
         <label>即時歌詞大小<input type="range" min="5" max="10" step=".5" value="7" id="lyricSize"></label>
         <label>底部留白<input type="range" min="2" max="22" value="9" id="lyricGap"></label>
         <label><input type="checkbox" id="showNext" checked>預告下一句</label>
+    </fieldset>
+    <fieldset>
+        <legend>完整歌詞</legend>
+        <label for="fullLyricSize">完整歌詞大小 <output id="fullLyricSizeValue" for="fullLyricSize">100%</output></label>
+        <input type="range" id="fullLyricSize" aria-label="完整歌詞大小" min="70" max="150" step="5" value="100" style="width:100%;accent-color:var(--ink)">
+        <button type="button" id="resetFullLyricSize">恢復預設大小</button>
     </fieldset>
     <fieldset>
         <legend>歌詞同步</legend>
@@ -1081,7 +1087,7 @@ input[type=checkbox]{width:18px;height:18px}
             // Measure at the maximum active size, keeping wrapping stable as highlighting moves.
             function layoutFullLyric(text, width, measure) {
                 const floor = n => Math.floor(n * 10) / 10;
-                const base = floor(Math.max(18, Math.min(40, width * .075)) * .9);
+                const base = floor(Math.max(18, Math.min(40, width * .075)) * .9 * fullLyricScale);
                 const tokens = t => t.match(/[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*|\s+|[，。！？、；：,.!?;:]+|[^\s]/gu) || [t];
                 const punctStart = /^[，。！？、；：,.!?;:]/;
                 const punctEnd = /[，。！？、；：,.!?;:]$/;
@@ -1089,7 +1095,7 @@ input[type=checkbox]{width:18px;height:18px}
                 const natural = measure(text, base * active);
                 if (natural <= width) return {size:base, parts:[text]};
                 if (natural <= width * 1.12) return {size:floor(base * width / natural), parts:[text]};
-                const min = Math.min(base, 16.5);
+                const min = Math.min(base, 16.5 * fullLyricScale);
                 const units = tokens(text);
                 let best = null;
                 for (let i = 1; i < units.length; i++) {
@@ -1138,6 +1144,18 @@ input[type=checkbox]{width:18px;height:18px}
                 return {size,parts:parts.length?parts:[text]};
             }
             const fullLyricPanel = byId('fullLyricsContainer');
+            const fullLyricSizeKey = 'siamKtv.fullLyricSize';
+            let fullLyricScale = 1;
+            function setFullLyricSize(value, persist = true) {
+                const number = Number(value);
+                const percent = Number.isFinite(number) && number >= 70 && number <= 150 ? Math.round(number / 5) * 5 : 100;
+                fullLyricScale = percent / 100;
+                byId('fullLyricSize').value = String(percent);
+                byId('fullLyricSizeValue').textContent = percent + '%';
+                fullLyricPanel.style.setProperty('--full-plain-scale', String(fullLyricScale));
+                if (persist) { try { localStorage.setItem(fullLyricSizeKey, String(percent)); } catch (_) {} }
+                scheduleFullLyricFit();
+            }
             const fullLyricMeasure = document.createElement('canvas').getContext('2d');
             let fullLyricFrame = 0, fullLyricWidth = 0;
             function fitFullLyrics() {
@@ -1177,6 +1195,11 @@ input[type=checkbox]{width:18px;height:18px}
                     followLine(fullLyricPanel.querySelector('.current'));
                 });
             }
+            let savedFullLyricSize = 100;
+            try { savedFullLyricSize = localStorage.getItem(fullLyricSizeKey) || 100; } catch (_) {}
+            setFullLyricSize(savedFullLyricSize, false);
+            byId('fullLyricSize').addEventListener('input', event => setFullLyricSize(event.target.value));
+            byId('resetFullLyricSize').addEventListener('click', () => setFullLyricSize(100));
             new ResizeObserver(()=>{
                 const width=fullLyricPanel.clientWidth;
                 if(width && width!==fullLyricWidth){fullLyricWidth=width;scheduleFullLyricFit()}
