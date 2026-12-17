@@ -438,16 +438,17 @@ input[type=checkbox]{width:18px;height:18px}
 
 /* Mobile transport and G3-D volume fader. */
 @media(max-width:768px){
-  .deck .transport,.deck:has(.album-art:not([hidden])) .transport{background:transparent;border-radius:0;padding:0;gap:6px;height:48px;min-height:48px}
+  .deck{background:#fffbf1}
+  .deck .transport,.deck:has(.album-art:not([hidden])) .transport{background:transparent;box-shadow:none;border-radius:0;padding:0;gap:6px;height:48px;min-height:48px}
   .deck .transport button{width:38px;height:38px;min-height:38px;border:1.5px solid #362219;border-radius:50%;background:#fffbf1;box-shadow:1px 2px #362219;color:#362219}
   .deck .transport .primary{width:48px;height:48px;min-height:48px;background:#ffc675}
   .deck .transport .icon,.deck #mobileVolumeBtn .icon{width:22px;height:22px}
   .deck .transport .primary .icon{width:25px;height:25px}
   .deck .transport #b7Repeat.active{background:#ffc675;color:#362219}
   .deck .transport button:active{transform:translate(1px,1px);box-shadow:0 1px #362219}
-  .deck #mobileVolumeControl{max-height:34px;color:#362219}
-  .deck #mobileVolumeValue{font-weight:700}
-  .deck #mobileVolumeSlider{height:34px;min-height:34px}
+  .deck #mobileVolumeControl{max-height:44px;color:#362219}
+    .deck #mobileVolumeValue{font-weight:700}
+  .deck #mobileVolumeSlider{height:44px;min-height:44px}
   .deck #mobileVolumeSlider::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--volume-fill,100%),#e6d7c4 var(--volume-fill,100%) 100%)}
   .deck #mobileVolumeSlider::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--volume-fill,100%),#e6d7c4 var(--volume-fill,100%) 100%)}
   .deck #mobileVolumeSlider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:24px;margin-top:-9.5px;border:1.4px solid #362219;border-radius:3px;background:linear-gradient(#fff,#fff) center 4px/8px 2px no-repeat,linear-gradient(#362219,#362219) center 11px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 14px/8px 1px no-repeat,#fffbf1;box-shadow:1px 1.5px #362219}
