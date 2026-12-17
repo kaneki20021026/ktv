@@ -2135,12 +2135,7 @@ input[type=checkbox]{width:18px;height:18px}
                         console.log('⏱️ Video duration:', videoDuration, 'seconds');
                     }
 
-                    const response = await fetch(url, {
-                        method: 'GET',
-                        headers: {
-                            'User-Agent': 'KTV-System v1.0 (GitHub Copilot Generated)'
-                        }
-                    });
+                    const response = await fetch(url, { method: 'GET' });
 
                     if (!response.ok) {
                         console.log('❌ LRCLIB response not ok:', response.status);
@@ -2245,12 +2240,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                     // 使用 LRCLIB 的 q 參數進行模糊搜尋（搜尋所有欄位）
                     const url = `https://lrclib.net/api/search?q=${encodeURIComponent(cleanName)}`;
-                    const response = await fetch(url, {
-                        method: 'GET',
-                        headers: {
-                            'User-Agent': 'KTV-System v1.0 (GitHub Copilot Generated)'
-                        }
-                    });
+                    const response = await fetch(url, { method: 'GET' });
 
                     if (response.ok) {
                         const data = await response.json();
