@@ -443,7 +443,7 @@ input[type=checkbox]{width:18px;height:18px}
   #nextSongDisplay .queue-item{background:#fffbf1}
   /* A2: paint the song grid row only; keep artwork/title animation and controls unchanged. */
   /* A2.1 B: balanced spacing, without changing artwork dimensions. */
-  .deck{grid-template-rows:32px calc(var(--cover) + 28px) auto;grid-template-columns:calc(var(--cover) * (1 + var(--mobile-title-target,0)) + 8px) minmax(0,1fr) auto}
+  .deck{grid-template-rows:32px calc(var(--cover) + 40px) auto;grid-template-columns:calc(var(--cover) * (1 + var(--mobile-title-target,0)) + 8px) minmax(0,1fr) auto}
   .deck:has(.b7-art[hidden]){grid-template-columns:0 minmax(0,1fr) auto;grid-template-rows:32px minmax(60px,auto) auto}
   .deck .b7-art{margin-top:8px;margin-left:8px}
   .deck .now h2{padding-right:14px}
