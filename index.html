@@ -423,6 +423,10 @@ input[type=checkbox]{width:18px;height:18px}
   .deck .b7-art:not([hidden])::before{content:"";position:absolute;inset:0;border-radius:5px;background:#362219;transform:translate(1px,1px);z-index:1;pointer-events:none}
   .deck .now small{display:flex;align-items:center;gap:6px}
   .deck .now small .icon{width:21px;height:21px;flex:none}
+  /* Keep transformed title overflow inside the card without clipping its outer shadow. */
+  .deck{min-width:0;max-width:100%;overflow:clip;grid-template-rows:32px calc(var(--cover) + 7px) auto}
+  .deck .now h2{min-width:0;max-width:100%;contain:inline-size}
+  html,body{overflow-x:clip}
 }
 </style>
 </head>
