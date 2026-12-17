@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：6726662b9a6d94d71161928e66f5d9c2fe053b27
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=6726662
+- 最新功能提交：5496cee7862b4a37804491e300a3146cb27bf978
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=5496cee
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -218,3 +218,6 @@
 - 原有頁首貓咪 SVG 路徑複製至獨立載入區，加入彈跳、搖尾、眨眼、口水伸縮及三點動畫，保留原 Logo。
 - 沿用 b7-loading 及 Firebase queue/index 就緒判斷，無固定等待時間；手機維持既有內容列高度，桌面載入區最低110px，支援 reduced motion。
 - 正常封套、播放及資料不變；JavaScript 語法及 GitHub 回讀通過，尚未實機或部署驗證。
+
+
+- 方案 M 重新發布兩次：e80e7982262187b4a1281b4a3a540e9141ff71dc、5496cee7862b4a37804491e300a3146cb27bf978。兩次回讀一致，僅更新部署註解，未改動畫或功能；Pages 部署尚未驗證。
