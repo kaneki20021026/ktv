@@ -100,7 +100,7 @@ nav .primary{border:0;box-shadow:none}
 .lyrics-section .lyrics-countdown.active + .lyrics-line .caption-sung{visibility:hidden}
 .lyrics-section .lyrics-countdown.active{display:none}
 .lyrics-section .caption-char{position:relative}
-.lyrics-section .caption-dot{display:none;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:.37em;height:.37em;border:1.5px solid #000;border-radius:50%;background:#ffc675;box-sizing:border-box;pointer-events:none}
+.lyrics-section .caption-dot{display:none;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:.50em;height:.50em;border:1.5px solid #000;border-radius:50%;background:#ffc675;box-sizing:border-box;pointer-events:none}
 .lyrics-section .lyrics-countdown.active + .lyrics-line .caption-dot{display:block}
 .lyrics-section .caption-dot[data-done="1"]{visibility:hidden}
 @media(forced-colors:active){.lyrics-section .lyrics-line.active:not(.lyrics-countdown){color:CanvasText}}
@@ -991,6 +991,7 @@ input[type=checkbox]{width:18px;height:18px}
                 subtree:true, childList:true, attributes:true, attributeFilter:['class']
             });
             // LRC gives line timestamps. Interpolate between lines rather than assuming word timing.
+            let captionPaintLayer = null, captionPaintRatio = 0, captionPaintTime = 0;
             function shadeCaption(index, time) {
                 const lines = AppState.lyrics.current;
                 const container = byId('lyricsContainer');
@@ -1001,12 +1002,21 @@ input[type=checkbox]{width:18px;height:18px}
                     const value = done ? '1' : '0';
                     if (dot.dataset.done !== value) dot.dataset.done = value;
                 });
-                if (!lines[index]) { container.style.setProperty('--sung','0%'); return; }
-                if (countdown) { container.style.setProperty('--sung','0%'); return; }
+                if (!lines[index] || countdown) { captionPaintLayer = null; container.style.setProperty('--sung','0%'); return; }
                 const start = lines[index].time;
                 const length = Math.min(8, (lines[index+1]?.time ?? start+4) - start);
                 const ratio = Math.max(0, Math.min(1, (time - start) / Math.max(.1,length)));
-                byId('lyricsContainer').style.setProperty('--sung', (ratio*100) + '%');
+                const layer = container.querySelector('.lyrics-line[data-index="' + index + '"] .caption-sung');
+                if (!layer) return;
+                const elapsed = performance.now() - captionPaintTime;
+                const smooth = layer === captionPaintLayer && ratio >= captionPaintRatio &&
+                    ratio - captionPaintRatio < .30 && elapsed < 900;
+                layer.style.transition = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'clip-path ' + Math.min(500, Math.max(80, elapsed)) + 'ms linear' : 'none';
+                layer.style.setProperty('--sung', (ratio*100) + '%');
+                captionPaintLayer = layer;
+                captionPaintRatio = ratio;
+                captionPaintTime = performance.now();
             }
             initCaptions();
 
