@@ -114,6 +114,7 @@ nav .primary{border:0;box-shadow:none}
 #mobileVolumeControl{justify-content:center;grid-column:1/-1;padding:8px}output{min-width:3ch}
 input[type=range]{width:min(240px,65%);min-height:30px}
 .upcoming,#fullLyricsSection{margin-top:22px}
+.upcoming.card{padding:16px}
 .heading button:not(.close){background:none;padding-inline:6px}
 #nextSongDisplay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
 #nextSongDisplay .queue-item{background:var(--paper);border:1.5px solid var(--ink);border-radius:16px;padding:12px;box-shadow:1px 2px var(--ink)}
@@ -198,6 +199,7 @@ input[type=checkbox]{width:18px;height:18px}
   .deck{margin-top:13px}
   .now h2{font-size:16px}.now small{font-size:11px}
   .card{border-radius:17px}.upcoming,#fullLyricsSection{margin-top:16px}
+  .upcoming.card{padding:12px}
   .switches{gap:0 10px}.switch{font-size:13px}
   .heading h2{font-size:18px}
   .queue-item,.search-result-item{gap:8px;font-size:14px}
@@ -451,7 +453,7 @@ input[type=checkbox]{width:18px;height:18px}
         <div class="heading"><h2><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg> 完整歌詞</h2><button class="switch active" id="toggleAutoScrollBtn">自動跟隨</button></div>
         <div id="fullLyricsContainer" tabindex="0" aria-label="歌詞內容"></div>
     </section>
-    <section class="upcoming">
+    <section class="upcoming card">
         <div class="heading"><h2><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 接下來</h2><button onclick="document.getElementById('songListBtn').click()">全部歌單 <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
         <div id="nextSongDisplay"></div>
     </section>
