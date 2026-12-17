@@ -821,17 +821,21 @@ input[type=checkbox]{width:18px;height:18px}
                 if(screen.hidden)return;
                 const dt=dvdIdle.last===null?0:Math.min(t-dvdIdle.last,40)/1000;
                 dvdIdle.last=t;
-                const w=Math.max(0,screen.clientWidth-logo.getBoundingClientRect().width);
-                const h=Math.max(0,screen.clientHeight-logo.getBoundingClientRect().height);
-                if(w>0&&h>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+                const rect=logo.getBoundingClientRect(), vb=logo.viewBox.baseVal;
+                const bounds=logo.getBBox();
+                const sx=rect.width/vb.width, sy=rect.height/vb.height;
+                const left=-(bounds.x-vb.x)*sx, top=-(bounds.y-vb.y)*sy;
+                const w=Math.max(left,screen.clientWidth-(bounds.x+bounds.width-vb.x)*sx);
+                const h=Math.max(top,screen.clientHeight-(bounds.y+bounds.height-vb.y)*sy);
+                if(w>left&&h>top&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
                     const speed=screen.clientWidth*.14;
                     dvdIdle.x+=dvdIdle.dx*speed*dt;dvdIdle.y+=dvdIdle.dy*speed*.82*dt;
                     let hit=false;
-                    if(dvdIdle.x>=w){dvdIdle.x=w;dvdIdle.dx=-1;hit=true}else if(dvdIdle.x<=0){dvdIdle.x=0;dvdIdle.dx=1;hit=true}
-                    if(dvdIdle.y>=h){dvdIdle.y=h;dvdIdle.dy=-1;hit=true}else if(dvdIdle.y<=0){dvdIdle.y=0;dvdIdle.dy=1;hit=true}
+                    if(dvdIdle.x>=w){dvdIdle.x=w;dvdIdle.dx=-1;hit=true}else if(dvdIdle.x<=left){dvdIdle.x=left;dvdIdle.dx=1;hit=true}
+                    if(dvdIdle.y>=h){dvdIdle.y=h;dvdIdle.dy=-1;hit=true}else if(dvdIdle.y<=top){dvdIdle.y=top;dvdIdle.dy=1;hit=true}
                     if(hit)dvdIdle.color=(dvdIdle.color+1)%dvdIdleColors.length;
                 }
-                dvdIdle.x=Math.max(0,Math.min(w,dvdIdle.x));dvdIdle.y=Math.max(0,Math.min(h,dvdIdle.y));
+                dvdIdle.x=Math.max(left,Math.min(w,dvdIdle.x));dvdIdle.y=Math.max(top,Math.min(h,dvdIdle.y));
                 logo.style.transform='translate('+dvdIdle.x+'px,'+dvdIdle.y+'px)';
                 logo.style.color=dvdIdleColors[dvdIdle.color];
                 dvdIdle.frame=requestAnimationFrame(dvdIdleTick);
