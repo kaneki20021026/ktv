@@ -93,10 +93,10 @@ nav .primary{border:0;box-shadow:none}
 
 .lyrics-section .lyrics-line:not(.lyrics-countdown){
   position:relative;width:fit-content;max-width:100%;margin-inline:auto;color:#fff;
-  -webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:none;
+  -webkit-text-stroke:0;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
 }
 .lyrics-section .caption-base,.lyrics-section .caption-sung{display:block;white-space:inherit;overflow-wrap:inherit;text-wrap:inherit}
-.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:4px #fff;paint-order:stroke fill;clip-path:inset(-3px calc(100% - var(--sung,0%)) -3px -3px);visibility:hidden;pointer-events:none}
+.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:0;paint-order:stroke fill;text-shadow:var(--lyric-outline-white);clip-path:inset(-3px calc(100% - var(--sung,0%)) -3px -3px);visibility:hidden;pointer-events:none}
 .lyrics-section .lyrics-line.active:not(.lyrics-countdown) .caption-sung{visibility:visible}
 .lyrics-section .lyrics-countdown.active + .lyrics-line .caption-sung{visibility:hidden}
 .lyrics-section .lyrics-countdown.active{display:none}
@@ -139,7 +139,7 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 .full-lyric-line.future{opacity:.9;font-weight:600}
 .full-lyric-segment{display:grid;grid-template-areas:"text";max-width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
 .full-lyric-segment>span{grid-area:text;min-width:0;text-shadow:none}
-.full-lyric-segment .full-lyric-outline{color:#000;-webkit-text-stroke:4px #000;paint-order:stroke fill;pointer-events:none;user-select:none}
+.full-lyric-segment .full-lyric-outline{color:#000;-webkit-text-stroke:0;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);pointer-events:none;user-select:none}
 .full-lyric-segment .full-lyric-fill{z-index:1;color:var(--full-fill)}
 @media(max-width:768px){#fullLyricsContainer{margin-inline:-2px}}
 @media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}
@@ -653,6 +653,8 @@ input[type=checkbox]{width:18px;height:18px}
  background:radial-gradient(circle at 25px 50%,#fffbf1 6.25px,#362219 6.25px,#362219 7.75px,transparent 7.75px),#ffc675;
 }
 
+/* D: 32-direction zero-blur outline, 2px radius (4px stroke equivalent). */
+:root{--lyric-outline-black:2.000px 0.000px 0 #000,1.962px 0.390px 0 #000,1.848px 0.765px 0 #000,1.663px 1.111px 0 #000,1.414px 1.414px 0 #000,1.111px 1.663px 0 #000,0.765px 1.848px 0 #000,0.390px 1.962px 0 #000,0.000px 2.000px 0 #000,-0.390px 1.962px 0 #000,-0.765px 1.848px 0 #000,-1.111px 1.663px 0 #000,-1.414px 1.414px 0 #000,-1.663px 1.111px 0 #000,-1.848px 0.765px 0 #000,-1.962px 0.390px 0 #000,-2.000px 0.000px 0 #000,-1.962px -0.390px 0 #000,-1.848px -0.765px 0 #000,-1.663px -1.111px 0 #000,-1.414px -1.414px 0 #000,-1.111px -1.663px 0 #000,-0.765px -1.848px 0 #000,-0.390px -1.962px 0 #000,-0.000px -2.000px 0 #000,0.390px -1.962px 0 #000,0.765px -1.848px 0 #000,1.111px -1.663px 0 #000,1.414px -1.414px 0 #000,1.663px -1.111px 0 #000,1.848px -0.765px 0 #000,1.962px -0.390px 0 #000;--lyric-outline-white:2.000px 0.000px 0 #fff,1.962px 0.390px 0 #fff,1.848px 0.765px 0 #fff,1.663px 1.111px 0 #fff,1.414px 1.414px 0 #fff,1.111px 1.663px 0 #fff,0.765px 1.848px 0 #fff,0.390px 1.962px 0 #fff,0.000px 2.000px 0 #fff,-0.390px 1.962px 0 #fff,-0.765px 1.848px 0 #fff,-1.111px 1.663px 0 #fff,-1.414px 1.414px 0 #fff,-1.663px 1.111px 0 #fff,-1.848px 0.765px 0 #fff,-1.962px 0.390px 0 #fff,-2.000px 0.000px 0 #fff,-1.962px -0.390px 0 #fff,-1.848px -0.765px 0 #fff,-1.663px -1.111px 0 #fff,-1.414px -1.414px 0 #fff,-1.111px -1.663px 0 #fff,-0.765px -1.848px 0 #fff,-0.390px -1.962px 0 #fff,-0.000px -2.000px 0 #fff,0.390px -1.962px 0 #fff,0.765px -1.848px 0 #fff,1.111px -1.663px 0 #fff,1.414px -1.414px 0 #fff,1.663px -1.111px 0 #fff,1.848px -0.765px 0 #fff,1.962px -0.390px 0 #fff}
 </style>
 </head>
 <body>
