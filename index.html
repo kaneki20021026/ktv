@@ -1307,6 +1307,27 @@ input[type=checkbox]{width:18px;height:18px}
                 panel.scrollTo({top: line.offsetTop - (panel.clientHeight-line.offsetHeight)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
             }
 
+            // Parenthetical phrases are atomic when they fit a complete line.
+            function fullLyricParenText(text) {
+                return text.replace(/[ \t]*([（(])[ \t]*/g,'$1').replace(/[ \t]*([）)])/g,'$1');
+            }
+            function fullLyricParenSpacing(text) {
+                return Array.from(text).reduce((sum,ch,i,chars)=>sum+(/[（(]/.test(ch)?2+(i>0?3:0):/[）)]/.test(ch)?2:0),0);
+            }
+            function paintFullLyricText(node,text) {
+                let buffer='';
+                const flush=()=>{if(buffer){node.append(document.createTextNode(buffer));buffer='';}};
+                Array.from(text).forEach((ch,i)=>{
+                    if(!/[（）()]/.test(ch)){buffer+=ch;return;}
+                    flush();
+                    const mark=document.createElement('span');
+                    mark.textContent=ch;
+                    if(/[（(]/.test(ch)){mark.style.paddingRight='2px';if(i>0)mark.style.paddingLeft='3px';}
+                    else mark.style.paddingLeft='2px';
+                    node.append(mark);
+                });
+                flush();
+            }
             // Measure at the maximum active size, keeping wrapping stable as highlighting moves.
             function layoutFullLyric(text, width, measure) {
                 const floor = n => Math.floor(n * 10) / 10;
@@ -1315,6 +1336,25 @@ input[type=checkbox]{width:18px;height:18px}
                 const punctStart = /^[，。！？、；：,.!?;:]/;
                 const punctEnd = /[，。！？、；：,.!?;:]$/;
                 const active = 1.1;
+                if (/[（(][^（）()]*[）)]/.test(text)) {
+                    text=fullLyricParenText(text);
+                    const m=t=>measure(t,base*active)+fullLyricParenSpacing(t);
+                    const groups=text.match(/\([^()（）]*\)|（[^()（）]*）|[^()（）]+|[()（）]/gu)||[text];
+                    const units=groups.flatMap(g=>/^(?:\([^()]*\)|（[^（）]*）)$/.test(g)&&m(g)<=width?[g]:tokens(g));
+                    const parts=[];let line='';
+                    for(const unit of units){
+                        if(m((line+unit).trim())<=width){line+=unit;continue;}
+                        if(line.trim())parts.push(line.trim());
+                        line='';
+                        if(m(unit.trim())<=width){line=unit.trimStart();continue;}
+                        for(const ch of Array.from(unit)){
+                            if(line&&m(line+ch)>width){parts.push(line.trim());line='';}
+                            line+=ch;
+                        }
+                    }
+                    if(line.trim())parts.push(line.trim());
+                    return {size:base,parts:parts.length?parts:[text]};
+                }
                 const natural = measure(text, base * active);
                 if (natural <= width) return {size:base, parts:[text]};
                 if (natural <= width * 1.12) return {size:floor(base * width / natural), parts:[text]};
@@ -1402,10 +1442,10 @@ input[type=checkbox]{width:18px;height:18px}
                         const outline = document.createElement('span');
                         outline.className = 'full-lyric-outline';
                         outline.setAttribute('aria-hidden','true');
-                        outline.textContent = text;
+                        if (/[（(][^（）()]*[）)]/.test(line.dataset.lyric)) paintFullLyricText(outline,text); else outline.textContent=text;
                         const fill = document.createElement('span');
                         fill.className = 'full-lyric-fill';
-                        fill.textContent = text;
+                        if (/[（(][^（）()]*[）)]/.test(line.dataset.lyric)) paintFullLyricText(fill,text); else fill.textContent=text;
                         segment.append(outline,fill);
                         fragment.append(segment);
                     }
