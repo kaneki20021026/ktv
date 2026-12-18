@@ -685,6 +685,52 @@ input[type=checkbox]{width:18px;height:18px}
 #ktvNotice #noticeClose{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
 #ktvNotice button:active{transform:translateY(2px);box-shadow:none}
 #ktvNotice [hidden]{display:none!important}
+
+/* G1 + Q3-R4-A + N3 entertainment controls */
+#ktvFxPanel{grid-column:1/-1;grid-row:6;min-width:0;color:#362219;margin:0 4px;padding:0 0 4px}
+#ktvFxPanel[hidden],#ktvFxPanel [hidden]{display:none!important}
+@media(min-width:769px){#ktvFxPanel{display:none!important}}
+#ktvFxPanel button{color:#362219;font-family:inherit;min-width:0;min-height:0;padding:0;touch-action:manipulation}
+#ktvFxPanel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#ktvFxTabs{display:flex;border-bottom:1px solid #c9b59a;margin-bottom:12px}
+#ktvFxTabs button{flex:1;height:32px;font-size:12px;font-weight:800;border:0;background:transparent;box-shadow:none;position:relative}
+#ktvFxTabs button[aria-selected=true]:after{content:"";position:absolute;bottom:-1px;left:13%;right:13%;height:3px;background:#362219;border-radius:3px}
+#ktvFxPads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 6px;padding-bottom:4px}
+#ktvFxPads button{height:36px;background:#fff;border:1.5px solid #403a35;border-radius:8px;box-shadow:0 3px #654631,0 4px #403a35;display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:800;white-space:nowrap}
+#ktvFxPads button:active{transform:translateY(3px);box-shadow:0 1px #403a35;background:#ffc675}
+#ktvFxConsole{margin-top:13px;background:#fffbf1;border:1px solid #362219;border-radius:9px;padding:8px 10px 6px}
+#ktvFxHead{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+#ktvFxValue{margin-left:auto;font-variant-numeric:tabular-nums}
+#ktvFxVolume{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:transparent;touch-action:pan-y}
+#ktvFxVolume::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--fx-fill,65%),#e6d7c4 var(--fx-fill,65%) 100%)}
+#ktvFxVolume::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:24px;margin-top:-9.5px;border:1.4px solid #362219;border-radius:3px;background:linear-gradient(#362219,#362219) center/8px 1px no-repeat,#fffbf1;box-shadow:1px 1px #654631}
+#ktvFxVolume::-moz-range-track{height:5px;border-radius:3px;background:#e6d7c4}
+#ktvFxVolume::-moz-range-progress{height:5px;background:#362219}
+#ktvFxVolume::-moz-range-thumb{width:16px;height:24px;border:1.4px solid #362219;border-radius:3px;background:#fffbf1}
+#ktvFxBottom{display:flex;align-items:center;gap:10px}
+#ktvFxMeter{flex:1;min-width:0;height:10px;padding:2px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#362219;border-radius:4px}
+#ktvFxMeter i{height:6px;background:#654631;border-radius:1px}
+#ktvFxMeter i.on{background:#ffc675}#ktvFxMeter i.on:nth-child(n+7){background:#ed8976}
+#ktvFxPanel #ktvFxStop{width:50px;height:40px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none}
+#ktvFxStop span{width:50px;height:23px;display:flex;align-items:center;justify-content:center;gap:5px;background:#e77e70;border:1.5px solid #403a35;border-radius:4px;box-shadow:0 4px #654631,0 5px #403a35;transform:translateY(-2px);color:#fff;font-size:11px;font-weight:850}
+#ktvFxStop i{width:10px;height:10px;background:#fff}
+#ktvFxStop:active span{transform:translateY(2px);box-shadow:0 1px #403a35}
+#ktvFxComposer{background:#fff;border:1.5px solid #362219;border-radius:10px;padding:5px 6px}
+#ktvFxInputRow,#ktvFxOptions{display:flex;align-items:center;gap:6px}
+#ktvFxMessage{min-width:0;flex:1;width:100%;border:0;background:#fff;color:#362219;font-size:16px;padding:8px 4px;outline:none}
+#ktvFxPanel #ktvFxSend{width:34px;height:34px;display:grid;place-items:center;border:1.5px solid #403a35;border-radius:7px;background:#ffc675;box-shadow:0 2px #654631}
+#ktvFxOptions{justify-content:space-between;padding:7px 4px 3px;margin-top:4px;border-top:1px solid #e4d7c4}
+#ktvFxColors{display:flex;gap:10px}
+#ktvFxColors button{width:19px;height:19px;border:1px solid #362219;border-radius:50%;box-shadow:none}
+#ktvFxColors button[aria-pressed=true]{outline:1.5px solid #362219;outline-offset:2px}
+#ktvFxPresets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+#ktvFxPresets button{height:25px;background:transparent;border:1px solid #bca58b;border-radius:15px;font-size:10px;font-weight:750;white-space:nowrap;box-shadow:none}
+#ktvFxLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#ktvFxLayer span{position:absolute;pointer-events:none}
+@keyframes ktvFxFall{from{transform:translateY(-10cqh) rotate(0)}to{transform:translateY(110cqh) rotate(360deg)}}
+@keyframes ktvFxFly{from{transform:translateX(0)}to{transform:translateX(calc(-100cqw - 100%))}}
+@media(max-width:340px){#ktvFxPads button{font-size:10px;gap:2px}#ktvFxPads svg{width:12px}}
+
 </style>
 </head>
 <body>
@@ -720,7 +766,7 @@ input[type=checkbox]{width:18px;height:18px}
                     <ellipse cx="105" cy="56" rx="62" ry="5" fill="currentColor"/><ellipse cx="105" cy="56" rx="15" ry="1.75" fill="#000"/>
                 </svg>
             </div>
-            <div class="lyrics-section" id="lyricsSection"><div id="lyricsContainer"></div></div>
+            <div id="ktvFxLayer" aria-hidden="true"></div><div class="lyrics-section" id="lyricsSection"><div id="lyricsContainer"></div></div>
         </div>
         <button class="close-screen" id="fullscreenCloseBtn" aria-label="退出大螢幕"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6"/></svg> 退出</button>
     </section>
@@ -749,6 +795,7 @@ input[type=checkbox]{width:18px;height:18px}
         </div>
         
         <div id="mobileVolumeControl" style="display:none"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><input aria-label="調整音量" type="range" min="0" max="100" value="100" id="mobileVolumeSlider"><output id="mobileVolumeValue">100</output></div>
+<div id="ktvFxPanel" hidden><div id="ktvFxTabs" role="tablist"><button type="button" role="tab" data-fx-tab="0" aria-selected="true">罐頭音效</button><button type="button" role="tab" data-fx-tab="1" aria-selected="false">畫面特效</button><button type="button" role="tab" data-fx-tab="2" aria-selected="false">彈幕</button></div><div id="ktvFxPads"></div><div id="ktvFxChat" hidden><div id="ktvFxComposer"><div id="ktvFxInputRow"><input id="ktvFxMessage" maxlength="60" placeholder="輸入彈幕…" aria-label="彈幕"><button id="ktvFxSend" aria-label="發送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg></button></div><div id="ktvFxOptions"><div id="ktvFxColors"></div><small id="ktvFxCount">0/60</small></div></div><div id="ktvFxPresets"><button type="button">Encore！</button><button type="button">唱得好！</button><button type="button">紅館見！</button><button type="button">全場最佳</button></div></div><div id="ktvFxConsole"><div id="ktvFxHead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>音效音量<output id="ktvFxValue">65%</output></div><input id="ktvFxVolume" type="range" min="0" max="100" value="65" aria-label="音效音量"><div id="ktvFxBottom"><div id="ktvFxMeter" role="meter" aria-label="音效電平" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="ktvFxStop" aria-label="停止音效及特效"><span><i></i>停止</span></button></div></div><div id="ktvFxStatus" role="status" style="font-size:10px;margin-top:5px" hidden></div></div>
     </section>
     <section class="card" id="fullLyricsSection">
         <div class="heading"><h2><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg> 完整歌詞</h2><button class="switch active" id="toggleAutoScrollBtn">自動跟隨</button></div>
@@ -4354,11 +4401,54 @@ addSongBtn.onclick = () => {
                         event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
                 };
             });
+
+            // Independent entertainment events; never write player_state or lyrics_sync.
+            function setupKtvFx(){
+              const $=id=>document.getElementById(id), panel=$('ktvFxPanel'), layer=$('ktvFxLayer'), volume=$('ktvFxVolume'), status=$('ktvFxStatus');
+              const ref=database.ref('entertainment_events_v1'), offsetRef=database.ref('.info/serverTimeOffset');
+              const client=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+              let offset=0,connected=false,readyAt=Infinity,ctx,gain,analyser,frame=0,vol=65,color='#ffc675',tab=0;
+              const voices=new Set(),seen=new Map(),colors=['#ffc675','#ffffff','#ef7777','#8cc7ef','#9bc77e'];
+              const names=[['掌聲','歡呼','笑聲','冷場','失敗','鼓聲','叮叮','勝利'],['彩紙','愛心','星光','燈光','鈔票','貓咪','冷場','花瓣']];
+              const paths=["M4 13l4-4 4 4V4h3v8l3-3 3 3v5l-5 5H9z","M3 21l3-12 9 9zM12 3v4m8-3-4 4m2 4h4","M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M8 14q4 5 8 0","M8 5l8 14M16 5 8 19M3 12h18","M5 5l14 14M19 5 5 19","M3 8q9-8 18 0v10q-9 8-18 0zM3 8q9 8 18 0","M5 17h14l-2-4V8a5 5 0 0 0-10 0v5zM10 21h4","M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"];
+              const now=()=>Date.now()+offset;
+              function say(s){status.hidden=false;status.textContent=s}
+              function meter(n){$('ktvFxMeter').setAttribute('aria-valuenow',n);[...$('ktvFxMeter').children].forEach((e,i)=>e.classList.toggle('on',i<n))}
+              function monitor(){const a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);const rms=Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);meter(Math.max(0,Math.min(8,Math.ceil((20*Math.log10(Math.max(rms,.000001))+55)/6.875))));if(voices.size)frame=requestAnimationFrame(monitor);else{frame=0;meter(0)}}
+              function setVol(n){vol=Math.max(0,Math.min(100,Number(n)||0));volume.value=vol;volume.style.setProperty('--fx-fill',vol+'%');$('ktvFxValue').textContent=vol+'%';if(gain)gain.gain.value=vol/100*.4}
+              function unlock(){try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();const comp=ctx.createDynamicsCompressor();analyser=ctx.createAnalyser();analyser.fftSize=512;gain.connect(comp);comp.connect(analyser);analyser.connect(ctx.destination);setVol(vol)}if(ctx.state!=='running')ctx.resume().catch(()=>{});}catch(e){say('此裝置未能啟用音效')}}
+              // Original synthesized effects, no third-party recordings.
+              function sound(i){if(!ctx||ctx.state!=='running'){say('請先點擊此裝置以啟用音效');return}const notes=[[160,200,170,210],[440,660,880],[330,440,330,440],[1800,2300,1800],[330,220,110],[130,90,150],[1047,1319],[523,659,784,1047]][i];notes.forEach((f,j)=>{if(voices.size>=48)return;const g=ctx.createGain(),t=ctx.currentTime+j*.12;let o;if(i===0){const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.18),ctx.sampleRate),a=b.getChannelData(0);for(let k=0;k<a.length;k++)a[k]=(Math.random()*2-1)*Math.exp(-k/a.length*6);o=ctx.createBufferSource();o.buffer=b}else{o=ctx.createOscillator();o.frequency.value=f;o.type=i===5?'triangle':'sine'}g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.35,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(gain);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};o.start(t);o.stop(t+.27)});if(!frame)monitor()}
+              function cap(){while(layer.childElementCount>240)layer.firstElementChild.remove()}
+              function visual(i){for(let j=0;j<14;j++){const e=document.createElement('span');e.textContent=['▪','♥','✦','✧','💵','🐈','⋯','❀'][i];Object.assign(e.style,{top:'-25px',left:Math.random()*100+'%',fontSize:(15+Math.random()*12)+'px',color:colors[j%colors.length],animation:'ktvFxFall '+(1.4+Math.random())+'s both'});layer.append(e);setTimeout(()=>e.remove(),2600)}cap()}
+              function chat(s,c){const e=document.createElement('span');e.textContent=s;Object.assign(e.style,{left:'100%',top:(15+Math.random()*40)+'%',whiteSpace:'nowrap',color:c,fontSize:'clamp(16px,4cqh,36px)',fontWeight:'900',textShadow:'1px 2px #000',animation:'ktvFxFly 5s linear both'});layer.append(e);setTimeout(()=>e.remove(),5100);cap()}
+              function stop(){voices.forEach(o=>{try{o.stop()}catch(e){}});voices.clear();cancelAnimationFrame(frame);frame=0;meter(0);layer.replaceChildren()}
+              function valid(e){return e&&(['sound','visual'].includes(e.type)&&Number.isInteger(e.index)&&e.index>=0&&e.index<8||e.type==='chat'&&typeof e.message==='string'&&e.message.trim().length>0&&e.message.length<=60&&colors.includes(e.color)||e.type==='stop'||e.type==='volume'&&Number.isFinite(e.volume)&&e.volume>=0&&e.volume<=100)}
+              function apply(e){if(!valid(e))return;if(e.type==='sound')sound(e.index);else if(e.type==='visual')visual(e.index);else if(e.type==='chat')chat(e.message,e.color);else if(e.type==='volume')setVol(e.volume);else stop()}
+              function emit(e){if(!valid(e))return;apply(e);if(!connected){say('離線：僅本機執行');return}const child=ref.push();seen.set(child.key,now());child.set({...e,sender:client,created:firebase.database.ServerValue.TIMESTAMP}).then(()=>{setTimeout(()=>child.remove().catch(()=>{}),12000)}).catch(()=>say('同步失敗：僅本機執行'))}
+              offsetRef.on('value',s=>{offset=Number(s.val())||0});
+              database.ref('.info/connected').on('value',s=>{connected=s.val()===true;readyAt=connected?now():Infinity});
+              ref.limitToLast(100).on('child_added',s=>{const e=s.val(),t=now();for(const [k,v] of seen)if(t-v>20000)seen.delete(k);if(!connected||seen.has(s.key)||!valid(e)||e.sender===client||!Number.isFinite(e.created)||e.created<readyAt||t-e.created>8000||e.created>t+2000)return;seen.set(s.key,t);if(e.type==='sound'&&!matchMedia('(min-width:769px)').matches)return;apply(e)},()=>say('娛樂同步未獲資料庫授權'));
+              // Audio plays locally on the sender and on unlocked desktop displays only.
+              // Remote mobile clients show visuals but do not duplicate sound.
+              function render(n){tab=n;panel.querySelectorAll('[data-fx-tab]').forEach(b=>b.setAttribute('aria-selected',String(Number(b.dataset.fxTab)===n)));$('ktvFxPads').hidden=n===2;$('ktvFxChat').hidden=n!==2;$('ktvFxPads').replaceChildren();if(n===2)return;names[n].forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'+name;b.onclick=()=>{unlock();emit({type:n===0?'sound':'visual',index:i})};$('ktvFxPads').append(b)})}
+              panel.querySelectorAll('[data-fx-tab]').forEach(b=>b.onclick=()=>render(Number(b.dataset.fxTab)));
+              colors.forEach(c=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',c);b.setAttribute('aria-pressed',String(c===color));b.onclick=()=>{color=c;$('ktvFxColors').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};$('ktvFxColors').append(b)});
+              const msg=$('ktvFxMessage');msg.oninput=()=>$('ktvFxCount').textContent=msg.value.length+'/60';
+              function send(s,clear){s=s.trim().slice(0,60);if(!s)return;emit({type:'chat',message:s,color});if(clear){msg.value='';msg.oninput()}}
+              $('ktvFxSend').onclick=()=>send(msg.value,true);msg.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send(msg.value,true)};$('ktvFxPresets').querySelectorAll('button').forEach(b=>b.onclick=()=>send(b.textContent,false));
+              volume.oninput=()=>setVol(volume.value);volume.onchange=()=>emit({type:'volume',volume:vol});$('ktvFxStop').onclick=()=>emit({type:'stop'});
+              document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('keydown',unlock);
+              const main=$('mobileVolumeControl');new MutationObserver(()=>{panel.hidden=main.style.display==='none'}).observe(main,{attributes:true,attributeFilter:['style']});panel.hidden=main.style.display==='none';
+              render(0);setVol(65);
+            }
+
             // 初始化
             document.addEventListener('DOMContentLoaded', () => {
                 console.log('KTV System initialized');
                 // 立即設置 Firebase 監聽器，不等待 YouTube Player
                 setupFirebaseListeners();
+                setupKtvFx();
 
                 // 控制面板按鈕
                 const prevBtn = AppState.domCache.get('prevBtn');
