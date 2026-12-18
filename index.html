@@ -669,6 +669,22 @@ input[type=checkbox]{width:18px;height:18px}
 #addSongModal #searchInput::-ms-clear{display:none}
 #addSongModal .search-line #clearSongSearch:not(.switch){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:36px;min-width:0;min-height:0;margin:0 3px 0 0;padding:0;border:0;border-radius:0;background:transparent;color:#362219;box-shadow:none;transform:none;cursor:pointer}
 #addSongModal .search-line #clearSongSearch[hidden]{display:none!important}
+/* A5 shared custom notices, centered on mobile and desktop. */
+#ktvNotice{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(330px,calc(100vw - 36px));max-width:330px;max-height:calc(100dvh - 36px);overflow:auto;padding:15px;background:#f8eddd;color:#362219;border:2px solid #362219;border-radius:20px;box-shadow:3px 4px #362219}
+#ktvNotice::backdrop{background:rgba(40,25,15,.48);backdrop-filter:none}
+#ktvNotice .notice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:16px;font-weight:850}
+#ktvNotice .notice-paper{background:#fffbf1;border:1.5px solid #362219;border-radius:11px;padding:17px 12px;text-align:center}
+#ktvNotice .notice-icon{display:block;width:44px;height:44px;margin:0 auto 13px;background:none;border:0}
+#ktvNotice h3{font-size:17px;line-height:1.4;margin:0 0 9px;color:#362219;font-weight:850}
+#ktvNotice p{font-size:13px;line-height:1.65;margin:0;color:#362219;white-space:pre-wrap}
+#ktvNotice .notice-note{font-size:11px;line-height:1.5;margin-top:13px;padding-top:11px;border-top:1px solid #ddcbb3;color:#362219}
+#ktvNotice .notice-actions{display:flex;gap:9px;margin-top:12px}
+#ktvNotice button{box-sizing:border-box;background:#fffbf1;color:#362219;border:1.5px solid #362219;border-radius:9px;box-shadow:1px 2px #362219;font-size:13px;font-weight:750;padding:0;min-width:0;min-height:0;transform:none}
+#ktvNotice .notice-actions button{flex:1;height:40px}
+#ktvNotice #noticeAccept{background:#ffc675}
+#ktvNotice #noticeClose{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+#ktvNotice button:active{transform:translateY(2px);box-shadow:none}
+#ktvNotice [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -786,6 +802,11 @@ input[type=checkbox]{width:18px;height:18px}
 <label class="setting-range" for="fullLyricSize">完整歌詞大小 <output id="fullLyricSizeValue" for="fullLyricSize">85%</output></label><input type="range" id="fullLyricSize" min="70" max="150" step="5" value="85"></section>
 <section class="setting-paper"><h3>歌詞同步</h3><div id="masterDeviceStatus"><span class="setting-device-icon"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8M12 17v4"/></svg></span><div><span id="masterDeviceStatusText">目前沒有主裝置</span><p>其他裝置的歌詞會跟隨主裝置的播放進度。</p></div></div><div class="actions setting-device-actions"><button id="masterDeviceBtn">設為主要裝置</button><button id="resetMasterDeviceBtn">重置同步設定</button></div></section>
 <button class="danger" id="clearQueueBtn">清空排隊列表</button></dialog>
+<dialog id="ktvNotice" aria-labelledby="noticeTitle" aria-describedby="noticeBody">
+<div class="notice-head"><span id="noticeHeading"></span><button type="button" id="noticeClose" aria-label="關閉"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+<div class="notice-paper"><svg class="notice-icon" id="noticeIcon" viewBox="0 0 48 48" aria-hidden="true"></svg><h3 id="noticeTitle"></h3><p id="noticeBody"></p><p class="notice-note" id="noticeNote" hidden></p></div>
+<div class="notice-actions"><button type="button" id="noticeCancel">取消</button><button type="button" id="noticeAccept">完成</button></div>
+</dialog>
 <dialog id="qrCodeModal" aria-labelledby="qrTitle">
     <div class="heading"><h2 id="qrTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> 掃碼加入</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
     <div class="qr-brand"><strong>暹羅唱房</strong><small>SIAM KTV</small></div>
@@ -1952,36 +1973,36 @@ input[type=checkbox]{width:18px;height:18px}
             }
             async function setAsMasterDevice(){
                 if(lyricsActionBusy)return;
-                if(!lyricsConnected){alert('目前未連線，請稍後再試');return;}
+                if(!lyricsConnected){await showKtvNotice({"heading":"連線警告","title":"目前未連線","body":"請稍後再試。"});return;}
                 lyricsActionBusy=true;
                 try{
                     const current=(await lyricsSyncRef.once('value')).val();
                     const expected=validLyricsSession(current,lyricsNow())?current.session_id:null;
-                    if(expected&&current.master_device_id!==AppState.lyricsSync.deviceId&&!confirm('其他裝置已設為主要裝置，確定要切換為此裝置嗎？'))return;
+                    if(expected&&current.master_device_id!==AppState.lyricsSync.deviceId&&!(await showKtvNotice({"heading":"主要裝置","title":"切換主要裝置？","body":"其他裝置將跟隨此裝置的歌詞進度。","accept":"確認切換","confirm":true})))return;
                     if(!lyricsConnected)return;
                     const session=globalThis.crypto?.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2);
                     const payload={session_id:session,master_device_id:AppState.lyricsSync.deviceId,current_time:AppState.player?.getCurrentTime?.()||0,current_index:AppState.lyrics.currentIndex,song_id:AppState.queue[AppState.currentSongIndex]?.url||'',last_update:firebase.database.ServerValue.TIMESTAMP};
                     const result=await lyricsSyncRef.transaction(current=>lyricsConnected?claimLyricsSession(current,expected,payload,lyricsNow()):undefined,undefined,false);
-                    if(!result.committed||!lyricsConnected){alert('同步設定已變更，請重新設定');return;}
+                    if(!result.committed||!lyricsConnected){await showKtvNotice({"heading":"同步設定","title":"同步設定已變更","body":"請重新設定。"});return;}
                     localLyricsSession=session;
                     const verified=(await lyricsSyncRef.once('value')).val();
                     latestLyricsSession=verified;
-                    if(!applyLyricsOwnership(verified)||!AppState.lyricsSync.isMasterDevice){alert('同步設定已變更，請重新設定');return;}
+                    if(!applyLyricsOwnership(verified)||!AppState.lyricsSync.isMasterDevice){await showKtvNotice({"heading":"同步設定","title":"同步設定已變更","body":"請重新設定。"});return;}
                     startMasterDeviceSync();
-                    alert('✅ 已設為主要裝置，其他裝置將同步此裝置的歌詞進度');
-                }catch(error){stopMasterSession();updateMasterDeviceButton();console.error(error);alert('設置失敗，請稍後再試');}
+                    await showKtvNotice({"heading":"設定完成","title":"已設為主要裝置","body":"其他裝置將同步此裝置的歌詞進度。","success":true});
+                }catch(error){stopMasterSession();updateMasterDeviceButton();console.error(error);await showKtvNotice({"heading":"設定失敗","title":"暫時無法設定","body":"請稍後再試。"});}
                 finally{lyricsActionBusy=false;}
             }
             async function unsetMasterDevice(){
                 if(lyricsActionBusy)return;
-                if(!lyricsConnected){alert('目前未連線，請稍後再試');return;}
+                if(!lyricsConnected){await showKtvNotice({"heading":"連線警告","title":"目前未連線","body":"請稍後再試。"});return;}
                 lyricsActionBusy=true;
                 const session=localLyricsSession,device=AppState.lyricsSync.deviceId;
                 stopMasterSession();updateMasterDeviceButton();
                 try{
                     await lyricsSyncRef.transaction(current=>lyricsConnected&&sameLyricsSession(current,session,device)?null:undefined,undefined,false);
-                    alert('✅ 已取消主要裝置設定');
-                }catch(error){console.error(error);alert('取消主要裝置失敗');}
+                    await showKtvNotice({"heading":"設定完成","title":"已取消主要裝置","success":true});
+                }catch(error){console.error(error);await showKtvNotice({"heading":"設定失敗","title":"取消主要裝置失敗"});}
                 finally{lyricsActionBusy=false;}
             }
             function startMasterDeviceSync(){
@@ -2109,15 +2130,15 @@ input[type=checkbox]{width:18px;height:18px}
 
             async function resetAllMasterDevices(){
                 if(lyricsActionBusy)return;
-                if(!confirm('⚠️ 確定要重置所有裝置的主裝置設定嗎？'))return;
-                if(!lyricsConnected){alert('目前未連線，請稍後再試');return;}
+                if(!(await showKtvNotice({"heading":"重置同步設定","title":"確定重置同步設定？","body":"所有裝置將停止歌詞同步，並恢復為獨立模式。","note":"不會刪除歌單、歌曲或其他設定。","accept":"確認重置","confirm":true})))return;
+                if(!lyricsConnected){await showKtvNotice({"heading":"連線警告","title":"目前未連線","body":"請稍後再試。"});return;}
                 lyricsActionBusy=true;
                 stopMasterSession();applyLyricsOwnership(null);
                 try{
                     const result=await lyricsSyncRef.transaction(()=>lyricsConnected?null:undefined,undefined,false);
                     if(!result.committed)throw new Error('reset aborted');
-                    alert('✅ 已重置所有裝置的主裝置設定');
-                }catch(error){console.error(error);alert('❌ 重置失敗，請稍後再試');}
+                    await showKtvNotice({"heading":"重置完成","title":"同步設定已重置","body":"已清除主裝置設定。","note":"如需再次同步，請手動設定主要裝置。","success":true});
+                }catch(error){console.error(error);await showKtvNotice({"heading":"重置失敗","title":"暫時無法重置","body":"請檢查網絡連線後再試。","note":"尚未確認同步設定已清除。"});}
                 finally{lyricsActionBusy=false;}
             }
 
@@ -3941,7 +3962,7 @@ input[type=checkbox]{width:18px;height:18px}
 
             // 清空排隊列表
             async function clearQueue() {
-                if (confirm('確定要清空所有排隊的歌曲嗎？（包括當前播放的歌曲）')) {
+                if ((await showKtvNotice({"heading":"清空排隊列表","title":"確定清空排隊列表？","body":"包括當前播放的歌曲。","accept":"確認清空","confirm":true}))) {
                     // 完全清空排隊列表
                     AppState.queue = [];
                     AppState.currentSongIndex = -1;
@@ -3965,8 +3986,8 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             // 清除歷史記錄
-            function clearHistory() {
-                if (confirm('確定要清除所有歷史記錄嗎？此操作無法復原！')) {
+            async function clearHistory() {
+                if ((await showKtvNotice({"heading":"清除歷史記錄","title":"確定清除所有歷史記錄？","body":"此操作無法復原！","accept":"確認清除","confirm":true}))) {
                     AppState.history = [];
                     historyRef.set(null).then(() => {
                         // 立即更新 UI
@@ -3975,6 +3996,34 @@ input[type=checkbox]{width:18px;height:18px}
                 }
             }
 
+            // Shared asynchronous A5 notice queue. Cancel, Escape and backdrop resolve safely.
+            let noticeQueue=Promise.resolve();
+            function showKtvNotice(options){
+                const task=()=>new Promise(resolve=>{
+                    const dialog=byId('ktvNotice'),accept=byId('noticeAccept'),cancel=byId('noticeCancel'),close=byId('noticeClose');
+                    const previous=document.activeElement;
+                    byId('noticeHeading').textContent=options.heading;
+                    byId('noticeTitle').textContent=options.title;
+                    byId('noticeBody').textContent=options.body||'';
+                    byId('noticeBody').hidden=!options.body;
+                    byId('noticeNote').textContent=options.note||'';
+                    byId('noticeNote').hidden=!options.note;
+                    byId('noticeIcon').innerHTML=options.success?'<path d="m13 24 8 8 15-17" fill="none" stroke="#608B50" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M21 7Q24 2 27 7L43 35Q46 41 40 41H8Q2 41 5 35Z" stroke="#D64C40" stroke-width="2.7" stroke-linejoin="round" fill="none"/><path d="M24 17V27" stroke="#D64C40" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="34" r="1.8" fill="#D64C40"/>';
+                    cancel.hidden=!options.confirm;
+                    accept.textContent=options.accept||(options.confirm?'確認':'完成');
+                    let answer=false;
+                    accept.onclick=()=>{answer=true;dialog.close();};
+                    cancel.onclick=close.onclick=()=>dialog.close();
+                    dialog.oncancel=e=>{e.preventDefault();dialog.close();};
+                    dialog.onclick=e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();};
+                    dialog.addEventListener('close',()=>{if(previous?.isConnected)previous.focus({preventScroll:true});resolve(answer);},{once:true});
+                    dialog.showModal();
+                    (options.confirm?cancel:accept).focus({preventScroll:true});
+                });
+                const result=noticeQueue.then(task);
+                noticeQueue=result.catch(()=>{});
+                return result;
+            }
             // Modal 控制
             const addSongModal = document.getElementById('addSongModal');
             const controlModal = document.getElementById('controlModal');
@@ -4296,7 +4345,7 @@ addSongBtn.onclick = () => {
             });
             addSongModal.addEventListener('close',()=>{clearTimeout(searchTimer);searchTimer=0;});
 
-            document.querySelectorAll('dialog').forEach(dialog => {
+            document.querySelectorAll('dialog:not(#ktvNotice)').forEach(dialog => {
                 dialog.querySelector('.close').onclick = () => dialog.close();
                 dialog.onclick = event => {
                     if (event.target !== dialog) return;
