@@ -550,6 +550,11 @@ input[type=checkbox]{width:18px;height:18px}
 #songListModal #queueList .queue-item{padding-left:4px}
 #songListModal #queueList .queue-item-drag-handle{padding-inline:1px;flex:none}
 }
+/* Square playlist actions and whole-row sorting */
+:is(#songListModal,#addSongModal) :is(.queue-item-actions button,.search-result-add-btn){box-sizing:border-box;width:31px;height:31px;min-width:31px;max-width:31px;min-height:31px;max-height:31px;flex:0 0 31px;padding:0;align-items:center;justify-content:center}
+#songListModal #queueList .queue-item{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#songListModal #queueList .queue-item img{-webkit-user-drag:none}
+#songListModal #queueList .queue-item button{cursor:pointer}
 </style>
 </head>
 <body>
@@ -3366,7 +3371,9 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 創建新的 Sortable 實例
                 sortableInstance = Sortable.create(queueList, {
-                    handle: '.queue-item-drag-handle',
+                    draggable: '.queue-item',
+                    filter: 'button, a, input, textarea, select, [role="button"]',
+                    preventOnFilter: false,
                     animation: 200,
                     easing: "cubic-bezier(1, 0, 0, 1)",
                     ghostClass: 'sortable-ghost',
@@ -3375,7 +3382,7 @@ input[type=checkbox]{width:18px;height:18px}
                     forceFallback: true,
                     fallbackTolerance: 3,
                     touchStartThreshold: 5,
-                    delay: 50,
+                    delay: 250,
                     delayOnTouchOnly: true,
                     onEnd: async function(evt) {
                         const oldIndex = evt.oldIndex;
