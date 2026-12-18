@@ -522,6 +522,27 @@ input[type=checkbox]{width:18px;height:18px}
 #songListModal .queue-item[hidden],#songListModal .list-filter button[hidden]{display:none!important}
 @media(max-width:768px){:is(#songListModal,#addSongModal,#controlModal){width:calc(100% - 12px);margin:auto auto 6px;border-radius:22px;padding-inline:12px;box-shadow:3px 4px #362219}}
 
+/* Playlist I/I1, capsule B */
+#songListModal .list-filter{height:48px;gap:0;padding:4px;border-radius:13px;box-shadow:1px 2px #362219}
+#songListModal .list-filter input{padding:0 11px;font-size:14px;outline:none}
+#songListModal .list-filter input::-webkit-search-cancel-button{display:none}
+#songListModal .list-filter #listFilterClear{margin-right:7px}
+#songListModal .list-filter #listSearchGo{width:36px;height:36px;flex:none;padding:0;background:#ffc675;border:1.5px solid #362219;border-radius:9px;box-shadow:1px 1px #362219}
+#songListModal>.tab-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#songListModal>.tab-navigation button{width:100%;min-width:0;height:34px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px}
+#songListModal>.tab-navigation .tablabel{position:relative;font-size:14px;line-height:20px;white-space:nowrap}
+#songListModal>.tab-navigation .tablabel>span{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+#songListModal #queueList .queue-item-thumbnail{display:block}
+#songListModal :is(.queue-item,.search-result-item),#addSongModal .search-result-item{box-sizing:border-box;height:67px;min-height:67px;max-height:67px;padding:9px;gap:8px;align-items:center}
+:is(#songListModal,#addSongModal) :is(.queue-item-thumbnail,.search-result-thumbnail){width:62px;height:40px;border-radius:6px;border:1px solid #362219}
+:is(#songListModal,#addSongModal) :is(.queue-item-info,.search-result-info) :is(h4,p){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;line-height:1.35}
+:is(#songListModal,#addSongModal) :is(.queue-item-info,.search-result-info) h4{font-size:14px}
+:is(#songListModal,#addSongModal) :is(.queue-item-info,.search-result-info) p{font-size:12px;margin-top:4px}
+:is(#songListModal,#addSongModal) :is(.queue-item-actions button,.search-result-add-btn){width:31px;height:31px;min-width:31px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#songListModal #queueList .queue-item-actions button{background:#ffe7d5}
+#songListModal #historyList .queue-item-actions button,:is(#songListModal,#addSongModal) .search-result-add-btn{background:#ffc675}
+#songListModal .list-results-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:750;margin-bottom:12px}
+#songListModal .list-results-heading button{font-size:12px;padding:5px 8px}
 </style>
 </head>
 <body>
@@ -623,13 +644,14 @@ input[type=checkbox]{width:18px;height:18px}
     </div>
 </dialog>
 <dialog id="songListModal" aria-labelledby="listTitle">
-    <div class="heading"><h2 id="listTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 歌單</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
-    <div class="list-filter"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" id="listFilterInput" placeholder="搜尋歌名或歌手" aria-label="搜尋歌單"><button type="button" id="listFilterClear" aria-label="清除搜尋">×</button></div>
+    <div class="heading"><h2 id="listTitle" tabindex="-1" autofocus>歌單</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+    <div class="list-filter"><input type="search" id="listFilterInput" placeholder="歌名、歌手或關鍵字" aria-label="搜尋 YouTube"><button id="listFilterClear" aria-label="清除搜尋" hidden>×</button><button id="listSearchGo" aria-label="搜尋 YouTube"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg></button></div>
     <div class="tab-navigation">
-        <button class="tab-btn active" data-tab="queue">待唱 <span id="queueCount">0</span></button>
-        <button class="tab-btn" data-tab="all">全部 <span id="allSongsCount">0</span></button>
-        <button class="tab-btn" data-tab="history">歷史 <span id="historyCount">0</span></button>
+        <button class="tab-btn active" data-tab="queue"><span class="tablabel">待唱<span id="queueCount">0</span></span></button>
+        <button class="tab-btn" data-tab="all"><span class="tablabel">全部<span id="allSongsCount">0</span></span></button>
+        <button class="tab-btn" data-tab="history"><span class="tablabel">歷史<span id="historyCount">0</span></span></button>
     </div>
+    <div id="listResultsTab" class="tab-content"><div class="list-results-heading">搜尋結果 <button id="listSearchBack">返回歌單</button></div></div>
     <div id="queueTab" class="tab-content active"><div id="queueList"></div></div>
     <div id="allTab" class="tab-content"><div id="allSongsList"></div></div>
     <div id="historyTab" class="tab-content">
@@ -3314,7 +3336,7 @@ input[type=checkbox]{width:18px;height:18px}
                                 <h4>${escapeText(song.songName)}</h4>
                             </div>
                             <div class="queue-item-actions">
-                                <button onclick="event.stopPropagation(); removeSong(${actualIndex})">刪除</button>
+                                <button onclick="event.stopPropagation(); removeSong(${actualIndex})" aria-label="刪除"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
                             </div>
                         </div>
                     `;
@@ -3322,7 +3344,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 初始化 SortableJS
                 setupSortable();
-                filterSongLists();
+                
             }
 
             // 設置 SortableJS
@@ -3415,7 +3437,7 @@ input[type=checkbox]{width:18px;height:18px}
                         </div>
                     `;
                 }).join('');
-                filterSongLists();
+                
             }
 
             // 更新歷史記錄
@@ -3438,7 +3460,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const thumbnailUrl = videoId ? getThumbnailUrl(videoId) : '';
 
                     // 移除「已存在」檢查，允許同一首歌加入多次
-                    const buttonHTML = `<button id="historyBtn-${index}" onclick="readdSong(AppState.history[${index}].url, AppState.history[${index}].songName, this.id)">再點</button>`;
+                    const buttonHTML = `<button id="historyBtn-${index}" onclick="readdSong(AppState.history[${index}].url, AppState.history[${index}].songName, this.id)" aria-label="再點"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
 
                     return `
                         <div class="queue-item">
@@ -3456,7 +3478,7 @@ input[type=checkbox]{width:18px;height:18px}
                         </div>
                     `;
                 }).join('');
-                filterSongLists();
+                
             }
 
             // 添加歌曲
@@ -3511,7 +3533,7 @@ input[type=checkbox]{width:18px;height:18px}
                 // 移除重複檢查，允許同一首歌加入多次
                 // 直接更新按鈕狀態顯示已加入動畫
                 button.classList.add('added');
-                button.innerHTML = '✓ 已加入';
+                button.innerHTML = '✓';
 
                 button.disabled = true;
 
@@ -3526,7 +3548,7 @@ input[type=checkbox]{width:18px;height:18px}
                 setTimeout(() => {
                     button.classList.remove('added');
                         button.disabled = false;
-                        button.textContent = button.id.startsWith('historyBtn-') ? '再點' : '＋ 加入';
+                        button.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
                 }, 2000);
             }
 
@@ -3831,29 +3853,20 @@ input[type=checkbox]{width:18px;height:18px}
             else qrMobile.addListener(positionQrButton);
             const songListBtn = document.getElementById('songListBtn');
 
-            function filterSongLists(){
-                const q=document.getElementById('listFilterInput').value.trim().toLowerCase();
-                const sources=[['queueList',AppState.queue.slice(AppState.currentSongIndex+1)],['allSongsList',AppState.queue],['historyList',AppState.history]];
-                for(const [id,songs] of sources){
-                    const list=document.getElementById(id);
-                    const rows=Array.from(list.querySelectorAll('.queue-item'));
-                    let count=0;
-                    rows.forEach((row,i)=>{const song=songs[i];row.hidden=!!q&&!((song?.songName||'')+' '+(song?.channelTitle||'')).toLowerCase().includes(q);if(!row.hidden)count++;});
-                    list.querySelector('.list-filter-empty')?.remove();
-                    if(q&&rows.length&&!count){const msg=document.createElement('div');msg.className='empty-queue list-filter-empty';msg.textContent='找不到符合搜尋的歌曲';list.appendChild(msg);}
-                }
-                if(sortableInstance)sortableInstance.option('disabled',!!q);
-                document.getElementById('listFilterClear').hidden=!q;
-            }
-            document.getElementById('listFilterInput').addEventListener('input',filterSongLists);
-            document.getElementById('listFilterClear').onclick=()=>{const input=document.getElementById('listFilterInput');input.value='';filterSongLists();input.focus();};
-            addSongBtn.onclick = () => {
+            const listInput=document.getElementById('listFilterInput'),listClear=document.getElementById('listFilterClear'),listGo=document.getElementById('listSearchGo'),listPanel=document.getElementById('listResultsTab');
+function moveSearchResults(toList){(toList?listPanel:document.getElementById('searchTabContent')).append(document.getElementById('searchResults'),document.getElementById('pagination'));}
+function returnToList(){const tab=AppState.currentTab||'queue';document.querySelectorAll('#songListModal .tab-content').forEach(p=>p.classList.toggle('active',p.id===tab+'Tab'));document.querySelectorAll('#songListModal .tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+function runListSearch(){const q=listInput.value.trim();if(!q||listGo.disabled)return;moveSearchResults(true);document.querySelectorAll('#songListModal .tab-content').forEach(p=>p.classList.toggle('active',p===listPanel));document.querySelectorAll('#songListModal .tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('searchInput').value=q;searchYouTube(q);}
+listInput.oninput=()=>{listClear.hidden=!listInput.value;};listInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runListSearch();}};listGo.onclick=runListSearch;listClear.onclick=()=>{listInput.value='';listClear.hidden=true;returnToList();listInput.focus();};document.getElementById('listSearchBack').onclick=returnToList;
+addSongBtn.onclick = () => {
+ moveSearchResults(false);
                 document.querySelectorAll('#addSongModal .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === 'search'));
                 document.querySelectorAll('#addSongModal .add-song-tab-content').forEach(panel => panel.classList.toggle('active', panel.id === 'searchTabContent'));
                 addSongModal.showModal();
             };
 
             songListBtn.onclick = () => {
+ returnToList();
                 songListModal.showModal();
                 updateUI();
             };
@@ -3889,7 +3902,7 @@ input[type=checkbox]{width:18px;height:18px}
                         document.getElementById(tabName + 'Tab').classList.add('active');
 
                         AppState.currentTab = tabName;
-                        filterSongLists();
+                        
                     }
                 });
             });
@@ -3908,6 +3921,7 @@ input[type=checkbox]{width:18px;height:18px}
                 AppState.search.currentQuery = query;
                 const searchBtn = AppState.domCache.get('searchBtnText');
                 const originalText = searchBtn.textContent;
+                listGo.disabled=true;document.getElementById('searchBtn').disabled=true;listGo.innerHTML='<span class="loading"></span>';
                 searchBtn.innerHTML = '<span class="loading"></span> 搜尋中...';
 
                 try {
@@ -3935,7 +3949,7 @@ input[type=checkbox]{width:18px;height:18px}
                     searchResults.innerHTML = '<div class="hint">' + escapeText(error.message.startsWith('YouTube') ? error.message : '搜尋失敗，請稍後再試') + '</div>';
                     document.getElementById('pagination').style.display = 'none';
                 } finally {
-                    searchBtn.textContent = originalText;
+                    searchBtn.textContent = originalText;listGo.disabled=false;document.getElementById('searchBtn').disabled=false;listGo.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg>';
                 }
             }
 
@@ -3986,7 +4000,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
 
                     // 移除「已存在」檢查，允許同一首歌加入多次
-                    const buttonHTML = `<button class="search-result-add-btn" data-video-id="${videoId}" data-video-url="${videoUrl}" data-video-title="${title}" data-channel-title="${channelTitle}">＋ 加入</button>`;
+                    const buttonHTML = `<button class="search-result-add-btn" data-video-id="${videoId}" data-video-url="${videoUrl}" data-video-title="${title}" data-channel-title="${channelTitle}" aria-label="加入歌曲"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
 
                     return `
                         <div class="search-result-item">
@@ -4041,7 +4055,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                     // 更新按鈕狀態為載入中
                     const originalHTML = button.innerHTML;
-                    button.textContent = '加入中';
+                    button.textContent = '…';
                     button.disabled = true;
 
                     // 等待歌曲添加完成
@@ -4054,7 +4068,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                     // 成功動畫
                     button.classList.add('added');
-                    button.innerHTML = '✓ 已加入';
+                    button.innerHTML = '✓';
 
                     console.log('✅ 歌曲已成功從搜尋結果加入:', title);
 
@@ -4062,15 +4076,15 @@ input[type=checkbox]{width:18px;height:18px}
                     setTimeout(() => {
                         button.classList.remove('added');
                         button.disabled = false;
-                        button.textContent = button.id.startsWith('historyBtn-') ? '再點' : '＋ 加入';
+                        button.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
                     }, 600);
                 } catch (error) {
                     console.error('❌ 加入歌曲失敗:', error);
-                    button.innerHTML = '❌ 失敗';
+                    button.innerHTML = '×';
 
                     // 3秒後恢復按鈕
                     setTimeout(() => {
-                        button.innerHTML = '＋ 加入';
+                        button.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
                         button.disabled = false;
                     }, 3000);
