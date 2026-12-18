@@ -611,6 +611,35 @@ input[type=checkbox]{width:18px;height:18px}
 #controlModal input[type=range]::-moz-range-track{height:5px;border:0;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--setting-fill,50%),#e6d7c4 var(--setting-fill,50%) 100%)}
 #controlModal input[type=range]::-webkit-slider-thumb{box-sizing:border-box;margin-top:-9.5px;background:linear-gradient(#fff,#fff) center 4px/8px 2px no-repeat,linear-gradient(#362219,#362219) center 11px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 14px/8px 1px no-repeat,#fffbf1}
 #controlModal input[type=range]::-moz-range-thumb{box-sizing:border-box;background:linear-gradient(#fff,#fff) center 4px/8px 2px no-repeat,linear-gradient(#362219,#362219) center 11px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 14px/8px 1px no-repeat,#fffbf1}
+
+/* C cassette switches: shared appearance, existing state and events retained. */
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn,#controlModal #toggleLyricsBtn).switch,
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn,#controlModal #toggleLyricsBtn).switch.active,
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn,#controlModal #toggleLyricsBtn).switch[aria-pressed=true]{
+ background:transparent;border:0;box-shadow:none;transform:none;color:#362219;
+}
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn,#controlModal #toggleLyricsBtn).switch:after,
+#controlModal .setting-check .cassette-switch-face{
+ content:"OFF";box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 53px;width:53px;height:27px;border:1.5px solid #403a35;border-radius:7px;
+ background:#fffbf1;color:#362219;font-size:11px;font-weight:850;line-height:1;
+ box-shadow:0 5px #654631,0 6px #403a35;transform:translateY(-2px);
+ transition:transform .14s,background .14s,box-shadow .14s;
+}
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn,#controlModal #toggleLyricsBtn).switch.active:after,
+#controlModal .setting-check #showNext:checked + .cassette-switch-face{
+ content:"ON";background:#ffc675;transform:translateY(3px);box-shadow:0 1px #362219;
+}
+#controlModal .setting-check{position:relative;cursor:pointer;min-height:39px}
+#controlModal .setting-check #showNext{position:absolute;width:1px;height:1px;padding:0;margin:0;opacity:0;box-shadow:none}
+#controlModal .setting-check .cassette-switch-face:before{content:"OFF"}
+#controlModal .setting-check #showNext:checked + .cassette-switch-face:before{content:"ON"}
+#controlModal .setting-check #showNext:focus-visible + .cassette-switch-face,
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn,#toggleLyricsBtn):focus-visible:after{outline:2px solid #362219;outline-offset:3px}
+@media(max-width:359px){
+ #toggleAutoplayBtn.switch:after,#toggleAutoScrollBtn.switch:after{width:45px;flex-basis:45px;font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -735,7 +764,7 @@ input[type=checkbox]{width:18px;height:18px}
 <div class="actions setting-keys setting-modes"><button class="setting-key" id="overlayMode" aria-pressed="true">疊在影片上</button><button class="setting-key" id="bandMode" aria-pressed="false">獨立歌詞區</button></div>
 <label class="setting-range" for="lyricSize">即時歌詞大小 <output id="lyricSizeValue">7</output></label><input type="range" min="5" max="10" step=".5" value="7" id="lyricSize">
 <label class="setting-range" for="lyricGap">底部留白 <output id="lyricGapValue">9</output></label><input type="range" min="2" max="22" value="9" id="lyricGap">
-<label class="setting-check">預告下一句<input type="checkbox" id="showNext" checked></label><div class="setting-rule"></div>
+<label class="setting-check">預告下一句<input type="checkbox" id="showNext" checked><span class="cassette-switch-face" aria-hidden="true"></span></label><div class="setting-rule"></div>
 <div class="setting-range"><h4>完整歌詞</h4><button type="button" id="resetFullLyricSize">恢復預設大小</button></div>
 <label class="setting-range" for="fullLyricSize">完整歌詞大小 <output id="fullLyricSizeValue" for="fullLyricSize">100%</output></label><input type="range" id="fullLyricSize" min="70" max="150" step="5" value="100"></section>
 <section class="setting-paper"><h3>歌詞同步</h3><div id="masterDeviceStatus"><span class="setting-device-icon"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8M12 17v4"/></svg></span><div><span id="masterDeviceStatusText">目前沒有主裝置</span><p>其他裝置的歌詞會跟隨主裝置的播放進度。</p></div></div><div class="actions setting-device-actions"><button id="masterDeviceBtn">設為主要裝置</button><button id="resetMasterDeviceBtn">重置同步設定</button></div></section>
