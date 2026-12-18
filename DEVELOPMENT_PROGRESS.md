@@ -296,3 +296,10 @@
 ### Settings regression fixes — 2026-12-18
 - Commit `c05bae3e871c665e8395344934b9cef6cbb782e7`: override active switch background/shadow; restore main G3-D 5px track, 44px touch area, 16x24px thumb; refresh settings song metadata immediately on playSong and current-song UI updates; clear stale thumbnail when empty.
 - Inline JS syntax passed. Actual iOS rendering and live playback not yet verified.
+
+
+## 2026-12-18 B7 唱針奶油米白方案 A（15012bb）
+- 功能提交：15012bb93314a7229d02188ab9dc37ebb4261bb2。
+- 僅修改共用 b7Needle SVG 三個色值：唱臂 #FFF4DB、轉軸外圈 #EBD8B9、唱頭 #D1BFA2。保留原深啡描邊、轉軸中心、形狀、尺寸、位置、動畫及其他程式。
+- GitHub 原始碼回讀一致；未實機驗證或確認 Pages 部署。
+- 測試：https://kaneki20021026.github.io/ktv/?v=15012bb
