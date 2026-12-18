@@ -567,6 +567,42 @@ input[type=checkbox]{width:18px;height:18px}
 #controlModal #controlThumbnail{box-sizing:border-box;flex:none;width:124px;max-width:124px;height:78px;aspect-ratio:16/10;border-radius:6px;border:1px solid #362219;overflow:hidden}
 #controlModal #controlThumbnail[hidden]{display:none}
 #controlModal #controlCurrentSong{font-size:14px;line-height:1.35;white-space:normal;overflow:hidden;text-overflow:ellipsis;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;max-height:2.7em;overflow-wrap:anywhere}
+
+/* F3-I K2 settings only */
+#controlModal .setting-paper{background:#fffbf1;border:1.5px solid #362219;border-radius:13px;padding:12px;margin-bottom:13px;box-shadow:1px 2px #362219}
+#controlModal .setting-paper h3{font-size:15px;font-weight:850;margin:0 0 14px}
+#controlModal .setting-paper h4{font-size:12px;font-weight:850;margin:12px 0}
+#controlModal .setting-paper .summary{border:0;box-shadow:none;padding:0;margin:0;height:78px;min-height:78px;max-height:78px}
+#controlModal .setting-paper #controlCurrentSong{font-size:14px;margin:0}
+#controlModal .setting-keys{display:flex;gap:7px;margin:17px 0 3px;padding:0 0 8px;background:transparent}
+#controlModal button.setting-key{position:relative;isolation:isolate;flex:1;min-width:0;height:44px;padding:0;border:1.5px solid #403a35;border-radius:10px;background:#fffbf1;color:#362219;box-shadow:none;display:flex;align-items:center;justify-content:center;transition:transform .14s,background .14s;touch-action:manipulation;opacity:1}
+#controlModal button.setting-key:before{content:"";position:absolute;inset:-1.5px -1.5px -7.5px;background:#654631;border:1.5px solid #403a35;border-radius:inherit;z-index:-2}
+#controlModal button.setting-key:after{content:"";position:absolute;inset:0;background:inherit;border-radius:inherit;z-index:-1}
+#controlModal button.setting-key .icon{width:21px;height:21px;position:relative;z-index:1}
+#controlModal button.setting-red{background:#cc6555;color:#fffbf1}
+#controlModal button.setting-key:is(:active,[aria-pressed=true],:disabled){transform:translateY(5px);background:#ffc675;border-color:#362219;box-shadow:0 1px #362219}
+#controlModal button.setting-key:is(:active,[aria-pressed=true],:disabled):before{display:none}
+#controlModal button.setting-key:disabled{background:#ffe5b8;opacity:1;cursor:default}
+#controlModal button.setting-red:is(:active,[aria-pressed=true]){background:#a53d32;color:#fffbf1}
+#controlModal button.setting-red:disabled{background:#b67a6b;color:#fffbf1}
+#controlModal .setting-modes button.setting-key{height:36px;border-radius:6px;font-size:12px}
+#controlModal .setting-range,#controlModal .setting-check,#controlModal #toggleLyricsBtn{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:13px;font-weight:700;margin:12px 0;color:#362219}
+#controlModal .setting-rule{height:1px;background:#ddcbb3;margin:14px 0}
+#controlModal #resetFullLyricSize{font-size:11px;padding:5px 8px}
+#controlModal input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:7px;border:1.5px solid #362219;border-radius:3px;background:linear-gradient(to right,#ffc675 0 var(--setting-fill,50%),#e6d4bd var(--setting-fill,50%) 100%);margin:10px 0;cursor:pointer}
+#controlModal input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:24px;border:1.4px solid #362219;border-radius:3px;background:linear-gradient(#362219,#362219) center 10px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 13px/8px 1px no-repeat,#fffbf1;box-shadow:1px 1.5px #362219}
+#controlModal input[type=range]::-moz-range-thumb{width:16px;height:24px;border:1.4px solid #362219;border-radius:3px;background:#fffbf1;box-shadow:1px 1.5px #362219}
+#controlModal .setting-check input{appearance:none;width:39px;height:22px;border:1.5px solid #362219;border-radius:20px;background:radial-gradient(circle at 10px,#fffbf1 6px,#362219 6.5px,#362219 7px,transparent 7.5px),#e6d5bd;box-shadow:1px 1px #362219;margin:0;cursor:pointer}
+#controlModal .setting-check input:checked{background:radial-gradient(circle at 26px,#fffbf1 6px,#362219 6.5px,#362219 7px,transparent 7.5px),#ffc675}
+#controlModal #toggleLyricsBtn:after{width:39px;height:22px;border:1.5px solid #362219;background:radial-gradient(circle at 9px,#fffbf1 6px,#362219 6.5px,#362219 7px,transparent 7.5px),#e6d5bd;box-shadow:1px 1px #362219}
+#controlModal #toggleLyricsBtn.active:after{background:radial-gradient(circle at 25px,#fffbf1 6px,#362219 6.5px,#362219 7px,transparent 7.5px),#ffc675}
+#controlModal #masterDeviceStatus{display:flex;align-items:center;gap:10px;background:#f8eddd;border:1px solid #362219;border-radius:9px;padding:11px;font-size:13px;font-weight:850}
+#controlModal .setting-device-icon{width:38px;height:38px;display:grid;place-items:center;border:1.5px solid #362219;border-radius:10px;background:#fffbf1;flex:none}
+#controlModal #masterDeviceStatus p{font-size:11px;font-weight:400;line-height:1.5;margin:4px 0 0}
+#controlModal .setting-device-actions{margin:11px 0 0}
+#controlModal #masterDeviceBtn{background:#ffc675}
+#controlModal #clearQueueBtn{width:100%}
+@media(max-width:340px){#controlModal .setting-paper{padding:9px}#controlModal .setting-keys{gap:5px}#controlModal #controlThumbnail{width:100px;height:65px}}
 </style>
 </head>
 <body>
@@ -684,36 +720,18 @@ input[type=checkbox]{width:18px;height:18px}
     </div>
 </dialog>
 <dialog id="controlModal" aria-labelledby="controlTitle">
-    <div class="heading"><h2 id="controlTitle" tabindex="-1" autofocus>設定</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
-    <div class="summary"><div id="controlThumbnail"></div><div><small>現正播放</small><h3 id="controlCurrentSong">等待點歌</h3></div></div>
-    <div class="actions">
-        <button id="prevBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg> 上一首</button><button id="nextBtn">下一首 <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" aria-hidden="true"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
-        <button id="randomBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3"/></svg> 隨機排序</button><button id="fakeFullscreenBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/></svg> 大螢幕</button>
-    </div>
-    <fieldset>
-        <legend>下方歌詞</legend>
-        <button class="switch active" id="toggleLyricsBtn">影片顯示歌詞</button>
-        <div class="actions">
-            <button id="overlayMode" aria-pressed="true">疊在影片上</button><button id="bandMode" aria-pressed="false">獨立歌詞區</button>
-        </div>
-        <label>即時歌詞大小<input type="range" min="5" max="10" step=".5" value="7" id="lyricSize"></label>
-        <label>底部留白<input type="range" min="2" max="22" value="9" id="lyricGap"></label>
-        <label><input type="checkbox" id="showNext" checked>預告下一句</label>
-    </fieldset>
-    <fieldset>
-        <legend>完整歌詞</legend>
-        <label for="fullLyricSize">完整歌詞大小 <output id="fullLyricSizeValue" for="fullLyricSize">100%</output></label>
-        <input type="range" id="fullLyricSize" aria-label="完整歌詞大小" min="70" max="150" step="5" value="100" style="width:100%;accent-color:var(--ink)">
-        <button type="button" id="resetFullLyricSize">恢復預設大小</button>
-    </fieldset>
-    <fieldset>
-        <legend>歌詞同步</legend>
-        <div id="masterDeviceStatus"><span id="masterDeviceStatusText">目前沒有主裝置</span></div>
-        <p>其他裝置的歌詞會跟隨主裝置的播放進度。</p>
-        <div class="actions"><button id="masterDeviceBtn">設為主要裝置</button><button id="resetMasterDeviceBtn">重置同步設定</button></div>
-    </fieldset>
-    <button class="danger" id="clearQueueBtn">清空排隊列表</button>
-</dialog>
+<div class="heading"><h2 id="controlTitle" tabindex="-1" autofocus>設定</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+<section class="setting-paper"><div class="summary"><div id="controlThumbnail"></div><div><small>現正播放</small><h3 id="controlCurrentSong">等待點歌</h3></div></div>
+<div class="actions setting-keys"><button id="prevBtn" class="setting-key" aria-label="上一首" title="上一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button><button id="settingPlayPause" class="setting-key setting-red" aria-label="播放"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg></button><button id="nextBtn" class="setting-key" aria-label="下一首" title="下一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" aria-hidden="true"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button><button id="randomBtn" class="setting-key" aria-label="隨機排序" title="隨機排序"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3"/></svg></button><button id="fakeFullscreenBtn" class="setting-key" aria-label="大螢幕" title="大螢幕"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/></svg></button></div></section>
+<section class="setting-paper"><h3>歌詞設定</h3><h4>下方歌詞</h4><button class="switch active" id="toggleLyricsBtn">影片顯示歌詞</button>
+<div class="actions setting-keys setting-modes"><button class="setting-key" id="overlayMode" aria-pressed="true">疊在影片上</button><button class="setting-key" id="bandMode" aria-pressed="false">獨立歌詞區</button></div>
+<label class="setting-range" for="lyricSize">即時歌詞大小 <output id="lyricSizeValue">7</output></label><input type="range" min="5" max="10" step=".5" value="7" id="lyricSize">
+<label class="setting-range" for="lyricGap">底部留白 <output id="lyricGapValue">9</output></label><input type="range" min="2" max="22" value="9" id="lyricGap">
+<label class="setting-check">預告下一句<input type="checkbox" id="showNext" checked></label><div class="setting-rule"></div>
+<div class="setting-range"><h4>完整歌詞</h4><button type="button" id="resetFullLyricSize">恢復預設大小</button></div>
+<label class="setting-range" for="fullLyricSize">完整歌詞大小 <output id="fullLyricSizeValue" for="fullLyricSize">100%</output></label><input type="range" id="fullLyricSize" min="70" max="150" step="5" value="100"></section>
+<section class="setting-paper"><h3>歌詞同步</h3><div id="masterDeviceStatus"><span class="setting-device-icon"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8M12 17v4"/></svg></span><div><span id="masterDeviceStatusText">目前沒有主裝置</span><p>其他裝置的歌詞會跟隨主裝置的播放進度。</p></div></div><div class="actions setting-device-actions"><button id="masterDeviceBtn">設為主要裝置</button><button id="resetMasterDeviceBtn">重置同步設定</button></div></section>
+<button class="danger" id="clearQueueBtn">清空排隊列表</button></dialog>
 <dialog id="qrCodeModal" aria-labelledby="qrTitle">
     <div class="heading"><h2 id="qrTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> 掃碼加入</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
     <div class="qr-brand"><strong>暹羅唱房</strong><small>SIAM KTV</small></div>
@@ -1115,6 +1133,7 @@ input[type=checkbox]{width:18px;height:18px}
             byId('expandBtn').onclick = toggleFakeFullscreen;
 
             function applyCaptionSettings() {
+                syncSettingRanges();
                 const band = byId('bandMode').getAttribute('aria-pressed') === 'true';
                 const preview = byId('showNext').checked;
                 viewport.classList.toggle('band', band);
@@ -1299,6 +1318,7 @@ input[type=checkbox]{width:18px;height:18px}
                 fullLyricScale = percent / 100;
                 byId('fullLyricSize').value = String(percent);
                 byId('fullLyricSizeValue').textContent = percent + '%';
+                syncSettingRanges();
                 fullLyricPanel.style.setProperty('--full-plain-scale', String(fullLyricScale));
                 if (persist) { try { localStorage.setItem(fullLyricSizeKey, String(percent)); } catch (_) {} }
                 scheduleFullLyricFit();
@@ -1627,6 +1647,8 @@ input[type=checkbox]{width:18px;height:18px}
                     }
                 }
             }
+            function syncSettingRanges(){for(const id of ['lyricSize','lyricGap','fullLyricSize']){const el=byId(id);if(!el)continue;el.style.setProperty('--setting-fill',((Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))*100)+'%');if(id!=='fullLyricSize')byId(id+'Value').textContent=el.value;}}
+            function syncSettingPlayback(isPlaying){const btn=byId('settingPlayPause');if(!btn)return;const song=AppState.queue[AppState.currentSongIndex];btn.disabled=!song||!AppState.player?.getPlayerState;btn.setAttribute('aria-pressed',String(!!song&&!isPlaying));btn.setAttribute('aria-label',isPlaying?'暫停':'播放');btn.querySelector('path').setAttribute('d',isPlaying?'M7 5h3v14H7zM14 5h3v14h-3z':'M7 4l14 8-14 8z');}
             function updateControlPanel() {
                 const song = AppState.queue[AppState.currentSongIndex];
                 const video = song && extractVideoId(song.url);
@@ -1641,9 +1663,11 @@ input[type=checkbox]{width:18px;height:18px}
                     holder.replaceChildren(img);
                     holder.dataset.video = video;
                 }
-                byId('prevBtn').disabled = AppState.currentSongIndex <= 0;
+                syncSettingPlayback(Boolean(song && AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING));
+                syncSettingRanges();
+                byId('prevBtn').disabled = !song || AppState.currentSongIndex <= 0;
                 byId('nextBtn').disabled = !song || AppState.currentSongIndex >= AppState.queue.length - 1;
-                byId('randomBtn').disabled = AppState.queue.length - AppState.currentSongIndex <= 2;
+                byId('randomBtn').disabled = !song || AppState.queue.length - AppState.currentSongIndex <= 2;
                 byId('clearQueueBtn').disabled = !AppState.queue.length;
             }
             function updateMasterDeviceButton() {
@@ -3790,6 +3814,7 @@ input[type=checkbox]{width:18px;height:18px}
                 b7Sync();
                 byId('mobilePlayIconSvg').style.display = isPlaying ? 'none' : 'block';
                 byId('mobilePauseIconSvg').style.display = isPlaying ? 'block' : 'none';
+                syncSettingPlayback(isPlaying);
             }
 
             async function removeSong(index) {
@@ -4240,6 +4265,7 @@ addSongBtn.onclick = () => {
                 if (mobilePrevBtn) mobilePrevBtn.onclick = playPrevious;
                 if (mobileNextBtn) mobileNextBtn.onclick = playNext;
                 if (mobilePlayPauseBtn) mobilePlayPauseBtn.onclick = toggleMobilePlayPause;
+                byId('settingPlayPause').onclick = toggleMobilePlayPause;
                 byId('b7Repeat').onclick=()=>{
                     b7.repeat=(b7.repeat+1)%3;
                     byId('b7Repeat').classList.toggle('active',b7.repeat!==0);
