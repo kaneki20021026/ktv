@@ -662,6 +662,11 @@ input[type=checkbox]{width:18px;height:18px}
 .full-lyric-segment .full-lyric-fill{
  -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
 }
+/* Homepage A1 switches: keep label ink stable during sticky touch hover. */
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch,
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch:is(:hover,:active,:focus,:focus-visible,.active,[aria-pressed=true],[aria-pressed=false]){
+ color:#362219;
+}
 </style>
 </head>
 <body>
