@@ -546,7 +546,7 @@ input[type=checkbox]{width:18px;height:18px}
 /* Unified dialog refinements */
 :is(#songListModal,#addSongModal,#controlModal)>.heading button.close{box-sizing:border-box;width:32px;height:32px;min-width:32px;max-width:32px;min-height:32px;max-height:32px;flex:0 0 32px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 #addSongModal .search-line{box-sizing:border-box;display:flex;align-items:center;height:48px;gap:0;padding:5px;border:1.5px solid #362219;background:#fffbf1;border-radius:13px;box-shadow:1px 2px #362219;margin-bottom:14px}
-#addSongModal .search-line #searchInput{flex:1;min-width:0;width:0;border:0;background:transparent;padding:0 11px;font-size:14px;outline:none;color:#362219}
+#addSongModal .search-line #searchInput{flex:1;min-width:0;width:0;border:0;background:transparent;padding:0 11px;font-size:16px;outline:none;color:#362219}
 #addSongModal .search-line #searchBtn{box-sizing:border-box;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;margin:0;padding:0;background:#ffc675;border:1.5px solid #362219;border-radius:9px;box-shadow:1px 1px #362219;display:inline-flex;align-items:center;justify-content:center}
 #addSongModal #searchBtnText{display:flex;align-items:center;justify-content:center}
 #controlModal .summary{box-sizing:border-box;height:98px;min-height:98px;max-height:98px;padding:9px;gap:8px;align-items:center}
@@ -4071,16 +4071,29 @@ addSongBtn.onclick = () => {
                     if(tag)tag.hidden=!waiting.has(id);
                 });
             }
-            let searchRequest=0;
+            let searchRequest=0, searchTimer=0, searchController=null, pendingSearchKey=null, completedSearchKey=null, composingSearch=false;
+            function cancelLiveSearch(){
+                clearTimeout(searchTimer);searchTimer=0;
+                ++searchRequest;searchController?.abort();searchController=null;pendingSearchKey=null;
+                document.getElementById('searchBtn').disabled=false;
+                document.getElementById('pagination').style.display='none';
+            }
             async function searchYouTube(query, pageToken = null, targetPage = 1) {
                 query=query.trim();
+                clearTimeout(searchTimer);searchTimer=0;
+                const key=JSON.stringify([query,pageToken,targetPage]);
+                if(query && (pendingSearchKey===key || completedSearchKey===key))return;
+                searchController?.abort();searchController=null;
                 const request=++searchRequest;
+                pendingSearchKey=null;completedSearchKey=null;
                 const searchButton=document.getElementById('searchBtn');
                 const searchIcon=searchButton.querySelector('#searchBtnText');
                 const normalIcon='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg>';
-                if(!query){searchButton.disabled=false;searchIcon.innerHTML=normalIcon;document.getElementById('searchResults').innerHTML='<div class="hint">搜尋歌曲或貼上 YouTube 連結</div>';document.getElementById('pagination').style.display='none';return;}
+                if(!query){Object.assign(AppState.search,{currentQuery:'',currentPage:1,results:[],nextPageToken:null,prevPageToken:null});searchButton.disabled=false;searchIcon.innerHTML=normalIcon;document.getElementById('searchResults').innerHTML='<div class="hint">搜尋歌曲或貼上 YouTube 連結</div>';document.getElementById('pagination').style.display='none';return;}
                 const videoId=pastedVideoId(query);
-                searchButton.disabled=true;
+                pendingSearchKey=key;
+                const controller=new AbortController();searchController=controller;
+                searchButton.disabled=false;
                 searchIcon.innerHTML='<span class="loading"></span>';
                 document.getElementById('pagination').style.display='none';
                 try {
@@ -4090,7 +4103,7 @@ addSongBtn.onclick = () => {
                         apiUrl += `&pageToken=${pageToken}`;
                     }
 
-                    const response = await fetch(apiUrl);
+                    const response = await fetch(apiUrl,{signal:controller.signal});
 
                     const data = await response.json();
                     if (!response.ok || data.error) {
@@ -4104,6 +4117,7 @@ addSongBtn.onclick = () => {
                     AppState.search.nextPageToken = data.nextPageToken || null;
                     AppState.search.prevPageToken = data.prevPageToken || null;
 
+                    completedSearchKey=key;
                     displaySearchResults(AppState.search.results);
                     updatePagination();
                     if(videoId)document.getElementById("pagination").style.display="none";
@@ -4114,7 +4128,7 @@ addSongBtn.onclick = () => {
                     searchResults.innerHTML = '<div class="hint">' + escapeText(error.message.startsWith('YouTube') ? error.message : '搜尋失敗，請稍後再試') + '</div>';
                     document.getElementById('pagination').style.display = 'none';
                 } finally {
-                    if(request===searchRequest){searchIcon.innerHTML=normalIcon;searchButton.disabled=false;}
+                    if(request===searchRequest){pendingSearchKey=null;searchController=null;searchIcon.innerHTML=normalIcon;searchButton.disabled=false;}
                 }
             }
 
@@ -4256,24 +4270,32 @@ addSongBtn.onclick = () => {
                 }
             }
 
-            // 搜尋按鈕點擊事件
-            document.getElementById('searchBtn').onclick = () => {
-                const query = document.getElementById('searchInput').value;
-                searchYouTube(query);
-            };
-
-            document.getElementById('searchInput').addEventListener('paste',e=>{
-                const value=e.clipboardData?.getData('text')?.trim();
-                if(value && pastedVideoId(value)){e.preventDefault();e.target.value=value;searchYouTube(value);}
+            // Live search: debounce committed input, not IME intermediate text.
+            const liveSearchInput=document.getElementById('searchInput');
+            function scheduleLiveSearch(){
+                if(composingSearch)return;
+                const query=liveSearchInput.value.trim();
+                clearTimeout(searchTimer);searchTimer=0;
+                const key=JSON.stringify([query,null,1]);
+                if(query&&(pendingSearchKey===key||completedSearchKey===key))return;
+                cancelLiveSearch();completedSearchKey=null;
+                if(!query||pastedVideoId(query)){searchYouTube(query);return;}
+                searchTimer=setTimeout(()=>{searchTimer=0;searchYouTube(liveSearchInput.value);},600);
+            }
+            liveSearchInput.addEventListener('compositionstart',()=>{
+                composingSearch=true;cancelLiveSearch();completedSearchKey=null;
             });
-            // 搜尋輸入框按 Enter 鍵
-            document.getElementById('searchInput').onkeypress = (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const query = document.getElementById('searchInput').value;
-                    searchYouTube(query);
-                }
-            };
+            liveSearchInput.addEventListener('compositionend',()=>{composingSearch=false;scheduleLiveSearch();});
+            liveSearchInput.addEventListener('input',e=>{if(!e.isComposing)scheduleLiveSearch();});
+            liveSearchInput.addEventListener('paste',e=>{
+                const value=e.clipboardData?.getData('text')?.trim();
+                if(value&&pastedVideoId(value)){e.preventDefault();liveSearchInput.value=value;composingSearch=false;searchYouTube(value);}
+            });
+            document.getElementById('searchBtn').onclick=()=>{if(!composingSearch)searchYouTube(liveSearchInput.value);};
+            liveSearchInput.addEventListener('keydown',e=>{
+                if(e.key==='Enter'&&!e.isComposing&&!composingSearch&&e.keyCode!==229){e.preventDefault();searchYouTube(liveSearchInput.value);}
+            });
+            addSongModal.addEventListener('close',()=>{clearTimeout(searchTimer);searchTimer=0;});
 
             document.querySelectorAll('dialog').forEach(dialog => {
                 dialog.querySelector('.close').onclick = () => dialog.close();
