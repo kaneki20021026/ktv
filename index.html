@@ -498,6 +498,30 @@ input[type=checkbox]{width:18px;height:18px}
 @media(max-width:768px){.deck.b7-loading .b7-loader{grid-area:2/1/3/-1;margin:8px 2px 0;min-height:0}}
 @media(prefers-reduced-motion:reduce){.deck .b7-loader *{animation:none!important}}
 #welcome .dvd-idle-logo text.dvd-idle-chinese{stroke:#000;stroke-width:3.5}
+
+/* Unified retro dialogs A / connected capsule A2 */
+:is(#songListModal,#addSongModal,#controlModal){background:#f8eddd;color:#362219;border:2px solid #362219;border-radius:22px;box-shadow:3px 4px #362219}
+:is(#songListModal,#addSongModal,#controlModal)>.heading{background:#f8eddd;gap:8px}
+:is(#songListModal,#addSongModal,#controlModal)>.heading h2>.icon{box-sizing:content-box;width:20px;height:20px;padding:5px;border:1.5px solid #362219;border-radius:10px;background:#fffbf1;box-shadow:1px 2px #362219}
+:is(#songListModal,#addSongModal,#controlModal) button:not(.switch){border:1.5px solid #362219;border-radius:10px;background:#fffbf1;color:#362219;box-shadow:1px 2px #362219;font-weight:750}
+:is(#songListModal,#addSongModal,#controlModal) button.primary,:is(#songListModal,#addSongModal,#controlModal) button.active,:is(#songListModal,#addSongModal,#controlModal) button[aria-pressed=true]{background:#ffc675}
+:is(#songListModal,#addSongModal,#controlModal) button.close{width:32px;height:32px;padding:0;border-radius:50%}
+:is(#songListModal,#addSongModal,#controlModal) button.danger,#songListModal #queueList .queue-item-actions button{color:#a43b2e;border-color:#a43b2e;box-shadow:1px 2px #a43b2e}
+:is(#songListModal,#addSongModal,#controlModal) :is(.queue-item,.search-result-item,.summary,fieldset){background:#fffbf1;border:1.5px solid #362219;border-radius:11px;padding:10px;margin-bottom:10px;box-shadow:1px 2px #362219}
+:is(#addSongModal,#controlModal) :is(.tab-navigation,.actions){background:transparent;padding:0;gap:7px;border-radius:0}
+#controlModal .actions button{flex:1}
+#controlModal fieldset{margin-top:14px;padding:12px}
+#controlModal fieldset legend{font-weight:800;color:#362219}
+#addSongModal :is(input[type=search],input[type=url]){background:#fffbf1;border-radius:10px;color:#362219}
+#songListModal>.tab-navigation{background:#fffbf1;border:1.5px solid #362219;border-radius:24px;padding:3px;gap:0;box-shadow:1px 2px #362219}
+#songListModal>.tab-navigation button{border:0;border-radius:20px;box-shadow:none;background:transparent;padding:8px 3px}
+#songListModal>.tab-navigation button.active{background:#362219;color:#fffbf1}
+#songListModal .list-filter{display:flex;align-items:center;gap:8px;background:#fffbf1;border:1.5px solid #362219;border-radius:10px;padding:0 10px;margin-bottom:12px;flex:none}
+#songListModal .list-filter input{border:0;background:transparent;min-width:0;flex:1;padding:11px 0;color:#362219}
+#songListModal .list-filter button{border:0;box-shadow:none;background:transparent;padding:0;font-size:20px}
+#songListModal .queue-item[hidden],#songListModal .list-filter button[hidden]{display:none!important}
+@media(max-width:768px){:is(#songListModal,#addSongModal,#controlModal){width:calc(100% - 12px);margin:auto auto 6px;border-radius:22px;padding-inline:12px;box-shadow:3px 4px #362219}}
+
 </style>
 </head>
 <body>
@@ -600,13 +624,12 @@ input[type=checkbox]{width:18px;height:18px}
 </dialog>
 <dialog id="songListModal" aria-labelledby="listTitle">
     <div class="heading"><h2 id="listTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 歌單</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+    <div class="list-filter"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" id="listFilterInput" placeholder="搜尋歌名或歌手" aria-label="搜尋歌單"><button type="button" id="listFilterClear" aria-label="清除搜尋">×</button></div>
     <div class="tab-navigation">
         <button class="tab-btn active" data-tab="queue">待唱 <span id="queueCount">0</span></button>
         <button class="tab-btn" data-tab="all">全部 <span id="allSongsCount">0</span></button>
         <button class="tab-btn" data-tab="history">歷史 <span id="historyCount">0</span></button>
-        <button class="tab-btn" data-tab="listSearch">搜尋</button>
     </div>
-    <div id="listSearchTab" class="tab-content"></div>
     <div id="queueTab" class="tab-content active"><div id="queueList"></div></div>
     <div id="allTab" class="tab-content"><div id="allSongsList"></div></div>
     <div id="historyTab" class="tab-content">
@@ -3299,6 +3322,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 初始化 SortableJS
                 setupSortable();
+                filterSongLists();
             }
 
             // 設置 SortableJS
@@ -3391,6 +3415,7 @@ input[type=checkbox]{width:18px;height:18px}
                         </div>
                     `;
                 }).join('');
+                filterSongLists();
             }
 
             // 更新歷史記錄
@@ -3431,6 +3456,7 @@ input[type=checkbox]{width:18px;height:18px}
                         </div>
                     `;
                 }).join('');
+                filterSongLists();
             }
 
             // 添加歌曲
@@ -3805,25 +3831,29 @@ input[type=checkbox]{width:18px;height:18px}
             else qrMobile.addListener(positionQrButton);
             const songListBtn = document.getElementById('songListBtn');
 
-            const sharedSearchPanel = document.getElementById("searchTabContent");
-            const searchPanelHome = document.getElementById("urlTabContent");
-            function moveSearchPanel(toList) {
-                if (toList) {
-                    document.getElementById("listSearchTab").appendChild(sharedSearchPanel);
-                    sharedSearchPanel.classList.add("active");
-                } else {
-                    addSongModal.insertBefore(sharedSearchPanel, searchPanelHome);
+            function filterSongLists(){
+                const q=document.getElementById('listFilterInput').value.trim().toLowerCase();
+                const sources=[['queueList',AppState.queue.slice(AppState.currentSongIndex+1)],['allSongsList',AppState.queue],['historyList',AppState.history]];
+                for(const [id,songs] of sources){
+                    const list=document.getElementById(id);
+                    const rows=Array.from(list.querySelectorAll('.queue-item'));
+                    let count=0;
+                    rows.forEach((row,i)=>{const song=songs[i];row.hidden=!!q&&!((song?.songName||'')+' '+(song?.channelTitle||'')).toLowerCase().includes(q);if(!row.hidden)count++;});
+                    list.querySelector('.list-filter-empty')?.remove();
+                    if(q&&rows.length&&!count){const msg=document.createElement('div');msg.className='empty-queue list-filter-empty';msg.textContent='找不到符合搜尋的歌曲';list.appendChild(msg);}
                 }
+                if(sortableInstance)sortableInstance.option('disabled',!!q);
+                document.getElementById('listFilterClear').hidden=!q;
             }
+            document.getElementById('listFilterInput').addEventListener('input',filterSongLists);
+            document.getElementById('listFilterClear').onclick=()=>{const input=document.getElementById('listFilterInput');input.value='';filterSongLists();input.focus();};
             addSongBtn.onclick = () => {
-                moveSearchPanel(false);
                 document.querySelectorAll('#addSongModal .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === 'search'));
                 document.querySelectorAll('#addSongModal .add-song-tab-content').forEach(panel => panel.classList.toggle('active', panel.id === 'searchTabContent'));
                 addSongModal.showModal();
             };
 
             songListBtn.onclick = () => {
-                if (AppState.currentTab === "listSearch") moveSearchPanel(true);
                 songListModal.showModal();
                 updateUI();
             };
@@ -3859,7 +3889,7 @@ input[type=checkbox]{width:18px;height:18px}
                         document.getElementById(tabName + 'Tab').classList.add('active');
 
                         AppState.currentTab = tabName;
-                        if (tabName === 'listSearch') moveSearchPanel(true);
+                        filterSongLists();
                     }
                 });
             });
