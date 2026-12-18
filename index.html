@@ -516,18 +516,10 @@ input[type=checkbox]{width:18px;height:18px}
 #songListModal>.tab-navigation{background:#fffbf1;border:1.5px solid #362219;border-radius:24px;padding:3px;gap:0;box-shadow:1px 2px #362219}
 #songListModal>.tab-navigation button{border:0;border-radius:20px;box-shadow:none;background:transparent;padding:8px 3px}
 #songListModal>.tab-navigation button.active{background:#362219;color:#fffbf1}
-#songListModal .list-filter{display:flex;align-items:center;gap:8px;background:#fffbf1;border:1.5px solid #362219;border-radius:10px;padding:0 10px;margin-bottom:12px;flex:none}
-#songListModal .list-filter input{border:0;background:transparent;min-width:0;flex:1;padding:11px 0;color:#362219}
-#songListModal .list-filter button{border:0;box-shadow:none;background:transparent;padding:0;font-size:20px}
-#songListModal .queue-item[hidden],#songListModal .list-filter button[hidden]{display:none!important}
+#songListModal .queue-item[hidden]{display:none!important}
 @media(max-width:768px){:is(#songListModal,#addSongModal,#controlModal){width:calc(100% - 12px);margin:auto auto 6px;border-radius:22px;padding-inline:12px;box-shadow:3px 4px #362219}}
 
 /* Playlist I/I1, capsule B */
-#songListModal .list-filter{height:48px;gap:0;padding:4px;border-radius:13px;box-shadow:1px 2px #362219}
-#songListModal .list-filter input{padding:0 11px;font-size:14px;outline:none}
-#songListModal .list-filter input::-webkit-search-cancel-button{display:none}
-#songListModal .list-filter #listFilterClear{margin-right:7px}
-#songListModal .list-filter #listSearchGo{width:36px;height:36px;flex:none;padding:0;background:#ffc675;border:1.5px solid #362219;border-radius:9px;box-shadow:1px 1px #362219}
 #songListModal>.tab-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #songListModal>.tab-navigation button{width:100%;min-width:0;height:34px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px}
 #songListModal>.tab-navigation .tablabel{position:relative;font-size:14px;line-height:20px;white-space:nowrap}
@@ -541,11 +533,7 @@ input[type=checkbox]{width:18px;height:18px}
 :is(#songListModal,#addSongModal) :is(.queue-item-actions button,.search-result-add-btn){width:31px;height:31px;min-width:31px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 #songListModal #queueList .queue-item-actions button{background:#ffe7d5}
 #songListModal #historyList .queue-item-actions button,:is(#songListModal,#addSongModal) .search-result-add-btn{background:#ffc675}
-#songListModal .list-results-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:750;margin-bottom:12px}
-#songListModal .list-results-heading button{font-size:12px;padding:5px 8px}
 /* Mobile playlist spacing correction */
-#songListModal .list-filter{box-sizing:border-box;height:48px;padding:5px;align-items:center}
-#songListModal .list-filter #listSearchGo{box-sizing:border-box;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;align-self:center;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;box-shadow:1px 1px #362219}
 @media(max-width:768px){
 #songListModal #queueList .queue-item{padding-left:4px}
 #songListModal #queueList .queue-item-drag-handle{padding-inline:1px;flex:none}
@@ -769,13 +757,11 @@ input[type=checkbox]{width:18px;height:18px}
 </dialog>
 <dialog id="songListModal" aria-labelledby="listTitle">
     <div class="heading"><h2 id="listTitle" tabindex="-1" autofocus>歌單</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
-    <div class="list-filter"><input type="search" id="listFilterInput" placeholder="歌名、歌手或關鍵字" aria-label="搜尋 YouTube"><button id="listFilterClear" aria-label="清除搜尋" hidden>×</button><button id="listSearchGo" aria-label="搜尋 YouTube"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg></button></div>
     <div class="tab-navigation">
         <button class="tab-btn active" data-tab="queue"><span class="tablabel">待唱<span id="queueCount">0</span></span></button>
         <button class="tab-btn" data-tab="all"><span class="tablabel">全部<span id="allSongsCount">0</span></span></button>
         <button class="tab-btn" data-tab="history"><span class="tablabel">歷史<span id="historyCount">0</span></span></button>
     </div>
-    <div id="listResultsTab" class="tab-content"><div class="list-results-heading">搜尋結果 <button id="listSearchBack">返回歌單</button></div></div>
     <div id="queueTab" class="tab-content active"><div id="queueList"></div></div>
     <div id="allTab" class="tab-content"><div id="allSongsList"></div></div>
     <div id="historyTab" class="tab-content">
@@ -4018,13 +4004,8 @@ input[type=checkbox]{width:18px;height:18px}
             else qrMobile.addListener(positionQrButton);
             const songListBtn = document.getElementById('songListBtn');
 
-            const listInput=document.getElementById('listFilterInput'),listClear=document.getElementById('listFilterClear'),listGo=document.getElementById('listSearchGo'),listPanel=document.getElementById('listResultsTab');
-function moveSearchResults(toList){(toList?listPanel:document.getElementById('searchTabContent')).append(document.getElementById('searchResults'),document.getElementById('pagination'));}
 function returnToList(){const tab=AppState.currentTab||'queue';document.querySelectorAll('#songListModal .tab-content').forEach(p=>p.classList.toggle('active',p.id===tab+'Tab'));document.querySelectorAll('#songListModal .tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
-function runListSearch(){const q=listInput.value.trim();if(!q||listGo.disabled)return;moveSearchResults(true);document.querySelectorAll('#songListModal .tab-content').forEach(p=>p.classList.toggle('active',p===listPanel));document.querySelectorAll('#songListModal .tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('searchInput').value=q;searchYouTube(q);}
-listInput.oninput=()=>{listClear.hidden=!listInput.value;};listInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runListSearch();}};listGo.onclick=runListSearch;listClear.onclick=()=>{listInput.value='';listClear.hidden=true;returnToList();listInput.focus();};document.getElementById('listSearchBack').onclick=returnToList;
 addSongBtn.onclick = () => {
- moveSearchResults(false);
                 document.querySelectorAll('#addSongModal .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === 'search'));
                 document.querySelectorAll('#addSongModal .add-song-tab-content').forEach(panel => panel.classList.toggle('active', panel.id === 'searchTabContent'));
                 addSongModal.showModal();
@@ -4086,7 +4067,7 @@ addSongBtn.onclick = () => {
                 AppState.search.currentQuery = query;
                 const searchBtn = AppState.domCache.get('searchBtnText');
                 const originalHTML = searchBtn.innerHTML;
-                listGo.disabled=true;document.getElementById('searchBtn').disabled=true;listGo.innerHTML='<span class="loading"></span>';
+                document.getElementById('searchBtn').disabled=true;
                 searchBtn.innerHTML = '<span class="loading"></span>';
 
                 try {
@@ -4114,7 +4095,7 @@ addSongBtn.onclick = () => {
                     searchResults.innerHTML = '<div class="hint">' + escapeText(error.message.startsWith('YouTube') ? error.message : '搜尋失敗，請稍後再試') + '</div>';
                     document.getElementById('pagination').style.display = 'none';
                 } finally {
-                    searchBtn.innerHTML = originalHTML;listGo.disabled=false;document.getElementById('searchBtn').disabled=false;listGo.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg>';
+                    searchBtn.innerHTML = originalHTML;document.getElementById('searchBtn').disabled=false;
                 }
             }
 
