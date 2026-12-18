@@ -9,7 +9,7 @@
 :root{
   --ink:#362219; --paper:#fffbf1; --cream:#f8eddd; --muted:#77543d;
   --honey:#ffc675; --shade:#ebcfaa; --edge:2px solid var(--ink);
-  --size:7cqh; --gap:9cqh;
+  --size:8cqh; --gap:2cqh;
   accent-color:#995327;
 }
 *{box-sizing:border-box}
@@ -775,11 +775,11 @@ input[type=checkbox]{width:18px;height:18px}
 <div class="actions setting-keys"><button id="prevBtn" class="setting-key" aria-label="上一首" title="上一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" aria-hidden="true"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button><button id="settingPlayPause" class="setting-key setting-red" aria-label="播放"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg></button><button id="nextBtn" class="setting-key" aria-label="下一首" title="下一首"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" aria-hidden="true"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button><button id="randomBtn" class="setting-key" aria-label="隨機排序" title="隨機排序"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3"/></svg></button><button id="fakeFullscreenBtn" class="setting-key" aria-label="大螢幕" title="大螢幕"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/></svg></button></div></section>
 <section class="setting-paper"><div class="setting-lyrics-heading"><h3>歌詞設定</h3><button type="button" id="resetFullLyricSize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a7 7 0 1 1 2 7M4 4v6h6"/></svg><span>恢復預設</span></button></div><h4>下方歌詞</h4><button class="switch active" id="toggleLyricsBtn">影片顯示歌詞</button>
 <div class="actions setting-keys setting-modes"><button class="setting-key" id="overlayMode" aria-pressed="true">疊在影片上</button><button class="setting-key" id="bandMode" aria-pressed="false">獨立歌詞區</button></div>
-<label class="setting-range" for="lyricSize">即時歌詞大小 <output id="lyricSizeValue">7</output></label><input type="range" min="5" max="10" step=".5" value="7" id="lyricSize">
-<label class="setting-range" for="lyricGap">底部留白 <output id="lyricGapValue">9</output></label><input type="range" min="2" max="22" value="9" id="lyricGap">
-<label class="setting-check">預告下一句<input type="checkbox" id="showNext" checked><span class="cassette-switch-face" aria-hidden="true"></span></label><div class="setting-rule"></div>
+<label class="setting-range" for="lyricSize">即時歌詞大小 <output id="lyricSizeValue">8</output></label><input type="range" min="5" max="10" step=".5" value="8" id="lyricSize">
+<label class="setting-range" for="lyricGap">底部留白 <output id="lyricGapValue">2</output></label><input type="range" min="2" max="22" value="2" id="lyricGap">
+<label class="setting-check">預告下一句<input type="checkbox" id="showNext"><span class="cassette-switch-face" aria-hidden="true"></span></label><div class="setting-rule"></div>
 <div class="setting-range"><h4>完整歌詞</h4></div>
-<label class="setting-range" for="fullLyricSize">完整歌詞大小 <output id="fullLyricSizeValue" for="fullLyricSize">100%</output></label><input type="range" id="fullLyricSize" min="70" max="150" step="5" value="100"></section>
+<label class="setting-range" for="fullLyricSize">完整歌詞大小 <output id="fullLyricSizeValue" for="fullLyricSize">85%</output></label><input type="range" id="fullLyricSize" min="70" max="150" step="5" value="85"></section>
 <section class="setting-paper"><h3>歌詞同步</h3><div id="masterDeviceStatus"><span class="setting-device-icon"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8M12 17v4"/></svg></span><div><span id="masterDeviceStatusText">目前沒有主裝置</span><p>其他裝置的歌詞會跟隨主裝置的播放進度。</p></div></div><div class="actions setting-device-actions"><button id="masterDeviceBtn">設為主要裝置</button><button id="resetMasterDeviceBtn">重置同步設定</button></div></section>
 <button class="danger" id="clearQueueBtn">清空排隊列表</button></dialog>
 <dialog id="qrCodeModal" aria-labelledby="qrTitle">
@@ -1183,6 +1183,7 @@ input[type=checkbox]{width:18px;height:18px}
             stage.addEventListener('pointerdown', wakeScreen);
             byId('expandBtn').onclick = toggleFakeFullscreen;
 
+            const lyricDefaults = Object.freeze({overlay:true,band:false,preview:false,size:8,gap:2,fullSize:85});
             function applyCaptionSettings() {
                 syncSettingRanges();
                 const band = byId('bandMode').getAttribute('aria-pressed') === 'true';
@@ -1192,9 +1193,9 @@ input[type=checkbox]{width:18px;height:18px}
                 viewport.style.setProperty('--size', byId('lyricSize').value + 'cqh');
                 viewport.style.setProperty('--gap', byId('lyricGap').value + 'cqh');
                 scheduleCaptionFit();
-                localStorage.setItem('siam.captions', JSON.stringify({
-                    band, preview, size: byId('lyricSize').value, gap: byId('lyricGap').value
-                }));
+                try { localStorage.setItem('siam.captions', JSON.stringify({
+                    band, preview, size: byId('lyricSize').value, gap: byId('lyricGap').value, overlay: AppState.lyrics.overlay
+                })); } catch (_) {}
             }
             function selectCaptionMode(band) {
                 byId('bandMode').setAttribute('aria-pressed', String(band));
@@ -1204,10 +1205,11 @@ input[type=checkbox]{width:18px;height:18px}
             function initCaptions() {
                 let prefs;
                 try { prefs = JSON.parse(localStorage.getItem('siam.captions')); } catch {}
-                byId('showNext').checked = prefs?.preview ?? true;
-                byId('lyricSize').value = prefs?.size ?? 7;
-                byId('lyricGap').value = prefs?.gap ?? 9;
-                selectCaptionMode(prefs?.band ?? false);
+                setLyricsOverlay(prefs?.overlay ?? lyricDefaults.overlay, false);
+                byId('showNext').checked = prefs?.preview ?? lyricDefaults.preview;
+                byId('lyricSize').value = prefs?.size ?? lyricDefaults.size;
+                byId('lyricGap').value = prefs?.gap ?? lyricDefaults.gap;
+                selectCaptionMode(prefs?.band ?? lyricDefaults.band);
                 byId('bandMode').onclick = () => selectCaptionMode(true);
                 byId('overlayMode').onclick = () => selectCaptionMode(false);
                 for (const id of ['showNext','lyricSize','lyricGap']) byId(id).oninput = applyCaptionSettings;
@@ -1362,10 +1364,10 @@ input[type=checkbox]{width:18px;height:18px}
             }
             const fullLyricPanel = byId('fullLyricsContainer');
             const fullLyricSizeKey = 'siamKtv.fullLyricSize';
-            let fullLyricScale = 1;
+            let fullLyricScale = lyricDefaults.fullSize / 100;
             function setFullLyricSize(value, persist = true) {
                 const number = Number(value);
-                const percent = Number.isFinite(number) && number >= 70 && number <= 150 ? Math.round(number / 5) * 5 : 100;
+                const percent = Number.isFinite(number) && number >= 70 && number <= 150 ? Math.round(number / 5) * 5 : lyricDefaults.fullSize;
                 fullLyricScale = percent / 100;
                 byId('fullLyricSize').value = String(percent);
                 byId('fullLyricSizeValue').textContent = percent + '%';
@@ -1413,11 +1415,19 @@ input[type=checkbox]{width:18px;height:18px}
                     followLine(fullLyricPanel.querySelector('.current'));
                 });
             }
-            let savedFullLyricSize = 100;
-            try { savedFullLyricSize = localStorage.getItem(fullLyricSizeKey) || 100; } catch (_) {}
+            let savedFullLyricSize = lyricDefaults.fullSize;
+            try { savedFullLyricSize = localStorage.getItem(fullLyricSizeKey) || lyricDefaults.fullSize; } catch (_) {}
             setFullLyricSize(savedFullLyricSize, false);
             byId('fullLyricSize').addEventListener('input', event => setFullLyricSize(event.target.value));
-            byId('resetFullLyricSize').addEventListener('click', () => setFullLyricSize(100));
+            function resetLyricSettings(){
+                setLyricsOverlay(lyricDefaults.overlay, false);
+                byId('showNext').checked = lyricDefaults.preview;
+                byId('lyricSize').value = lyricDefaults.size;
+                byId('lyricGap').value = lyricDefaults.gap;
+                selectCaptionMode(lyricDefaults.band);
+                setFullLyricSize(lyricDefaults.fullSize);
+            }
+            byId('resetFullLyricSize').addEventListener('click', resetLyricSettings);
             new ResizeObserver(()=>{
                 const width=fullLyricPanel.clientWidth;
                 if(width && width!==fullLyricWidth){fullLyricWidth=width;scheduleFullLyricFit()}
@@ -3747,10 +3757,14 @@ input[type=checkbox]{width:18px;height:18px}
                 updateUIComponents('current', 'next');
             }
 
-            function toggleLyrics() {
-                AppState.lyrics.overlay = !AppState.lyrics.overlay;
+            function setLyricsOverlay(enabled, persist = true) {
+                AppState.lyrics.overlay = !!enabled;
                 byId('toggleLyricsBtn').classList.toggle('active', AppState.lyrics.overlay);
                 byId('lyricsSection').classList.toggle('show', AppState.lyrics.overlay);
+                if(persist) applyCaptionSettings();
+            }
+            function toggleLyrics() {
+                setLyricsOverlay(!AppState.lyrics.overlay);
             }
 
             function toggleAutoplay() {
