@@ -291,3 +291,8 @@
 - Settings-only paper cards, icon-only cassette transport, red play/pause linked to existing player and Firebase control handler. Previous/next/shuffle disabled keys remain depressed, opaque #FFE5B8; active selection #FFC675. 6px depth, 10px transport radius, 1.5px outline #403A35, side #654631; pressed outline #362219.
 - Merged lyric settings, retro faders with value display, existing caption preferences and full lyric scale retained; master-device status card and existing synchronization actions retained. No preview test controls shipped.
 - Inline JavaScript syntax and duplicate HTML ID checks passed before commit. Live browser, YouTube/Firebase integration and Pages deployment not verified.
+
+
+### Settings regression fixes — 2026-12-18
+- Commit `c05bae3e871c665e8395344934b9cef6cbb782e7`: override active switch background/shadow; restore main G3-D 5px track, 44px touch area, 16x24px thumb; refresh settings song metadata immediately on playSong and current-song UI updates; clear stale thumbnail when empty.
+- Inline JS syntax passed. Actual iOS rendering and live playback not yet verified.
