@@ -1021,17 +1021,15 @@ input[type=checkbox]{width:18px;height:18px}
                     scheduleUIUpdate();
                 });
 
-                // 監聽歌詞同步資料變化
-                lyricsSyncRef.on('value', (snapshot) => {
-                    const data = snapshot.val();
-                    if (data) {
-                        handleLyricsSyncUpdate(data);
-                    } else {
-                        AppState.lyricsSync.hasMasterDevice = false;
-                        AppState.lyricsSync.masterDeviceId = null;
-                        updateMasterDeviceStatusDisplay();
-                    }
+                // Authoritative session listener, including global reset.
+                database.ref('.info/serverTimeOffset').on('value',s=>{lyricsServerOffset=Number(s.val())||0;});
+                database.ref('.info/connected').on('value',s=>{
+                    lyricsConnected=s.val()===true;
+                    if(!lyricsConnected){stopMasterSession();applyLyricsOwnership(null);}
+                    else lyricsSyncRef.once('value').then(s=>{if(lyricsConnected)handleLyricsSyncUpdate(s.val());}).catch(console.warn);
                 });
+                lyricsSyncRef.on('value',snapshot=>handleLyricsSyncUpdate(snapshot.val()));
+                setInterval(()=>{if(!validLyricsSession(latestLyricsSession,lyricsNow()))applyLyricsOwnership(null);},500);
 
                 // 監聽播放狀態變化
                 playerStateRef.on('value', (snapshot) => {
@@ -1814,7 +1812,7 @@ input[type=checkbox]{width:18px;height:18px}
             function updateMasterDeviceStatusDisplay() {
                 const sync = AppState.lyricsSync;
                 byId('masterDeviceStatusText').textContent = !sync.hasMasterDevice ? '目前沒有主裝置' :
-                    sync.masterDeviceId === sync.deviceId ? '此裝置為主裝置' : '跟隨主裝置 · ' + sync.masterDeviceId?.slice(-6);
+                    sync.isMasterDevice ? '此裝置為主裝置' : '跟隨主裝置 · ' + sync.masterDeviceId?.slice(-6);
             }
             function updatePlayPauseButton() {
                 updateMobilePlayPauseButton();
@@ -1918,126 +1916,94 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             // 手機版：更新進度條
-            async function setAsMasterDevice() {
-                try {
-                    const currentData = (await lyricsSyncRef.once('value')).val();
-                    const currentMaster = currentData?.master_device_id;
-
-                    if (currentMaster && currentMaster !== AppState.lyricsSync.deviceId) {
-                        if (!confirm('其他裝置已設為主要裝置，確定要切換為此裝置嗎？')) {
-                            return;
-                        }
-                    }
-
-                    // 設置為主要裝置
-                    AppState.lyricsSync.isMasterDevice = true;
-                    AppState.lyricsSync.syncEnabled = true;
-
-                    await lyricsSyncRef.set({
-                        master_device_id: AppState.lyricsSync.deviceId,
-                        current_time: AppState.player?.getCurrentTime() || 0,
-                        current_index: AppState.lyrics.currentIndex,
-                        song_id: AppState.queue[AppState.currentSongIndex]?.url || '',
-                        last_update: Date.now()
-                    });
-
-                    // 開始定期同步
+            let lyricsConnected=false, lyricsServerOffset=0, localLyricsSession=null, latestLyricsSession=null, lyricsWriteBusy=false, lyricsActionBusy=false;
+            const lyricsNow=()=>Date.now()+lyricsServerOffset;
+            function validLyricsSession(data,now){
+                return !!(data&&typeof data.session_id==='string'&&data.session_id&&data.master_device_id&&Number.isFinite(data.last_update)&&now-data.last_update<=10000&&data.last_update-now<=10000);
+            }
+            function sameLyricsSession(data,session,device){
+                return !!(session&&data?.session_id===session&&data.master_device_id===device);
+            }
+            function claimLyricsSession(current,expected,payload,now){
+                if(validLyricsSession(current,now)&&current.session_id!==expected)return;
+                return payload;
+            }
+            function updateLyricsSession(current,session,device,payload,now){
+                if(!validLyricsSession(current,now)||!sameLyricsSession(current,session,device))return;
+                return {...current,...payload};
+            }
+            function stopMasterSession(){
+                const sync=AppState.lyricsSync;
+                localLyricsSession=null;
+                sync.isMasterDevice=false;sync.syncEnabled=false;
+                clearInterval(sync.syncInterval);sync.syncInterval=null;
+            }
+            function applyLyricsOwnership(data){
+                const sync=AppState.lyricsSync;
+                const valid=lyricsConnected&&validLyricsSession(data,lyricsNow());
+                const own=valid&&sameLyricsSession(data,localLyricsSession,sync.deviceId);
+                if(!own)stopMasterSession();
+                sync.hasMasterDevice=!!valid;
+                sync.masterDeviceId=valid?data.master_device_id:null;
+                if(!valid)sync.lastSyncTime=0;
+                sync.isMasterDevice=!!own;sync.syncEnabled=!!own;
+                updateMasterDeviceButton();
+                return valid;
+            }
+            async function setAsMasterDevice(){
+                if(lyricsActionBusy)return;
+                if(!lyricsConnected){alert('目前未連線，請稍後再試');return;}
+                lyricsActionBusy=true;
+                try{
+                    const current=(await lyricsSyncRef.once('value')).val();
+                    const expected=validLyricsSession(current,lyricsNow())?current.session_id:null;
+                    if(expected&&current.master_device_id!==AppState.lyricsSync.deviceId&&!confirm('其他裝置已設為主要裝置，確定要切換為此裝置嗎？'))return;
+                    if(!lyricsConnected)return;
+                    const session=globalThis.crypto?.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2);
+                    const payload={session_id:session,master_device_id:AppState.lyricsSync.deviceId,current_time:AppState.player?.getCurrentTime?.()||0,current_index:AppState.lyrics.currentIndex,song_id:AppState.queue[AppState.currentSongIndex]?.url||'',last_update:firebase.database.ServerValue.TIMESTAMP};
+                    const result=await lyricsSyncRef.transaction(current=>lyricsConnected?claimLyricsSession(current,expected,payload,lyricsNow()):undefined,undefined,false);
+                    if(!result.committed||!lyricsConnected){alert('同步設定已變更，請重新設定');return;}
+                    localLyricsSession=session;
+                    const verified=(await lyricsSyncRef.once('value')).val();
+                    latestLyricsSession=verified;
+                    if(!applyLyricsOwnership(verified)||!AppState.lyricsSync.isMasterDevice){alert('同步設定已變更，請重新設定');return;}
                     startMasterDeviceSync();
-
-                    // 更新按鈕狀態
-                    updateMasterDeviceButton();
-
                     alert('✅ 已設為主要裝置，其他裝置將同步此裝置的歌詞進度');
-                    console.log('✅ 設為主要裝置');
-                } catch (error) {
-                    console.error('設置主要裝置失敗:', error);
-                    alert('設置失敗，請稍後再試');
-                }
+                }catch(error){stopMasterSession();updateMasterDeviceButton();console.error(error);alert('設置失敗，請稍後再試');}
+                finally{lyricsActionBusy=false;}
             }
-
-            // 取消主要裝置
-            async function unsetMasterDevice() {
-                try {
-                    AppState.lyricsSync.isMasterDevice = false;
-                    AppState.lyricsSync.syncEnabled = false;
-
-                    // 停止同步
-                    if (AppState.lyricsSync.syncInterval) {
-                        clearInterval(AppState.lyricsSync.syncInterval);
-                        AppState.lyricsSync.syncInterval = null;
-                    }
-
-                    const currentData = (await lyricsSyncRef.once('value')).val();
-                    if (currentData?.master_device_id === AppState.lyricsSync.deviceId) {
-                        await lyricsSyncRef.remove();
-
-                        // 清除所有裝置的主裝置狀態
-                        AppState.lyricsSync.hasMasterDevice = false;
-                        AppState.lyricsSync.masterDeviceId = null;
-                    }
-
-                    // 更新按鈕狀態
-                    updateMasterDeviceButton();
-
+            async function unsetMasterDevice(){
+                if(lyricsActionBusy)return;
+                if(!lyricsConnected){alert('目前未連線，請稍後再試');return;}
+                lyricsActionBusy=true;
+                const session=localLyricsSession,device=AppState.lyricsSync.deviceId;
+                stopMasterSession();updateMasterDeviceButton();
+                try{
+                    await lyricsSyncRef.transaction(current=>lyricsConnected&&sameLyricsSession(current,session,device)?null:undefined,undefined,false);
                     alert('✅ 已取消主要裝置設定');
-                    console.log('✅ 取消主要裝置');
-                } catch (error) {
-                    console.error('取消主要裝置失敗:', error);
-                }
+                }catch(error){console.error(error);alert('取消主要裝置失敗');}
+                finally{lyricsActionBusy=false;}
             }
-
-            // 啟動歌詞同步（主要裝置定期上傳進度）
-            function startMasterDeviceSync() {
-                if (!AppState.lyricsSync.isMasterDevice) return;
-
-                // 清除舊的定時器
-                if (AppState.lyricsSync.syncInterval) {
-                    clearInterval(AppState.lyricsSync.syncInterval);
-                }
-
-                // 每 500ms 同步一次
-                AppState.lyricsSync.syncInterval = setInterval(() => {
-                    if (AppState.player && AppState.lyrics.current.length > 0) {
-                        const currentTime = AppState.player.getCurrentTime();
-                        const currentSong = AppState.queue[AppState.currentSongIndex];
-
-                        if (currentSong) {
-                            lyricsSyncRef.set({
-                                master_device_id: AppState.lyricsSync.deviceId,
-                                current_time: currentTime,
-                                current_index: AppState.lyrics.currentIndex,
-                                song_id: currentSong.url,
-                                song_name: currentSong.songName,
-                                lyrics_data: AppState.lyrics.current,  // 同步歌詞內容
-                                lyrics_enabled: true,
-                                last_update: Date.now()
-                            }).catch(err => {
-                                console.error('同步歌詞進度失敗:', err);
-                            });
-                        }
-                    }
-                }, 500);
-
-                console.log('🎵 歌詞同步已啟動');
+            function startMasterDeviceSync(){
+                const sync=AppState.lyricsSync;
+                if(!sync.isMasterDevice||!localLyricsSession)return;
+                clearInterval(sync.syncInterval);
+                sync.syncInterval=setInterval(async()=>{
+                    if(!lyricsConnected||!sync.isMasterDevice||!localLyricsSession||lyricsWriteBusy)return;
+                    const session=localLyricsSession,device=sync.deviceId;
+                    const song=AppState.queue[AppState.currentSongIndex];
+                    const payload={current_time:AppState.player?.getCurrentTime?.()||0,current_index:AppState.lyrics.currentIndex,song_id:song?.url||'',song_name:song?.songName||'',lyrics_data:AppState.lyrics.current,lyrics_enabled:true,last_update:firebase.database.ServerValue.TIMESTAMP};
+                    lyricsWriteBusy=true;
+                    try{
+                        const result=await lyricsSyncRef.transaction(current=>lyricsConnected&&localLyricsSession===session?updateLyricsSession(current,session,device,payload,lyricsNow()):undefined,undefined,false);
+                        if(!result.committed&&localLyricsSession===session){stopMasterSession();applyLyricsOwnership(result.snapshot.val());}
+                    }catch(error){console.warn('同步歌詞進度失敗:',error);if(localLyricsSession===session){stopMasterSession();applyLyricsOwnership(null);}}
+                    finally{lyricsWriteBusy=false;}
+                },500);
             }
-
-            // 處理歌詞同步更新（其他裝置接收主要裝置的進度）
-            function handleLyricsSyncUpdate(data) {
-                // 更新主裝置狀態
-                if (data && data.master_device_id) {
-                    AppState.lyricsSync.hasMasterDevice = true;
-                    AppState.lyricsSync.masterDeviceId = data.master_device_id;
-                } else {
-                    AppState.lyricsSync.hasMasterDevice = false;
-                    AppState.lyricsSync.masterDeviceId = null;
-                }
-
-                // 更新狀態顯示
-                updateMasterDeviceStatusDisplay();
-
-                // 如果自己是主要裝置，不需要接收同步
-                if (AppState.lyricsSync.isMasterDevice) return;
-
+            function handleLyricsSyncUpdate(data){
+                latestLyricsSession=data;
+                if(!applyLyricsOwnership(data)||AppState.lyricsSync.isMasterDevice)return;
                 // 檢查是否為當前歌曲
                 const currentSong = AppState.queue[AppState.currentSongIndex];
                 if (!currentSong || currentSong.url !== data.song_id) {
@@ -2141,38 +2107,18 @@ input[type=checkbox]{width:18px;height:18px}
                 }
             }
 
-            async function resetAllMasterDevices() {
-                if (!confirm('⚠️ 確定要重置所有裝置的主裝置設定嗎？\n\n這將清除所有裝置的同步狀態，適用於除錯或解決同步問題。')) {
-                    return;
-                }
-
-                try {
-                    console.log('🔄 重置所有主裝置設定...');
-
-                    // 清除 Firebase 的歌詞同步資料
-                    await lyricsSyncRef.remove();
-
-                    // 重置本地狀態
-                    AppState.lyricsSync.isMasterDevice = false;
-                    AppState.lyricsSync.syncEnabled = false;
-                    AppState.lyricsSync.hasMasterDevice = false;
-                    AppState.lyricsSync.masterDeviceId = null;
-
-                    // 停止同步定時器
-                    if (AppState.lyricsSync.syncInterval) {
-                        clearInterval(AppState.lyricsSync.syncInterval);
-                        AppState.lyricsSync.syncInterval = null;
-                    }
-
-                    // 更新按鈕狀態
-                    updateMasterDeviceButton();
-
-                    alert('✅ 已重置所有裝置的主裝置設定\n\n所有裝置現在都恢復為獨立模式');
-                    console.log('✅ 重置完成');
-                } catch (error) {
-                    console.error('❌ 重置失敗:', error);
-                    alert('❌ 重置失敗，請查看控制台了解詳情');
-                }
+            async function resetAllMasterDevices(){
+                if(lyricsActionBusy)return;
+                if(!confirm('⚠️ 確定要重置所有裝置的主裝置設定嗎？'))return;
+                if(!lyricsConnected){alert('目前未連線，請稍後再試');return;}
+                lyricsActionBusy=true;
+                stopMasterSession();applyLyricsOwnership(null);
+                try{
+                    const result=await lyricsSyncRef.transaction(()=>lyricsConnected?null:undefined,undefined,false);
+                    if(!result.committed)throw new Error('reset aborted');
+                    alert('✅ 已重置所有裝置的主裝置設定');
+                }catch(error){console.error(error);alert('❌ 重置失敗，請稍後再試');}
+                finally{lyricsActionBusy=false;}
             }
 
             // 批次處理 UI 更新，避免頻繁的 DOM 操作
