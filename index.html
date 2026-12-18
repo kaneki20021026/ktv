@@ -642,7 +642,7 @@ input[type=checkbox]{width:18px;height:18px}
 /* A compact retro slide switches: homepage only. */
 :is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch:after{
  content:"";box-sizing:border-box;display:block;flex:0 0 38px;width:38px;height:18px;
- border:1.3px solid #362219;border-radius:9px;box-shadow:none;transform:none;
+ border:2px solid #362219;border-radius:9px;box-shadow:none;transform:none;
  background:radial-gradient(circle at 9px 50%,#fffbf1 5.3px,#362219 5.5px,#362219 6.5px,transparent 6.7px),#e6d5bd;
 }
 :is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch.active:after{
@@ -1115,6 +1115,7 @@ input[type=checkbox]{width:18px;height:18px}
                             updatePlayPauseButton(true);
                         } else if (!data.is_playing && isPlaying) {
                             console.log('⏸️ 其他設備要求暫停');
+                            b7.pauseRequested=true;
                             AppState.player.pauseVideo();
                             updatePlayPauseButton(false);
                         }
@@ -1423,7 +1424,7 @@ input[type=checkbox]{width:18px;height:18px}
             });
 
             // B7 visual state is independent of the shared player and queue.
-            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0,ending:false,needleTimer:0};
+            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0,ending:false,needleTimer:0,pauseRequested:false};
             function b7NeedleReset(){
                 clearTimeout(b7.needleTimer);b7.needleTimer=0;
                 const n=byId('b7Needle');n.classList.add('instant');n.classList.remove('show','contact');void n.getBoundingClientRect();n.classList.remove('instant');
@@ -1556,7 +1557,7 @@ input[type=checkbox]{width:18px;height:18px}
                 cancelAnimationFrame(b7.frame);b7.frame=0;
                 clearTimeout(b7.waitTimer);b7.waitTimer=0;
                 b7NeedleReset();b7ResetAngle();
-                b7.wanted=b7.shown=null;b7.phase='closed';b7.ending=false;b7.delay=false;b7.readySince=null;
+                b7.wanted=b7.shown=null;b7.phase='closed';b7.ending=false;b7.delay=false;b7.readySince=null;b7.pauseRequested=false;
                 deck.classList.add('b7-idle');
                 byId('b7Art').hidden=false;record.hidden=false;
                 byId('recordCover').onerror=null;
@@ -1564,6 +1565,13 @@ input[type=checkbox]{width:18px;height:18px}
                 b7.phase='idle';b7Draw(1);
                 record.classList.add('playing-record');
                 byId('b7Needle').classList.add('show','contact');
+            }
+            // A seek may report PAUSED or BUFFERING even when the user did not pause.
+            function b7ShouldRetract(state,position,duration,sameVideo,pauseRequested,repeat,states){
+                if(!sameVideo)return false;
+                if(state===states.PAUSED && pauseRequested)return true;
+                if(!Number.isFinite(position)||position<0)return false;
+                return position<1 || (repeat!==2 && Number.isFinite(duration) && duration>0 && duration-position<=2);
             }
             function b7Sync(){
                 const song=AppState.queue[AppState.currentSongIndex];
@@ -1579,7 +1587,7 @@ input[type=checkbox]{width:18px;height:18px}
                 if(wanted!==b7.wanted){
                     b7.delay=!!wanted && !!b7.wanted;
                     b7.wanted=wanted;
-                    b7.ending=false;
+                    b7.ending=false;b7.pauseRequested=false;
                     cancelAnimationFrame(b7.frame);b7.frame=0;b7.phase='closed';
                     b7NeedleReset();b7Artwork();
                     // Update the visible sleeve and title immediately, independently of the old disc.
@@ -1604,7 +1612,7 @@ input[type=checkbox]{width:18px;height:18px}
                 if(ready){
                     const player=AppState.player;
                     const duration=Number(player.getDuration?.()), position=Number(player.getCurrentTime?.());
-                    const nearEnd=b7.repeat!==2 && duration>0 && position>=0 && duration-position<=2.1;
+                    const nearEnd=b7.repeat!==2 && duration>0 && position>=0 && duration-position<=2;
                     if(nearEnd){
                         b7.ending=true;
                         clearTimeout(b7.waitTimer);b7.waitTimer=0;
@@ -1627,7 +1635,13 @@ input[type=checkbox]{width:18px;height:18px}
                     b7.delay=false;b7.readySince=null;
                     clearTimeout(b7.waitTimer);b7.waitTimer=0;
                     b7Move(true);
-                }else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'||b7.phase==='needle-in'))b7Move(false);
+                }else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'||b7.phase==='needle-in')){
+                    const player=AppState.player;
+                    if(player?.getPlayerState && typeof YT!=='undefined' && b7ShouldRetract(
+                        player.getPlayerState(),Number(player.getCurrentTime?.()),Number(player.getDuration?.()),
+                        player.getVideoData?.()?.video_id===b7.wanted,b7.pauseRequested,b7.repeat,YT.PlayerState
+                    ))b7Move(false);
+                }
             }
             const channelCache=new Map(), channelPending=new Map();
             function rememberChannel(id,name){
@@ -3302,6 +3316,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 更新播放/暫停按鈕狀態（所有設備）
                 if (event.data === YT.PlayerState.PLAYING) {
+                    b7.pauseRequested=false;
                     AppState.isPlaying = true;
                     updatePlayPauseButton(true);
                     startProgressUpdate(); // 開始更新進度條
@@ -3825,6 +3840,7 @@ input[type=checkbox]{width:18px;height:18px}
                 console.log('Mobile play/pause - Current player state:', state);
 
                 if (state === YT.PlayerState.PLAYING) {
+                    b7.pauseRequested=true;
                     AppState.player.pauseVideo();
                     AppState.isPlaying = false;
                     // 同步到 Firebase：暫停
