@@ -655,6 +655,15 @@ input[type=checkbox]{width:18px;height:18px}
 :is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch:is(:hover,:active,:focus,:focus-visible,.active,[aria-pressed=true],[aria-pressed=false]){
  color:#362219;
 }
+/* Unified song search: B queue tag and D compact pagination. */
+#addSongModal .search-result-item{position:relative}
+#addSongModal .queued-search-tag{position:absolute;right:9px;top:-5px;z-index:2;font-size:10px;font-weight:800;line-height:13px;padding:0 6px;border:1px solid #362219;border-radius:4px;background:#ffedce;color:#362219}
+#addSongModal .queued-search-tag[hidden]{display:none!important}
+#addSongModal #searchResults{padding-top:5px}
+#addSongModal #pagination{justify-content:center;gap:16px;margin:18px 0 4px}
+#addSongModal #pagination button{box-sizing:border-box;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}
+#addSongModal #pagination button:disabled{background:#e6d5bd;color:#9b8064;border-color:#bca58a;box-shadow:none;opacity:1}
+#addSongModal #pageInfo{font-size:12px;font-weight:750}
 </style>
 </head>
 <body>
@@ -731,28 +740,17 @@ input[type=checkbox]{width:18px;height:18px}
 </main>
 <dialog id="addSongModal" aria-labelledby="addTitle">
     <div class="heading"><h2 id="addTitle" tabindex="-1" autofocus>點歌</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
-    <div class="tab-navigation">
-        <button class="tab-btn active" data-tab="search" id="searchTabBtn">搜尋影片</button>
-        <button class="tab-btn" data-tab="url" id="urlTabBtn">貼上連結</button>
-    </div>
     <div id="searchTabContent" class="add-song-tab-content active">
         <div class="search-line">
-            <input type="search" id="searchInput" placeholder="歌名、歌手或關鍵字" aria-label="搜尋 YouTube">
+            <input type="search" id="searchInput" placeholder="歌名、歌手或 YouTube 連結" aria-label="搜尋 YouTube">
             <button id="searchBtn" class="primary" aria-label="搜尋 YouTube"><span id="searchBtnText"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg></span></button>
         </div>
-        <div id="searchResults" aria-live="polite"><div class="hint">搜尋 YouTube，選擇想唱的歌曲</div></div>
+        <div id="searchResults" aria-live="polite"><div class="hint">搜尋歌曲或貼上 YouTube 連結</div></div>
         <div id="pagination" style="display:none">
-            <button id="prevPageBtn" onclick="changePage(-1)">上一頁</button>
+            <button id="prevPageBtn" onclick="changePage(-1)" aria-label="上一頁"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
             <span id="pageInfo">第 1 頁</span>
-            <button id="nextPageBtn" onclick="changePage(1)">下一頁</button>
+            <button id="nextPageBtn" onclick="changePage(1)" aria-label="下一頁"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
-    </div>
-    <div id="urlTabContent" class="add-song-tab-content">
-        <form id="addSongForm">
-            <label for="youtubeUrl">YouTube 影片連結</label>
-            <input type="url" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=…" required>
-            <button type="submit" class="primary"><span id="addBtnText">加入排隊</span></button>
-        </form>
     </div>
 </dialog>
 <dialog id="songListModal" aria-labelledby="listTitle">
@@ -3453,6 +3451,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 計算排隊中的歌曲數量（不包括當前播放的）
                 const waitingQueue = AppState.queue.slice(AppState.currentSongIndex + 1);
+                refreshQueuedSearchTags();
                 queueCount.textContent = waitingQueue.length;
 
                 if (waitingQueue.length === 0) {
@@ -4006,7 +4005,6 @@ input[type=checkbox]{width:18px;height:18px}
 
 function returnToList(){const tab=AppState.currentTab||'queue';document.querySelectorAll('#songListModal .tab-content').forEach(p=>p.classList.toggle('active',p.id===tab+'Tab'));document.querySelectorAll('#songListModal .tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 addSongBtn.onclick = () => {
-                document.querySelectorAll('#addSongModal .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === 'search'));
                 document.querySelectorAll('#addSongModal .add-song-tab-content').forEach(panel => panel.classList.toggle('active', panel.id === 'searchTabContent'));
                 addSongModal.showModal();
             };
@@ -4054,25 +4052,41 @@ addSongBtn.onclick = () => {
             });
 
             // YouTube 搜尋功能 - 使用 AppState 管理狀態
-            async function searchYouTube(query, pageToken = null) {
-                if (!query.trim()) {
-                    return;
-                }
-
-                // 如果是新搜尋（沒有 pageToken），重置頁數
-                if (!pageToken) {
-                    AppState.search.currentPage = 1;
-                }
-
-                AppState.search.currentQuery = query;
-                const searchBtn = AppState.domCache.get('searchBtnText');
-                const originalHTML = searchBtn.innerHTML;
-                document.getElementById('searchBtn').disabled=true;
-                searchBtn.innerHTML = '<span class="loading"></span>';
-
+            function pastedVideoId(value) {
                 try {
-                    let apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=20&q=${encodeURIComponent(query)}&type=video&key=${YOUTUBE_API_KEY}`;
-                    if (pageToken) {
+                    const u=new URL(value.trim().replace(/^(?=(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\/)/i,'https://'));
+                    if(!['https:','http:'].includes(u.protocol))return null;
+                    const host=u.hostname.toLowerCase();
+                    const id=host==='youtu.be'?u.pathname.split('/')[1]:
+                        ['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','www.youtube-nocookie.com'].includes(host)?
+                        (u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/]+)/)?.[1]):null;
+                    return /^[\w-]{11}$/.test(id||'')?id:null;
+                }catch{return null;}
+            }
+            function refreshQueuedSearchTags(){
+                const waiting=new Set(AppState.queue.slice(AppState.currentSongIndex+1).map(s=>extractVideoId(s.url)));
+                document.querySelectorAll('#searchResults .search-result-item').forEach(row=>{
+                    const id=row.querySelector('.search-result-add-btn')?.dataset.videoId;
+                    const tag=row.querySelector('.queued-search-tag');
+                    if(tag)tag.hidden=!waiting.has(id);
+                });
+            }
+            let searchRequest=0;
+            async function searchYouTube(query, pageToken = null, targetPage = 1) {
+                query=query.trim();
+                const request=++searchRequest;
+                const searchButton=document.getElementById('searchBtn');
+                const searchIcon=searchButton.querySelector('#searchBtnText');
+                const normalIcon='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg>';
+                if(!query){searchButton.disabled=false;searchIcon.innerHTML=normalIcon;document.getElementById('searchResults').innerHTML='<div class="hint">搜尋歌曲或貼上 YouTube 連結</div>';document.getElementById('pagination').style.display='none';return;}
+                const videoId=pastedVideoId(query);
+                searchButton.disabled=true;
+                searchIcon.innerHTML='<span class="loading"></span>';
+                document.getElementById('pagination').style.display='none';
+                try {
+                    if(!videoId && /^(?:https?:\/\/|(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\/)/i.test(query))throw new Error('YouTube 連結無效，請確認影片網址');
+                    let apiUrl = videoId ? `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${videoId}&key=${YOUTUBE_API_KEY}` : `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=20&q=${encodeURIComponent(query)}&type=video&key=${YOUTUBE_API_KEY}`;
+                    if (pageToken && !videoId) {
                         apiUrl += `&pageToken=${pageToken}`;
                     }
 
@@ -4083,30 +4097,33 @@ addSongBtn.onclick = () => {
                         const reason = data.error?.errors?.[0]?.reason || '';
                         throw new Error(/quotaExceeded|dailyLimitExceeded/i.test(reason) ? 'YouTube 搜尋額度已用完，暫時可使用貼上連結點歌' : `YouTube 搜尋失敗（HTTP ${response.status}）`);
                     }
-                    AppState.search.results = data.items;
+                    if(request!==searchRequest)return;
+                    AppState.search.currentQuery=query;
+                    AppState.search.currentPage=targetPage;
+                    AppState.search.results = videoId?(data.items||[]).map(item=>({...item,id:{videoId:item.id}})):(data.items||[]);
                     AppState.search.nextPageToken = data.nextPageToken || null;
                     AppState.search.prevPageToken = data.prevPageToken || null;
 
-                    displaySearchResults(data.items);
+                    displaySearchResults(AppState.search.results);
                     updatePagination();
+                    if(videoId)document.getElementById("pagination").style.display="none";
                 } catch (error) {
+                    if(request!==searchRequest)return;
                     console.error('Search error:', error);
                     const searchResults = AppState.domCache.get('searchResults');
                     searchResults.innerHTML = '<div class="hint">' + escapeText(error.message.startsWith('YouTube') ? error.message : '搜尋失敗，請稍後再試') + '</div>';
                     document.getElementById('pagination').style.display = 'none';
                 } finally {
-                    searchBtn.innerHTML = originalHTML;document.getElementById('searchBtn').disabled=false;
+                    if(request===searchRequest){searchIcon.innerHTML=normalIcon;searchButton.disabled=false;}
                 }
             }
 
             // 換頁
             function changePage(direction) {
                 if (direction > 0 && AppState.search.nextPageToken) {
-                    AppState.search.currentPage++;
-                    searchYouTube(AppState.search.currentQuery, AppState.search.nextPageToken);
+                    searchYouTube(AppState.search.currentQuery, AppState.search.nextPageToken, AppState.search.currentPage+1);
                 } else if (direction < 0 && AppState.search.prevPageToken) {
-                    AppState.search.currentPage--;
-                    searchYouTube(AppState.search.currentQuery, AppState.search.prevPageToken);
+                    searchYouTube(AppState.search.currentQuery, AppState.search.prevPageToken, AppState.search.currentPage-1);
                 }
             }
 
@@ -4142,7 +4159,7 @@ addSongBtn.onclick = () => {
                     const videoId = item.id.videoId;
                     const title = escapeText(decodeTitle(item.snippet.title));
                     const channelTitle = escapeText(decodeTitle(item.snippet.channelTitle));
-                    const thumbnailUrl = item.snippet.thumbnails.medium.url;
+                    const thumbnailUrl = item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.default?.url || getThumbnailUrl(videoId);
                     const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
 
                     // 移除「已存在」檢查，允許同一首歌加入多次
@@ -4150,6 +4167,7 @@ addSongBtn.onclick = () => {
 
                     return `
                         <div class="search-result-item">
+                            <span class="queued-search-tag" hidden>已點</span>
                             <div class="search-result-thumbnail" data-video-url="${videoUrl}" style="cursor: pointer;">
                                 <img src="${escapeText(thumbnailUrl)}" alt="${title}">
                             </div>
@@ -4162,6 +4180,7 @@ addSongBtn.onclick = () => {
                     `;
                 }).join('');
 
+                refreshQueuedSearchTags();
                 // 為縮圖添加點擊事件 - 在 YouTube 預覽
                 document.querySelectorAll('.search-result-thumbnail').forEach(thumbnail => {
                     thumbnail.addEventListener('click', function(e) {
@@ -4243,6 +4262,10 @@ addSongBtn.onclick = () => {
                 searchYouTube(query);
             };
 
+            document.getElementById('searchInput').addEventListener('paste',e=>{
+                const value=e.clipboardData?.getData('text')?.trim();
+                if(value && pastedVideoId(value)){e.preventDefault();e.target.value=value;searchYouTube(value);}
+            });
             // 搜尋輸入框按 Enter 鍵
             document.getElementById('searchInput').onkeypress = (e) => {
                 if (e.key === 'Enter') {
@@ -4261,68 +4284,6 @@ addSongBtn.onclick = () => {
                         event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
                 };
             });
-            // 表單提交
-            document.getElementById('addSongForm').onsubmit = async (e) => {
-                e.preventDefault();
-
-                const youtubeUrl = document.getElementById('youtubeUrl').value.trim();
-                const submitBtn = document.getElementById('addBtnText');
-                const originalText = submitBtn.textContent;
-
-                // 驗證 URL
-                const videoId = extractVideoId(youtubeUrl);
-                if (!videoId) {
-                    alert('請輸入有效的 YouTube 連結');
-                    return;
-                }
-
-                console.log('Adding song with video ID:', videoId);
-
-                // 自動獲取歌曲名稱
-                submitBtn.innerHTML = '<span class="loading"></span> 正在獲取歌曲資訊...';
-
-                let songName;
-                try {
-                    console.log('Calling getVideoTitle...');
-                    songName = await getVideoTitle(videoId);
-                    console.log('Got song name:', songName);
-
-                    // 如果獲取失敗（返回預設名稱），提示用戶
-                    if (songName.startsWith('YouTube 影片')) {
-                        alert('無法獲取影片資訊，請確認連結是否正確');
-                        submitBtn.textContent = originalText;
-                        return;
-                    }
-                } catch (error) {
-                    console.error('Error fetching title:', error);
-                    alert('獲取影片資訊失敗，請稍後再試');
-                    submitBtn.textContent = originalText;
-                    return;
-                }
-
-                try {
-                    submitBtn.innerHTML = '<span class="loading"></span> 正在加入歌曲...';
-
-                    // 等待歌曲添加完成
-                    await addSong({
-                        songName,
-                        url: youtubeUrl,
-                        addedAt: new Date().toISOString()
-                    });
-
-                    console.log('✅ 歌曲已成功加入:', songName);
-
-                    // 清空表單
-                    e.target.reset();
-                    addSongModal.close();
-                } catch (error) {
-                    console.error('Error adding song:', error);
-                    alert('加入歌曲失敗，請稍後再試');
-                } finally {
-                    submitBtn.textContent = originalText;
-                }
-            };
-
             // 初始化
             document.addEventListener('DOMContentLoaded', () => {
                 console.log('KTV System initialized');
