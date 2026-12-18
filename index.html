@@ -4293,8 +4293,7 @@ addSongBtn.onclick = () => {
                 const key=JSON.stringify([query,null,1]);
                 if(query&&(pendingSearchKey===key||completedSearchKey===key))return;
                 cancelLiveSearch();completedSearchKey=null;
-                if(!query||pastedVideoId(query)){searchYouTube(query);return;}
-                searchTimer=setTimeout(()=>{searchTimer=0;searchYouTube(liveSearchInput.value);},600);
+                searchYouTube(query);
             }
             liveSearchInput.addEventListener('compositionstart',()=>{
                 composingSearch=true;cancelLiveSearch();completedSearchKey=null;
