@@ -1424,7 +1424,7 @@ input[type=checkbox]{width:18px;height:18px}
             });
 
             // B7 visual state is independent of the shared player and queue.
-            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0,ending:false,needleTimer:0,pauseRequested:false};
+            const b7 = {shown:null,wanted:null,p:0,frame:0,phase:'closed',repeat:0,delay:false,readySince:null,waitTimer:0,ending:false,needleTimer:0,pauseRequested:false,pauseTimer:0,pauseConfirmed:false};
             function b7NeedleReset(){
                 clearTimeout(b7.needleTimer);b7.needleTimer=0;
                 const n=byId('b7Needle');n.classList.add('instant');n.classList.remove('show','contact');void n.getBoundingClientRect();n.classList.remove('instant');
@@ -1557,7 +1557,7 @@ input[type=checkbox]{width:18px;height:18px}
                 cancelAnimationFrame(b7.frame);b7.frame=0;
                 clearTimeout(b7.waitTimer);b7.waitTimer=0;
                 b7NeedleReset();b7ResetAngle();
-                b7.wanted=b7.shown=null;b7.phase='closed';b7.ending=false;b7.delay=false;b7.readySince=null;b7.pauseRequested=false;
+                b7.wanted=b7.shown=null;b7.phase='closed';b7.ending=false;b7.delay=false;b7.readySince=null;b7.pauseRequested=false;b7CancelPauseCheck();
                 deck.classList.add('b7-idle');
                 byId('b7Art').hidden=false;record.hidden=false;
                 byId('recordCover').onerror=null;
@@ -1565,6 +1565,20 @@ input[type=checkbox]{width:18px;height:18px}
                 b7.phase='idle';b7Draw(1);
                 record.classList.add('playing-record');
                 byId('b7Needle').classList.add('show','contact');
+            }
+            function b7CancelPauseCheck(){
+                clearTimeout(b7.pauseTimer);b7.pauseTimer=0;b7.pauseConfirmed=false;
+            }
+            function b7SchedulePauseCheck(){
+                if(b7.pauseTimer||b7.pauseConfirmed||b7.pauseRequested||!b7.wanted)return;
+                const video=b7.wanted;
+                b7.pauseTimer=setTimeout(()=>{
+                    b7.pauseTimer=0;
+                    const player=AppState.player;
+                    if(b7.wanted!==video||player?.getVideoData?.()?.video_id!==video||
+                        player?.getPlayerState?.()!==YT.PlayerState.PAUSED)return;
+                    b7.pauseConfirmed=true;b7Sync();
+                },500);
             }
             // A seek may report PAUSED or BUFFERING even when the user did not pause.
             function b7ShouldRetract(state,position,duration,sameVideo,pauseRequested,repeat,states){
@@ -1587,7 +1601,7 @@ input[type=checkbox]{width:18px;height:18px}
                 if(wanted!==b7.wanted){
                     b7.delay=!!wanted && !!b7.wanted;
                     b7.wanted=wanted;
-                    b7.ending=false;b7.pauseRequested=false;
+                    b7.ending=false;b7.pauseRequested=false;b7CancelPauseCheck();
                     cancelAnimationFrame(b7.frame);b7.frame=0;b7.phase='closed';
                     b7NeedleReset();b7Artwork();
                     // Update the visible sleeve and title immediately, independently of the old disc.
@@ -1639,7 +1653,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const player=AppState.player;
                     if(player?.getPlayerState && typeof YT!=='undefined' && b7ShouldRetract(
                         player.getPlayerState(),Number(player.getCurrentTime?.()),Number(player.getDuration?.()),
-                        player.getVideoData?.()?.video_id===b7.wanted,b7.pauseRequested,b7.repeat,YT.PlayerState
+                        player.getVideoData?.()?.video_id===b7.wanted,b7.pauseRequested||b7.pauseConfirmed,b7.repeat,YT.PlayerState
                     ))b7Move(false);
                 }
             }
@@ -3302,6 +3316,7 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             function onPlayerStateChange(event) {
+                if(event.data!==YT.PlayerState.PAUSED)b7CancelPauseCheck();
                 // 當影片結束時自動播放下一首
                 if (event.data === YT.PlayerState.ENDED) {
                     stopProgressUpdate();
@@ -3329,6 +3344,7 @@ input[type=checkbox]{width:18px;height:18px}
                         startLyricsSync();
                     }
                 } else if (event.data === YT.PlayerState.PAUSED) {
+                    b7SchedulePauseCheck();
                     AppState.isPlaying = false;
                     updatePlayPauseButton(false);
                     stopProgressUpdate(); // 停止更新進度條
@@ -3348,6 +3364,7 @@ input[type=checkbox]{width:18px;height:18px}
                     updateMobilePlayPauseButton();
 
                 } else if (event.data === YT.PlayerState.BUFFERING) {
+                    b7.pauseRequested=false;
                     // Restart the post-switch waiting period if playback buffers.
                     if(b7.delay){b7.readySince=null;clearTimeout(b7.waitTimer);b7.waitTimer=0;}
                     console.log('⏳ 影片緩衝中...');
