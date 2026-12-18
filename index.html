@@ -603,6 +603,14 @@ input[type=checkbox]{width:18px;height:18px}
 #controlModal #masterDeviceBtn{background:#ffc675}
 #controlModal #clearQueueBtn{width:100%}
 @media(max-width:340px){#controlModal .setting-paper{padding:9px}#controlModal .setting-keys{gap:5px}#controlModal #controlThumbnail{width:100px;height:65px}}
+
+/* Settings regression fixes: isolate switch and reuse G3-D track geometry. */
+#controlModal #toggleLyricsBtn.switch,#controlModal #toggleLyricsBtn.switch.active,#controlModal #toggleLyricsBtn.switch[aria-pressed=true]{background:transparent;border:0;box-shadow:none;border-radius:0;padding:6px 0;transform:none}
+#controlModal input[type=range]{box-sizing:border-box;height:44px;min-height:44px;max-height:44px;border:0;background:transparent;padding:0;margin:0;box-shadow:none}
+#controlModal input[type=range]::-webkit-slider-runnable-track{height:5px;border:0;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--setting-fill,50%),#e6d7c4 var(--setting-fill,50%) 100%)}
+#controlModal input[type=range]::-moz-range-track{height:5px;border:0;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--setting-fill,50%),#e6d7c4 var(--setting-fill,50%) 100%)}
+#controlModal input[type=range]::-webkit-slider-thumb{box-sizing:border-box;margin-top:-9.5px;background:linear-gradient(#fff,#fff) center 4px/8px 2px no-repeat,linear-gradient(#362219,#362219) center 11px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 14px/8px 1px no-repeat,#fffbf1}
+#controlModal input[type=range]::-moz-range-thumb{box-sizing:border-box;background:linear-gradient(#fff,#fff) center 4px/8px 2px no-repeat,linear-gradient(#362219,#362219) center 11px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 14px/8px 1px no-repeat,#fffbf1}
 </style>
 </head>
 <body>
@@ -1616,6 +1624,7 @@ input[type=checkbox]{width:18px;height:18px}
             }
             function updateCurrentSong() {
                 const song = AppState.queue[AppState.currentSongIndex];
+                updateControlPanel();
                 refreshWelcomeVisibility();
                 byId('currentSong').textContent = song?.songName || '等待點歌';
                 updateCurrentChannel(song);
@@ -1655,6 +1664,7 @@ input[type=checkbox]{width:18px;height:18px}
                 byId('controlCurrentSong').textContent = song?.songName || '等待點歌';
                 const holder = byId('controlThumbnail');
                 holder.hidden = !video;
+                if (!video) { holder.replaceChildren(); delete holder.dataset.video; }
                 if (video && holder.dataset.video !== video) {
                     const img = new Image();
                     img.alt = '';
@@ -3611,6 +3621,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 console.log('🎵 playSong called with index:', index);
                 AppState.currentSongIndex = index;
+                updateControlPanel();
                 b7Sync();
                 const song = AppState.queue[index];
                 const videoId = extractVideoId(song.url);
