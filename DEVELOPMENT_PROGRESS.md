@@ -284,3 +284,10 @@
 - Commit: `c14a76f95cecbaf394fc10755a3493409963e93a`
 - 文字整體 align-self 改為 center，保留兩行省略、4px 間距、124×78px 圖片及98px卡片高度。
 - JS 語法檢查通過，未實機或部署驗證。
+
+
+## 2026-12-18 — F3-I K2 settings redesign
+- Implementation commit: `ca88a9a6a1684e24eb2406c2c352be9024aeb0fd`.
+- Settings-only paper cards, icon-only cassette transport, red play/pause linked to existing player and Firebase control handler. Previous/next/shuffle disabled keys remain depressed, opaque #FFE5B8; active selection #FFC675. 6px depth, 10px transport radius, 1.5px outline #403A35, side #654631; pressed outline #362219.
+- Merged lyric settings, retro faders with value display, existing caption preferences and full lyric scale retained; master-device status card and existing synchronization actions retained. No preview test controls shipped.
+- Inline JavaScript syntax and duplicate HTML ID checks passed before commit. Live browser, YouTube/Firebase integration and Pages deployment not verified.
