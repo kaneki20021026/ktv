@@ -664,6 +664,11 @@ input[type=checkbox]{width:18px;height:18px}
 #addSongModal #pagination button{box-sizing:border-box;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}
 #addSongModal #pagination button:disabled{background:#e6d5bd;color:#9b8064;border-color:#bca58a;box-shadow:none;opacity:1}
 #addSongModal #pageInfo{font-size:12px;font-weight:750}
+/* Plain X clear control, independent of native search decoration. */
+#addSongModal #searchInput::-webkit-search-cancel-button{appearance:none;-webkit-appearance:none;display:none}
+#addSongModal #searchInput::-ms-clear{display:none}
+#addSongModal .search-line #clearSongSearch:not(.switch){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:36px;min-width:0;min-height:0;margin:0 3px 0 0;padding:0;border:0;border-radius:0;background:transparent;color:#362219;box-shadow:none;transform:none;cursor:pointer}
+#addSongModal .search-line #clearSongSearch[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -743,6 +748,7 @@ input[type=checkbox]{width:18px;height:18px}
     <div id="searchTabContent" class="add-song-tab-content active">
         <div class="search-line">
             <input type="search" id="searchInput" placeholder="歌名、歌手或 YouTube 連結" aria-label="搜尋 YouTube">
+            <button type="button" id="clearSongSearch" aria-label="清空搜尋" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             <button id="searchBtn" class="primary" aria-label="搜尋 YouTube"><span id="searchBtnText"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/></svg></span></button>
         </div>
         <div id="searchResults" aria-live="polite"><div class="hint">搜尋歌曲或貼上 YouTube 連結</div></div>
@@ -4272,6 +4278,14 @@ addSongBtn.onclick = () => {
 
             // Live search: debounce committed input, not IME intermediate text.
             const liveSearchInput=document.getElementById('searchInput');
+            const clearSongSearch=document.getElementById('clearSongSearch');
+            function syncSearchClear(){clearSongSearch.hidden=!liveSearchInput.value.length;}
+            clearSongSearch.addEventListener('click',()=>{
+                liveSearchInput.value='';composingSearch=false;
+                syncSearchClear();cancelLiveSearch();searchYouTube('');
+                liveSearchInput.focus({preventScroll:true});
+            });
+            syncSearchClear();
             function scheduleLiveSearch(){
                 if(composingSearch)return;
                 const query=liveSearchInput.value.trim();
@@ -4285,11 +4299,11 @@ addSongBtn.onclick = () => {
             liveSearchInput.addEventListener('compositionstart',()=>{
                 composingSearch=true;cancelLiveSearch();completedSearchKey=null;
             });
-            liveSearchInput.addEventListener('compositionend',()=>{composingSearch=false;scheduleLiveSearch();});
-            liveSearchInput.addEventListener('input',e=>{if(!e.isComposing)scheduleLiveSearch();});
+            liveSearchInput.addEventListener('compositionend',()=>{composingSearch=false;syncSearchClear();scheduleLiveSearch();});
+            liveSearchInput.addEventListener('input',e=>{syncSearchClear();if(!e.isComposing)scheduleLiveSearch();});
             liveSearchInput.addEventListener('paste',e=>{
                 const value=e.clipboardData?.getData('text')?.trim();
-                if(value&&pastedVideoId(value)){e.preventDefault();liveSearchInput.value=value;composingSearch=false;searchYouTube(value);}
+                if(value&&pastedVideoId(value)){e.preventDefault();liveSearchInput.value=value;composingSearch=false;syncSearchClear();searchYouTube(value);}
             });
             document.getElementById('searchBtn').onclick=()=>{if(!composingSearch)searchYouTube(liveSearchInput.value);};
             liveSearchInput.addEventListener('keydown',e=>{
