@@ -1,11 +1,11 @@
 # 暹羅唱房 · SIAM KTV — 開發進度
 
-更新日期：2026-12-19
+更新日期：2026-12-20
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：27110e9eb9ea08d4961893dc4c831dc0df2b6512
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=27110e9
+- 最新功能提交：6972ba7e043e3eddeb946c17fc280c32b0e53d70
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=6972ba7
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -450,3 +450,13 @@
 
 ### 2026-12-19 — 遙控模式初始化緊急修正
 - `1eb80726abc4b7ecda6c0a0f5d2fa2ba806b75f5`：將 lyricsConnected 等同步狀態宣告提前至字幕初始化之前，避免 initCaptions → setLyricsOverlay → remoteOnly → followerSession 存取尚未初始化的 let 變數而中斷整個腳本。保留遙控功能及其他設計。語法檢查通過，實機及部署待確認。
+
+## 2026-12-20 — V7 畫面特效正式版
+
+- 功能提交 [6972ba7](https://github.com/kaneki20021026/ktv/commit/6972ba7e043e3eddeb946c17fc280c32b0e53d70) 採用已確認的 V7。手機展開音量後進入「畫面特效」，按鍵圖案及名稱依序對應 visual 0–7。
+- 八款各 3 秒，依序為星光彩紙、愛心、飛吻、掟雞蛋、貓咪、掉咪、冷場烏鴉、走音警察。彩紙採三段星光爆發，蛋白邊緣圓滑並會滴落，橘貓沿底邊探頭揮爪，掉咪採正面握咪、攤手、咪頭向右下墜的動作。
+- 同款及混合連按時，第一個維持 100%，後續固定 90%，依現有特效位置尋找空位。畫面清空後重新由 100% 開始。共用一個 Canvas，最多同時顯示 10 組，超額時保留最先觸發的一組並替換第二早的一組。
+- 沿用 `entertainment_events_v2`、`entertainment_meter_v2` 及 `lyrics_sync` 主設備 session。只有持有有效 session 的主設備執行，保留 8 秒時效及事件去重。停止、主設備失效或切換時清場。控制端與主設備都要重新整理，以使用一致的按鍵及動畫。
+- 已通過內嵌 JavaScript 語法檢查、V7 預覽與整合版 144 組畫面逐像素比對，以及 Chrome 320–768px 七種寬度的按鍵排版檢查。兩個離線頁面模擬 Firebase，驗證主設備專屬顯示、連按、停止、過期及重複事件、錯誤 session、主設備撤銷、彈幕與音效指令。
+- GitHub Pages 已成功部署。從[正式網址](https://kaneki20021026.github.io/ktv/?v=6972ba7)讀回的首頁與功能提交的 `index.html` 完全一致。
+- 待實機驗證：正式 Firebase 跨裝置操作、iPhone Safari 效能，以及 YouTube 播放中使用特效與音效的表現。
