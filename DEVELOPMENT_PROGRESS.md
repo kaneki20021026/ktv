@@ -1,11 +1,11 @@
 # 暹羅唱房 · SIAM KTV — 開發進度
 
-更新日期：2026-12-17
+更新日期：2026-12-19
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：5640d68ebf3bb66c4a83219b85df6d566f07d5b2
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=5640d68
+- 最新功能提交：27110e9eb9ea08d4961893dc4c831dc0df2b6512
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=27110e9
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -438,3 +438,11 @@
 - 僅替換彩紙特效（visual index 0）：沿用確認的 V4 截圖還原動畫，炮口 60、炮底 30，金紋沿錐形輪廓裁切。左右各 95 粒，獨立配色，3 秒粒子動畫，炮身 2.3 秒內同步收回；連按疊加彩紙，不增加炮身。
 - Canvas 隨播放器尺寸及 DPR 調整，最多保留 20 次粒子發射；停止、主裝置失效或動畫結束時清理。其他七款特效、音效、彈幕、歌曲、歌詞及 Firebase Rules 不變。
 - JavaScript 語法檢查通過；實機跨裝置及 Pages 部署仍待確認。
+
+
+## 2026-12-19 — 遙控模式及自動播放預設 OFF
+- 功能提交 `27110e9eb9ea08d4961893dc4c831dc0df2b6512`。
+- 有有效主裝置且本機非主裝置、自動播放 OFF：本機影片暫停，阻止 iframe 點擊及遠端廣播啟動；播放鍵以現有 lyrics_sync Session ID 交易發送目標指令，主裝置驗證有效期及去重後執行。即時歌詞暫時隱藏，不覆寫偏好；完整歌詞保留。
+- 主裝置心跳附帶實際播放狀態、影片 ID、長度、循環及暫停確認；非主裝置 B7 動畫使用主裝置資料，沿用原動畫規則。主裝置失效或切換時重新判斷模式。
+- 首次使用及恢復預設自動播放 OFF，既有 localStorage 設定保留。音量更新不再附帶本機播放狀態，以免遙控設備暫停狀態誤控制主裝置。
+- 無新增 Firebase 節點或 Rules；JavaScript 語法及提交回讀已檢查。跨裝置、YouTube 自動播放限制及實際 Pages 部署待測；所有設備應刷新至同一版本。
