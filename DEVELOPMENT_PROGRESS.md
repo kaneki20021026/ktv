@@ -446,3 +446,7 @@
 - 主裝置心跳附帶實際播放狀態、影片 ID、長度、循環及暫停確認；非主裝置 B7 動畫使用主裝置資料，沿用原動畫規則。主裝置失效或切換時重新判斷模式。
 - 首次使用及恢復預設自動播放 OFF，既有 localStorage 設定保留。音量更新不再附帶本機播放狀態，以免遙控設備暫停狀態誤控制主裝置。
 - 無新增 Firebase 節點或 Rules；JavaScript 語法及提交回讀已檢查。跨裝置、YouTube 自動播放限制及實際 Pages 部署待測；所有設備應刷新至同一版本。
+
+
+### 2026-12-19 — 遙控模式初始化緊急修正
+- `1eb80726abc4b7ecda6c0a0f5d2fa2ba806b75f5`：將 lyricsConnected 等同步狀態宣告提前至字幕初始化之前，避免 initCaptions → setLyricsOverlay → remoteOnly → followerSession 存取尚未初始化的 let 變數而中斷整個腳本。保留遙控功能及其他設計。語法檢查通過，實機及部署待確認。
