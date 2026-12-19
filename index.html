@@ -1216,6 +1216,7 @@ input[type=checkbox]{width:18px;height:18px}
             // 播放控制功能
             // ========================================
 
+            let lyricsConnected=false, lyricsServerOffset=0, localLyricsSession=null, latestLyricsSession=null, lyricsWriteBusy=false, lyricsActionBusy=false;
             const byId = id => document.getElementById(id);
             const stage = document.querySelector('.player-section');
             const viewport = byId('player-container');
@@ -1986,7 +1987,7 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             // 手機版：更新進度條
-            let lyricsConnected=false, lyricsServerOffset=0, localLyricsSession=null, latestLyricsSession=null, lyricsWriteBusy=false, lyricsActionBusy=false;
+            
             const lyricsNow=()=>Date.now()+lyricsServerOffset;
             let remoteModeWas=false, remoteCommandSeen=null;
             function followerSession(){return lyricsConnected&&validLyricsSession(latestLyricsSession,lyricsNow())&&latestLyricsSession.master_device_id!==AppState.lyricsSync.deviceId?latestLyricsSession:null}
