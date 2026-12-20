@@ -5464,7 +5464,7 @@ addSongBtn.onclick = () => {
               const meterRef=database.ref('entertainment_meter_v2');
               let activeSession=null,wasOwner=false,lastMeterAt=0,lastMeter=-1,noticeBusy=false,volumeDragging=false;
               const voices=new Set(),seen=new Map(),colors=['#ffc675','#ffffff','#ef7777','#8cc7ef','#9bc77e'];
-              const names=[['掌聲','歡呼','笑聲','冷場','失敗','鼓聲','叮叮','勝利'],["彩紙","愛心","飛吻","掟雞蛋","貓咪","掉咪","冷場烏鴉","走音警察"]];
+              const names=[['掌聲','歡呼','笑聲','冷場','失敗','鼓聲','叮叮','勝利'],["彩紙","愛心","飛吻","雞蛋","貓咪","掉咪","烏鴉","警察"]];
               const paths=["M4 13l4-4 4 4V4h3v8l3-3 3 3v5l-5 5H9z","M3 21l3-12 9 9zM12 3v4m8-3-4 4m2 4h4","M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M8 14q4 5 8 0","M8 5l8 14M16 5 8 19M3 12h18","M5 5l14 14M19 5 5 19","M3 8q9-8 18 0v10q-9 8-18 0zM3 8q9 8 18 0","M5 17h14l-2-4V8a5 5 0 0 0-10 0v5zM10 21h4","M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"];
               const now=()=>Date.now()+offset;
               function say(s){status.hidden=false;status.textContent=s}
@@ -5534,6 +5534,19 @@ addSongBtn.onclick = () => {
                           button.classList.add('ktv-visual-pad');
                           button.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">' + visualPadIcons[index] + '</svg>';
                           bindVisualPadPress(button);
+                          // Normalize artwork bounds, not just the SVG viewport.
+                          const svg = button.querySelector('svg');
+                          const artwork = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                          while (svg.firstChild) artwork.append(svg.firstChild);
+                          svg.append(artwork);
+                          requestAnimationFrame(() => {
+                              if (!svg.isConnected) return;
+                              const b = artwork.getBBox();
+                              const extent = Math.max(b.width, b.height);
+                              if (!Number.isFinite(extent) || extent <= 0) return;
+                              const scale = 26 / extent;
+                              artwork.setAttribute('transform', 'translate(16 16) scale(' + scale + ') translate(' + (-b.x-b.width/2) + ' ' + (-b.y-b.height/2) + ')');
+                          });
                       } else {
                           button.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + paths[index] + '"/></svg>';
                       }
