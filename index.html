@@ -143,6 +143,13 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 .full-lyric-segment .full-lyric-outline{color:#000;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);pointer-events:none;user-select:none}
 .full-lyric-segment .full-lyric-fill{z-index:1;color:var(--full-fill)}
 @media(max-width:768px){#fullLyricsContainer{margin-inline:-2px}}
+/* Keep unchanged mobile rows composited while adjacent font sizes animate.
+   Repainting both 32-shadow layers across the list stalls WebKit scrolling. */
+@media(max-width:768px) and (prefers-reduced-motion:no-preference){
+  #fullLyricsContainer .full-lyric-line:is([data-nearby],.current,.current + *,:has(+ .current)) .full-lyric-segment > span,
+  .lyrics-section.show .caption-base,
+  .lyrics-section.show .caption-sung{will-change:opacity}
+}
 @media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}
 /* Sheets */
 dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
@@ -1513,6 +1520,23 @@ input[type=checkbox]{width:18px;height:18px}
                 return {size,parts:parts.length?parts:[text]};
             }
             const fullLyricPanel = byId('fullLyricsContainer');
+            // Keep layer hints close to the scrollport, even for long songs.
+            const lyricLayerMode = matchMedia('(max-width:768px) and (prefers-reduced-motion:no-preference)');
+            const lyricLayers = window.IntersectionObserver && new IntersectionObserver(entries => {
+                for (const {target,isIntersecting} of entries) {
+                    if (target.parentNode === fullLyricPanel)
+                        target.toggleAttribute('data-nearby',isIntersecting && lyricLayerMode.matches);
+                }
+            }, {root:fullLyricPanel, rootMargin:'320px 0px'});
+            function watchLyricRows() {
+                if (!lyricLayers) return;
+                lyricLayers.disconnect();
+                for (const row of fullLyricPanel.querySelectorAll('.full-lyric-line')) {
+                    if (lyricLayerMode.matches) lyricLayers.observe(row);
+                    else row.removeAttribute('data-nearby');
+                }
+            }
+            lyricLayerMode.addEventListener('change',watchLyricRows);
             const fullLyricSizeKey = 'siamKtv.fullLyricSize';
             let fullLyricScale = lyricDefaults.fullSize / 100;
             function setFullLyricSize(value, persist = true) {
@@ -3155,6 +3179,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                     fullLyricsContainer.innerHTML = html || '<div class="no-lyrics">目前沒有歌詞</div>';
                     fitFullLyrics();
+                    watchLyricRows();
                     console.log('✅ Full lyrics displayed, HTML length:', html.length);
                 }
             }
@@ -3278,6 +3303,7 @@ input[type=checkbox]{width:18px;height:18px}
 
             // 清除歌詞
             function clearLyrics() {
+                lyricLayers?.disconnect();
                 byId('fullLyricsContainer').classList.remove('plain');
                 AppState.lyrics.requestId++;
                 stopLyricsSync();
