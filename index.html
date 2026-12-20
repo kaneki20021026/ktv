@@ -730,6 +730,11 @@ input[type=checkbox]{width:18px;height:18px}
 #ktvFxLayer span{position:absolute;pointer-events:none}
 #ktvFxLayer canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #ktvFxPads canvas{width:20px;height:20px;flex:none}
+#ktvFxPads button.ktv-visual-pad{padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 60ms,box-shadow 60ms,background 60ms}
+#ktvFxPads button.ktv-visual-pad:active,#ktvFxPads button.ktv-visual-pad.is-pressed{transform:translateY(3px);box-shadow:0 1px #403a35;background:#ffc675}
+#ktvFxPads button.ktv-visual-pad svg{width:20px;height:20px;flex:none;fill:none;stroke:#171717;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:390px){#ktvFxPads button.ktv-visual-pad{gap:2px;font-size:10px}#ktvFxPads button.ktv-visual-pad svg{width:16px;height:16px}}
+@media(max-width:350px){#ktvFxPads button.ktv-visual-pad{flex-direction:column;gap:0;line-height:1.2}}
 @media(max-width:390px){#ktvFxPads button:has(canvas){gap:2px;font-size:10px}#ktvFxPads canvas{width:16px;height:16px}}
 @media(max-width:350px){#ktvFxPads button:has(canvas){flex-direction:column;gap:0;line-height:1.2}}
 @keyframes ktvFxFly{from{transform:translateX(0)}to{transform:translateX(calc(-100cqw - 100%))}}
@@ -5496,6 +5501,22 @@ addSongBtn.onclick = () => {
               setInterval(()=>{reconcile();if(owner()&&!voices.size)publishMeter(0);else if(!owner()&&now()-lastMeterAt>2500)meter(0)},250);
               ref.limitToLast(100).on('child_added',s=>{const e=s.val(),t=now();reconcile();for(const [k,v] of seen)if(t-v>20000)seen.delete(k);if(!owner()||seen.has(s.key)||!valid(e)||e.session_id!==localLyricsSession||!Number.isFinite(e.created)||e.created<readyAt||t-e.created>8000||e.created>t+2000)return;seen.set(s.key,t);apply(e)},()=>say('娛樂同步未獲資料庫授權'));
               meterRef.on('value',s=>{const e=s.val(),t=now();if(owner())return;if(!session()||!e||e.session_id!==session()||e.device_id!==latestLyricsSession?.master_device_id||!Number.isFinite(e.created)||t-e.created>2500||e.created>t+2000||!Number.isInteger(e.level)||e.level<0||e.level>8){meter(0);return}lastMeterAt=t;meter(e.level);if(!volumeDragging&&Number.isFinite(e.volume)&&e.volume>=0&&e.volume<=100)setVol(e.volume)},()=>say('音效電平同步未獲授權'));
+              const visualPadIcons = ["<path d=\"M3.5 28.5 9 11.5 20.5 23 3.5 28.5Z M6.2 20.2l5.7 5.7 M9 11.5c2.8-1.5 13.2 8.9 11.5 11.5 M15 9.5c-1-3.2 3.9-3.7 3-7.3 M22 16c2.3-3.8 5.9-.9 7-4.5 M10 6 8 3.5 M25 22l3 2\"/><path d=\"m25 2 1.4 3.4L30 7l-3.6 1.5L25 12l-1.5-3.5L20 7l3.5-1.6L25 2Z\" stroke-width=\"1.6\"/>","<path d=\"M16 28 4.9 17.1A7.4 7.4 0 0 1 15.4 6.7l.6.7.6-.7a7.4 7.4 0 0 1 10.5 10.4L16 28Z\"/>","<path d=\"M3 18c3-2 6-6 9-6 2 0 3 2 4 2s2-2 4-2c3 0 5 4 9 6-4 5-8 8-13 8S7 23 3 18Z M3 18c5 0 8 3 13 1 5 2 8-1 13-1\"/><path d=\"M23 7c-5-3 0-7 2.5-3C28-0.1 33 4 28 7l-2.5 2.5L23 7ZM8 8H3M10 4H7\"/>","<g transform=\"rotate(35 19 16)\"><path d=\"M19 3.5C14.2 3.5 10.7 12.1 10.7 18.6a8.3 8.3 0 0 0 16.6 0C27.3 12.1 23.8 3.5 19 3.5Z\"/></g><path d=\"M3 6h8M2 11h6M3 16h3\"/>","<path d=\"M5 13 4 3l9 6a14 14 0 0 1 6 0l9-6-1 10c3 4 2 9-2 12-5 4-13 4-18 0-4-3-5-8-2-12Z M10 15h.01M22 15h.01M14 19h4l-2 2-2-2ZM16 21v1c-1 2-3 2-4 1M16 22c1 2 3 2 4 1M2 18l6 1M2 23l6-1M30 18l-6 1M30 23l-6-1\"/>","<g transform=\"scale(1.333333)\" stroke-width=\"1.65\"><g transform=\"rotate(34 12 12)\"><rect x=\"8.5\" y=\"2\" width=\"7\" height=\"9\" rx=\"3.5\"/><path d=\"M10 11v8a2 2 0 0 0 4 0v-8M9 7h6\"/></g><path d=\"M3 8V3m-2 3 2 2 2-2M19 16v5m-2-2 2 2 2-2\"/></g>","<path d=\"M21 12C20 7 14 6 11 9C8 12 9 15 6 15C2 16 4 22 8 24C13 27 22 25 23 19V15M22 12C18 11 18 16 23 15L28 13.5L22 12Z\"/><circle cx=\"15.5\" cy=\"12.5\" r=\"1\" stroke=\"none\" fill=\"#171717\"/><path d=\"M5 3V7M9 2V6M13 2V4\"/>","<g transform=\"scale(1.333333)\" stroke-width=\"1.65\"><path d=\"M5 17h14v4H5zM7 17V10a5 5 0 0 1 10 0v7M12 8v5M12 15h.01 M12 1v2M3 5l2 2M21 5l-2 2M1 12h3M20 12h3\"/></g>"];
+              function bindVisualPadPress(button) {
+                  let timer, held = null;
+                  const press = () => { clearTimeout(timer); button.classList.add('is-pressed'); };
+                  const release = () => { held = null; clearTimeout(timer); timer = setTimeout(() => button.classList.remove('is-pressed'), 180); };
+                  button.addEventListener('pointerdown', e => {
+                      if (e.button !== 0 || held !== null) return;
+                      held = e.pointerId; press();
+                      try { button.setPointerCapture(e.pointerId); } catch (_) {}
+                  });
+                  button.addEventListener('pointerup', e => { if (held === e.pointerId) release(); });
+                  button.addEventListener('pointercancel', e => { if (held === e.pointerId) release(); });
+                  button.addEventListener('lostpointercapture', e => { if (held === e.pointerId) release(); });
+                  button.addEventListener('blur', () => { if (held !== null) release(); });
+                  button.addEventListener('click', () => { if (held === null) { press(); release(); } });
+              }
               function render(n) {
                   tab = n;
                   panel.querySelectorAll('[data-fx-tab]').forEach(b => {
@@ -5510,7 +5531,9 @@ addSongBtn.onclick = () => {
                       const button = document.createElement('button');
                       button.type = 'button';
                       if (n === 1) {
-                          button.append(getVisuals().buttonIcon(index));
+                          button.classList.add('ktv-visual-pad');
+                          button.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">' + visualPadIcons[index] + '</svg>';
+                          bindVisualPadPress(button);
                       } else {
                           button.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + paths[index] + '"/></svg>';
                       }
