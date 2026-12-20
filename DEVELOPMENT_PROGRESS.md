@@ -1,11 +1,11 @@
 # 暹羅唱房 · SIAM KTV — 開發進度
 
-更新日期：2026-12-20
+更新日期：2026-12-21
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：6972ba7e043e3eddeb946c17fc280c32b0e53d70
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=6972ba7
+- 最新功能提交：01c067ff19bb61aab4662ffca692bd015f81d8a4
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=01c067f
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -499,3 +499,12 @@
 - 檢查發現設定彈窗仍由 dialog 本身捲動，標題使用 sticky；與歌單、點歌的獨立捲動結構不同，可能造成 iOS 合成層邊框穿透。
 - 設定改為固定標題與獨立內容捲動區，外層 overflow:hidden，保留原圓角、外框、陰影及內容寬度，內部預留3px陰影空間。
 - JavaScript 未修改，靜態語法檢查通過；尚未實機確認 iOS 渲染。
+
+## 2026-12-21 — 手機換句時的滑動卡頓
+
+- [01c067f](https://github.com/kaneki20021026/ktv/commit/01c067ff19bb61aab4662ffca692bd015f81d8a4) 以撤回 P1、L2 後的 0964954 首頁為基準，保留 32 方向描邊、字級及透明度動畫、換行、唱片、自動跟隨、播放與 Firebase 主設備同步流程。
+- 本機 WebKit 重現換句長幀。關閉影片歌詞與自動跟隨仍然發生，停在同一句則流暢。測試中單獨移除完整歌詞兩層文字陰影，換句最長幀間隔降至 30 ms，恢復陰影後回升至 284 ms。主要瓶頸是換句期間多層描邊重繪。
+- 寬度 768px 或以下且未開啟減少動態效果時，對完整歌詞文字層及顯示中的影片字幕加入合成提示。IntersectionObserver 將完整歌詞的處理範圍限於面板上下各 320px 內、目前句及前後相鄰句。換歌或清歌時解除舊監測。
+- 使用 JVKE《this is what autumn feels like》的同步時間與模擬播放時鐘，在 macOS WKWebView 390 × 780 上下捲動。相同三次換句的最長畫面更新回呼間隔，唱片區由 309 降至 32 ms，完整歌詞區由 281 降至 26 ms。Chrome 已比對 320、390、430、1024px 及減少動態效果模式的歌詞排版。JavaScript 語法檢查通過。
+- 150 行中文歌詞壓力測試仍有短暫掉幀。iPhone 實機 Chrome 觸控慣性、實際 YouTube 播放與正式跨裝置同步尚待驗證。
+- GitHub Pages 部署成功，從[正式網站](https://kaneki20021026.github.io/ktv/?v=01c067f)讀回的首頁與通過測試的修正版逐位元組一致。
