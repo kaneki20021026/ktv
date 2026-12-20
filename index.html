@@ -393,7 +393,7 @@ input[type=checkbox]{width:18px;height:18px}
   .deck:has(.b7-art[hidden]){grid-template-columns:0 minmax(0,1fr) auto;column-gap:0}
   .deck:has(.b7-art[hidden]) .now{grid-column:1/3;margin-left:0;padding-left:0;transform:none}
   .deck .b7-art .song-preview{display:block;position:absolute;inset:0;width:100%;height:100%;aspect-ratio:1;object-fit:cover;margin:0;border-radius:6px;border:1px solid #36221955;box-shadow:2px 3px #362219;z-index:3}
-  .deck .b7-art .album-art:not([hidden]){display:grid;place-items:center;position:absolute;inset:4.5%;width:91%;height:91%;z-index:2;opacity:0;transform:scale(.94);transition:none;border-radius:50%;background:repeating-radial-gradient(circle,#211914 0 2px,#49382e 2px 3px,#211914 3px 4px);border:2px solid #291c15;box-shadow:0 5px 9px #42271c3d}
+  .deck .b7-art .album-art:not([hidden]){display:grid;place-items:center;position:absolute;inset:4.5%;width:91%;height:91%;z-index:2;opacity:0;transform:scale(.94);transition:none;border-radius:50%;background:var(--b7-groove-texture,repeating-radial-gradient(circle,#211914 0 2px,#49382e 2px 3px,#211914 3px 4px));border:2px solid #291c15;box-shadow:0 5px 9px #42271c3d}
   .deck .album-art:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid #39251c;box-shadow:0 0 0 3px #ffcd82;z-index:1}
   .deck .album-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;border-radius:50%;animation:record-spin 3.8s linear infinite paused}
   .deck .album-art.playing-record img{animation-play-state:running}
@@ -405,6 +405,11 @@ input[type=checkbox]{width:18px;height:18px}
   @media(prefers-reduced-motion:reduce){#b7Needle,#b7Needle .b7-wand{transition:none}.deck .album-art.playing-record img{animation:none}}
 }
 @keyframes record-spin{to{transform:rotate(360deg)}}
+/* P1: isolate compositing without paint containment (the disc extends beyond its sleeve). */
+.deck .b7-art{contain:layout style}
+.deck .b7-art .album-art.playing-record img{will-change:transform;backface-visibility:hidden}
+.deck .b7-art .album-art{backface-visibility:hidden}
+.deck .b7-art.b7-offscreen .album-art.playing-record img{animation-play-state:paused;will-change:auto}
 .deck.b7-idle .album-art:after{display:none}
 .deck.b7-idle .album-art.playing-record img{animation-duration:6s}
 .deck.b7-idle #currentSong::after{content:"加入歌曲，開始播放";display:block;font-size:12px;font-weight:500;line-height:1.5;margin-top:5px;color:#362219}
@@ -1598,27 +1603,42 @@ input[type=checkbox]{width:18px;height:18px}
                 clearTimeout(b7.needleTimer);
                 b7.needleTimer=setTimeout(()=>{b7.needleTimer=0;fn()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms);
             }
+            const b7Desktop=matchMedia('(min-width:769px)');
+            const b7Record=byId('record'),b7Preview=byId('songPreview'),b7Deck=b7Record.closest('.deck'),b7Art=byId('b7Art');
+            const b7Write=(el,key,value)=>{if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value)};
+            // Cache the original radial groove pattern at the rendered size; fallback stays CSS.
+            let grooveKey='';
+            function b7CacheGrooves(){
+                const w=b7Record.offsetWidth,h=b7Record.offsetHeight;if(!w||!h)return;
+                const dpr=Math.min(window.devicePixelRatio||1,3),key=w+'x'+h+'@'+dpr;if(key===grooveKey)return;
+                try{const c=document.createElement('canvas');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const ctx=c.getContext('2d');ctx.scale(c.width/w,c.height/h);const radius=Math.hypot(w,h)/2;const g=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,radius);for(let r=0;r<radius;r+=4){for(const [offset,col] of [[0,'#211914'],[2,'#211914'],[2,'#49382e'],[3,'#49382e'],[3,'#211914'],[4,'#211914']])if(r+offset<=radius)g.addColorStop((r+offset)/radius,col)}g.addColorStop(1,Math.floor(radius%4)===2?'#49382e':'#211914');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);b7Record.style.setProperty('--b7-groove-texture','url("'+c.toDataURL('image/png')+'") center / 100% 100% no-repeat');grooveKey=key}catch(_){}
+            }
+            if('ResizeObserver' in window){const grooveObserver=new ResizeObserver(b7CacheGrooves);grooveObserver.observe(b7Record)}
+            if('IntersectionObserver' in window){
+                const observer=new IntersectionObserver(entries=>{for(const entry of entries)b7Art.classList.toggle('b7-offscreen',!entry.isIntersecting)},{rootMargin:'100px',threshold:0});
+                observer.observe(b7Deck);
+            }
             function b7Draw(p){
                 b7.p=Math.max(0,Math.min(1,p));
                 const t=b7.p*b7.p*(3-2*b7.p), mix=(a,b,v)=>a+(b-a)*Math.max(0,Math.min(1,v));
                 const x=t<.48?mix(0,67,(t-.12)/.36):t<.62?67:mix(67,0,(t-.62)/.38);
                 const scale=t<.48?mix(.94,.98,t/.48):t<.62?.98:mix(.98,1.06,(t-.62)/.38);
                 const f=Math.max(0,Math.min(1,(t-.39)/.38));
-                const record=byId('record'),preview=byId('songPreview');
-                if(matchMedia('(min-width:769px)').matches){
-                    record.style.transform='translateX('+(55*t)+'%) scale('+(0.94+0.06*t)+')';
-                    record.style.opacity=Math.min(1,t/.12);
-                    preview.style.transform='none';preview.style.opacity='1';
-                    record.closest('.deck').style.setProperty('--record-reserve',(60.5*t)+'px');
+                const record=b7Record,preview=b7Preview;
+                if(b7Desktop.matches){
+                    b7Write(record,'transform','translateX('+(55*t)+'%) scale('+(0.94+0.06*t)+')');
+                    b7Write(record,'opacity',String(Math.min(1,t/.12)));
+                    b7Write(preview,'transform','none');b7Write(preview,'opacity','1');
+                    b7Write(b7Deck,'--record-reserve',(60.5*t)+'px');
                     return;
                 }
-                record.style.transform='translateX('+(55*t)+'%) scale('+(0.94+0.06*t)+')';
-                record.style.opacity=Math.min(1,t/.12);
-                preview.style.transform='none';preview.style.opacity='1';
-                const deck=record.closest('.deck');
+                b7Write(record,'transform','translateX('+(55*t)+'%) scale('+(0.94+0.06*t)+')');
+                b7Write(record,'opacity',String(Math.min(1,t/.12)));
+                b7Write(preview,'transform','none');b7Write(preview,'opacity','1');
+                const deck=b7Deck;
                 const target=b7.phase==='opening'?0.5:b7.phase==='closing'||b7.phase==='closed'?0:0.5;
-                deck.style.setProperty('--mobile-title-target',String(target));
-                deck.style.setProperty('--mobile-title-offset',String(0.5*t-target));
+                b7Write(deck,'--mobile-title-target',String(target));
+                b7Write(deck,'--mobile-title-offset',String(0.5*t-target));
             }
             matchMedia("(min-width:769px)").addEventListener("change",()=>b7Draw(b7.p));
             function b7ResetAngle(){
@@ -1642,6 +1662,7 @@ input[type=checkbox]{width:18px;height:18px}
                     img.crossOrigin='anonymous';
                     img.onerror=()=>finish(url);
                     img.onload=()=>{
+                        const analyze=()=>{
                         if(settled)return;
                         try{
                             const w=img.naturalWidth,h=img.naturalHeight;
@@ -1665,6 +1686,7 @@ input[type=checkbox]{width:18px;height:18px}
                             out.getContext('2d').drawImage(img,left,top,cw,ch,0,0,cw,ch);
                             finish(out.toDataURL('image/jpeg',.94));
                         }catch(e){finish(url)}
+                        };if('requestIdleCallback' in window)requestIdleCallback(analyze,{timeout:500});else setTimeout(analyze,0);
                     };
                     img.src=url;
                 });
