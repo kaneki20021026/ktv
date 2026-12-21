@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：259359ee76580416592dac654adef61e822398a9
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=259359e
+- 最新功能提交：c79ab77dd758d72f7ffdcc8d5929f11cede112b9
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=c79ab77
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -552,3 +552,10 @@
 - 寬度 769px 起用 SVG，768px 以下預設用 Canvas。手機僅為歌詞面板附近及當前句保留完整歌詞畫布，超出範圍時釋放。超過 16 個同時顯示的手機彈幕畫布時，新彈幕改用 SVG。視窗大小跨過界線時重繪歌詞，已送出的彈幕按原方式完成飛行。
 - Windows WebKit、Edge 離線載入完整首頁，模擬 Firebase 和播放時鐘。檢查 320、390、402、768、769、1200px，涵蓋倒數、長句、70–150% 字級、進度、跳播、顯示模式、密集彈幕與清場。390×880、DPR 2、150 行歌詞換句並捲動的單輪測試，完整歌詞畫布取樣峰值 24 個，畫面更新回呼間隔 P95 約為 WebKit 40ms、Edge 16.9ms。iPhone 觸控、實際 YouTube 播放及正式 Firebase 跨裝置互動仍待確認。
 - GitHub Pages 部署成功，[測試網址](https://kaneki20021026.github.io/ktv/?v=259359e) 的首頁與通過測試的版本逐位元組一致。
+
+## 2026-12-21 — 手機完整歌詞的描邊缺角（c79ab77）
+
+- 使用者截圖中，until 的 u 左上角及 n 右下角有局部黑邊缺口，字身仍完整。疑似手機 Canvas strokeText 在字形輪廓接合處漏畫。本機未自然重現，特定字型及 iPhone 渲染原因仍待確認。
+- [修正](https://github.com/kaneki20021026/ktv/commit/c79ab77dd758d72f7ffdcc8d5929f11cede112b9) 限手機完整歌詞畫布，繪製時在原 2px 圓邊下方以 16 個方向的實心字形補底，再畫原有描邊和填色。沿用同一張畫布及原來的換句時機。
+- Windows WebKit 和 Edge 各以 4 種字級、3 種字重模擬 u、n 角落漏描，缺口內部均補上，邊緣像素仍有抗鋸齒差異。即時歌詞及彈幕取樣像素、桌面完整歌詞 SVG 皆與基準版一致。WebKit 150 行歌詞交替測試，兩版畫布取樣峰值皆為 24，換句函數平均約由 4.45 到 4.7 ms，P95 畫面更新間隔原版 41／54 ms、修正版 50／55 ms。尚待原手機確認實際效果。
+- GitHub Pages 部署成功，[測試網址](https://kaneki20021026.github.io/ktv/?v=c79ab77) 回讀與已測試版本一致。
