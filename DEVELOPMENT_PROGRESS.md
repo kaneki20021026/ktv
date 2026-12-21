@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：c79ab77dd758d72f7ffdcc8d5929f11cede112b9
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=c79ab77
+- 最新功能提交：392a72afe997e1469c6dcd55b51e9f2245177a71
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=392a72a
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -559,3 +559,9 @@
 - [修正](https://github.com/kaneki20021026/ktv/commit/c79ab77dd758d72f7ffdcc8d5929f11cede112b9) 限手機完整歌詞畫布，繪製時在原 2px 圓邊下方以 16 個方向的實心字形補底，再畫原有描邊和填色。沿用同一張畫布及原來的換句時機。
 - Windows WebKit 和 Edge 各以 4 種字級、3 種字重模擬 u、n 角落漏描，缺口內部均補上，邊緣像素仍有抗鋸齒差異。即時歌詞及彈幕取樣像素、桌面完整歌詞 SVG 皆與基準版一致。WebKit 150 行歌詞交替測試，兩版畫布取樣峰值皆為 24，換句函數平均約由 4.45 到 4.7 ms，P95 畫面更新間隔原版 41／54 ms、修正版 50／55 ms。尚待原手機確認實際效果。
 - GitHub Pages 部署成功，[測試網址](https://kaneki20021026.github.io/ktv/?v=c79ab77) 回讀與已測試版本一致。
+
+## 2026-12-21 — 電腦版歌詞描邊加粗（392a72a）
+
+- 電腦版（769px 起）即時歌詞及完整歌詞可見描邊由 2px 增至 3px，沿用圓角 SVG。即時歌詞黑邊及演唱白邊同步加粗，裁切留白增至 4px，避免字緣受裁。手機維持 2px。
+- Edge、WebKit 離線測試涵蓋 390、768、769、1200px，核對桌面兩層描邊、手機畫布、進度裁切及完整歌詞橫向溢出。JavaScript 語法通過。
+- GitHub Pages 部署成功，[測試網址](https://kaneki20021026.github.io/ktv/?v=392a72a) 首頁與測試版本一致。實機播放尚待確認。
