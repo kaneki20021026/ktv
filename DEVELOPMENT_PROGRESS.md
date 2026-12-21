@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：20a44068f716c63455bee2a2517eccd0430cd2b8
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=20a4406
+- 最新功能提交：3e9f7f6ea0fedf9bb905eed09f04410552e2cae8
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=3e9f7f6
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -537,3 +537,10 @@
 - Windows 無頭 WebKit 及 Edge 使用 390 × 780、DPR 3、150 行測試歌詞、模擬時鐘，每輪約 4.6 秒內切換十句，同時以程式上下捲動頁面。WebKit 兩輪 requestAnimationFrame 回呼間隔 P95 從 49／47 ms 降至 43／43 ms，仍有長幀。Edge 四倍 CPU 降速下，原版 17.8／17.6 ms，修正版 17.5／17.7 ms，差異很小。
 - 兩種瀏覽器已檢查 320、390、430、768、1024px，涵蓋 70%、85%、150% 完整歌詞字級、長句、倒數、跳播及減少動態效果模式。WebKit 另以隔離的 Firebase 和模擬時鐘檢查完整首頁載入、高亮及自動跟隨。尚待 iPhone 觸控慣性滑動、實際 YouTube 播放及正式 Firebase 跨裝置驗證。
 - GitHub Pages 部署成功，[測試網址](https://kaneki20021026.github.io/ktv/?v=20a4406) 回讀的 index.html 與測試版本逐位元組一致。
+
+## 2026-12-21 — 手機完整歌詞及即時歌詞連續描邊（3e9f7f6）
+
+- 使用者確認 20a4406 在手機滑動時已流暢，但截圖顯示八方向陰影在字緣有缺口。[本次提交](https://github.com/kaneki20021026/ktv/commit/3e9f7f6ea0fedf9bb905eed09f04410552e2cae8) 將手機完整歌詞（≤768px）改為單層 4px 原生黑色描邊，先描邊再填色，向外可見約 2px。保留固定排版、110% 縮放及 240ms 過渡。
+- 手機與電腦共用的即時歌詞採用相同描邊方式，未唱為白字黑邊，已唱為蜜糖黃字白邊。保留進度裁切、三點倒數和下一句預告。此次只改 CSS，桌面完整歌詞沿用原有樣式。
+- 在 Windows WebKit 和 Edge 離線驗證 320、402、768、1024px 下的影片疊字及下方歌詞模式，檢查倒數、50% 進度、兩層位置、顏色及描邊。使用 390×780、DPR 3、150 行模擬歌詞，換句時同步上下捲動。單輪回呼間隔 P95，WebKit 由 49 到 44 ms，Edge 四倍 CPU 降速由 17.2 到 17.5 ms。這些數據只代表本機模擬，更新後的 iPhone 實機滑動及 YouTube 播放仍待確認。
+- GitHub Pages 部署成功，[正式測試網址](https://kaneki20021026.github.io/ktv/?v=3e9f7f6) 回讀與測試版逐位元組一致。
