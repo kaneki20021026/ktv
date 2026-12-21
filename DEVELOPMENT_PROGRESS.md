@@ -4,8 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：c347a14d1ea9c9b1130a0ff430b62c2507be91ee
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=c347a14
+- 最新功能提交：20a44068f716c63455bee2a2517eccd0430cd2b8
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=20a4406
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -529,3 +529,11 @@
 - 控制端即使已啟用自動播放，播放鍵也會發出主裝置指令。指令綁定 Session 和歌曲，沿用八秒時效，播放器初始化時讀取待處理指令。原分頁記錄已處理的指令 ID，避免在心跳回寫前刷新造成重複執行。
 - YouTube 原生 CC 在字幕模組就緒、影片預載及首次播放初段嘗試關閉。保留其後手動開啟和網站即時歌詞。原生字幕仍受 YouTube 偏好及播放器支援影響。
 - Edge 與 WebKit 離線模擬通過刷新續播、延遲載入、遙控播放與暫停、切歌、靜音重試與解除、字幕初始化及手動開啟、換主與分頁回歸測試。真實 YouTube 有聲播放及 CC、手機鎖屏及正式 Firebase 跨裝置測試仍待確認。
+
+## 2026-12-21 — 手機上下滑動時的歌詞換句（20a4406）
+
+- [功能提交](https://github.com/kaneki20021026/ktv/commit/20a44068f716c63455bee2a2517eccd0430cd2b8)。寬度 768px 以下的完整歌詞改用 transform 放大當前句至 110%，保留 240ms 過渡，固定每段文字的排版空間。只顯示填色圖層，沿用 1px 基礎描邊，黑色陰影改為半徑 2px 的八方向，細部輪廓可能有差異。減少動態效果模式停用過渡。
+- 本機播放和跟隨主裝置只更新狀態有變的字幕及完整歌詞列。150 行、156 次離線更新比對通過，涵蓋倒數、逐句、前後跳播、自動跟隨開關及兩種同步路徑。
+- Windows 無頭 WebKit 及 Edge 使用 390 × 780、DPR 3、150 行測試歌詞、模擬時鐘，每輪約 4.6 秒內切換十句，同時以程式上下捲動頁面。WebKit 兩輪 requestAnimationFrame 回呼間隔 P95 從 49／47 ms 降至 43／43 ms，仍有長幀。Edge 四倍 CPU 降速下，原版 17.8／17.6 ms，修正版 17.5／17.7 ms，差異很小。
+- 兩種瀏覽器已檢查 320、390、430、768、1024px，涵蓋 70%、85%、150% 完整歌詞字級、長句、倒數、跳播及減少動態效果模式。WebKit 另以隔離的 Firebase 和模擬時鐘檢查完整首頁載入、高亮及自動跟隨。尚待 iPhone 觸控慣性滑動、實際 YouTube 播放及正式 Firebase 跨裝置驗證。
+- GitHub Pages 部署成功，[測試網址](https://kaneki20021026.github.io/ktv/?v=20a4406) 回讀的 index.html 與測試版本逐位元組一致。
