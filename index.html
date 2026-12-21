@@ -1375,7 +1375,7 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             // Draw the outside edge first. Filling last preserves the original glyph weight.
-            function roundLettering(layout, color, edge, thickness, halo = 0) {
+            function roundLettering(layout, color, edge, thickness, halo = 0, fullLyric = false) {
                 const {runs,font,width,height} = layout;
                 const pad = Math.ceil(thickness+halo)+3;
                 const w = Math.ceil(width+2*pad), h = Math.ceil(height+2*pad);
@@ -1397,6 +1397,21 @@ input[type=checkbox]{width:18px;height:18px}
                     ctx.scale(art.width/w, art.height/h);
                     ctx.font = font;
                     ctx.lineJoin = ctx.lineCap = 'round';
+                    if (fullLyric) {
+                        // A glyph contour can have an open join in strokeText. Back the
+                        // stroke with the filled silhouette at the same radius before
+                        // painting the normal outline and foreground on this canvas.
+                        ctx.fillStyle = edge;
+                        const steps = 16;
+                        for (let i = 0; i < steps; i++) {
+                            const angle = (i + 0.5) * 2 * Math.PI / steps;
+                            const dx = thickness * Math.cos(angle);
+                            const dy = thickness * Math.sin(angle);
+                            for (const {value,x,y} of runs) {
+                                ctx.fillText(value, x+pad+dx, y+pad+dy);
+                            }
+                        }
+                    }
                     for (const {stroke,radius,fill} of layers) {
                         if (stroke) {
                             ctx.strokeStyle = stroke;
@@ -1460,7 +1475,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const layout = measureLettering(segment.lastElementChild);
                     if (!layout) continue;
                     const highlight = row.classList.contains('current');
-                    showLettering(ink,roundLettering(layout,highlight?'#ffc675':'#fff','#000',2));
+                    showLettering(ink,roundLettering(layout,highlight?'#ffc675':'#fff','#000',2,0,true));
                 }
             }
             function releaseFullRow(row) {
