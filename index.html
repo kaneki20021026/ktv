@@ -1059,7 +1059,11 @@ input[type=checkbox]{width:18px;height:18px}
 
             // 初始化裝置 ID
             AppState.lyricsSync.deviceId = getDeviceId();
-            console.log('🆔 裝置 ID:', AppState.lyricsSync.deviceId);
+            // The browser ID is shared. Playback echoes belong to one page only.
+            function newSessionId() {
+                return globalThis.crypto?.randomUUID?.() || Date.now() + '_' + Math.random().toString(36).slice(2);
+            }
+            const playerControllerId = AppState.lyricsSync.deviceId + ':' + newSessionId();
 
             // Firebase 引用
             const lyricsSyncRef = firebase.database().ref('lyrics_sync');
@@ -1137,13 +1141,33 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // Authoritative session listener, including global reset.
                 database.ref('.info/serverTimeOffset').on('value',s=>{lyricsServerOffset=Number(s.val())||0;});
-                database.ref('.info/connected').on('value',s=>{
-                    lyricsConnected=s.val()===true;
-                    if(!lyricsConnected){stopMasterSession();applyLyricsOwnership(null);}
-                    else lyricsSyncRef.once('value').then(s=>{if(lyricsConnected)handleLyricsSyncUpdate(s.val());}).catch(console.warn);
+                database.ref('.info/connected').on('value', snapshot => {
+                    lyricsConnected = snapshot.val() === true;
+                    recheckMasterSession();
                 });
-                lyricsSyncRef.on('value',snapshot=>handleLyricsSyncUpdate(snapshot.val()));
-                setInterval(()=>{if(!validLyricsSession(latestLyricsSession,lyricsNow()))applyLyricsOwnership(null);},500);
+                lyricsSyncRef.on('value', snapshot => {
+                    lyricsRevision++;
+                    handleLyricsSyncUpdate(snapshot.val());
+                });
+                window.addEventListener('pagehide', () => {
+                    pageSuspended = true;
+                    recheckMasterSession();
+                    releaseTabLock();
+                });
+                window.addEventListener('pageshow', event => {
+                    if (!event.persisted) return;
+                    pageSuspended = false;
+                    recheckMasterSession();
+                });
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && !pageSuspended) recheckMasterSession();
+                });
+                setInterval(() => {
+                    if (AppState.lyricsSync.hasMasterDevice && !activeLyricsSession()) {
+                        applyLyricsOwnership();
+                    }
+                    restoreMasterSession();
+                }, 500);
 
                 // 監聽播放狀態變化
                 playerStateRef.on('value', (snapshot) => {
@@ -1206,7 +1230,7 @@ input[type=checkbox]{width:18px;height:18px}
                 if (!data || !AppState.player) return;
 
                 // 避免處理自己發出的更新（防止循環）
-                if (data.controller_device_id === AppState.lyricsSync.deviceId) {
+                if (data.controller_device_id === playerControllerId) {
                     console.log('⏭️ 跳過自己的控制指令');
                     return;
                 }
@@ -1840,9 +1864,12 @@ input[type=checkbox]{width:18px;height:18px}
                     b7Move(true);
                 }else if(!ready&&(b7.phase==='opening'||b7.phase==='spinning'||b7.phase==='needle-in')){
                     const player=visualPlayer();
+                    const follower = followerSession();
                     if(player?.getPlayerState && typeof YT!=='undefined' && b7ShouldRetract(
                         player.getPlayerState(),Number(player.getCurrentTime?.()),Number(player.getDuration?.()),
-                        player.getVideoData?.()?.video_id===b7.wanted,followerSession()?!!followerSession().playback_pause:b7.pauseRequested||b7.pauseConfirmed,followerSession()?.playback_repeat??b7.repeat,YT.PlayerState
+                        player.getVideoData?.()?.video_id===b7.wanted,
+                        follower ? !!follower.playback_pause : b7.pauseRequested || b7.pauseConfirmed,
+                        follower?.playback_repeat ?? b7.repeat, YT.PlayerState
                     ))b7Move(false);
                 }
             }
@@ -1971,7 +1998,7 @@ input[type=checkbox]{width:18px;height:18px}
                 playerStateRef.update({
                     volume: volume,
                     
-                    controller_device_id: AppState.lyricsSync.deviceId,
+                    controller_device_id: playerControllerId,
                     last_update: Date.now()
                 }).catch(err => console.error('❌ 同步音量失敗:', err));
 
@@ -2052,7 +2079,19 @@ input[type=checkbox]{width:18px;height:18px}
             
             const lyricsNow=()=>Date.now()+lyricsServerOffset;
             let remoteModeWas=false, remoteCommandSeen=null;
-            function followerSession(){return lyricsConnected&&validLyricsSession(latestLyricsSession,lyricsNow())&&latestLyricsSession.master_device_id!==AppState.lyricsSync.deviceId?latestLyricsSession:null}
+            function activeLyricsSession() {
+                if (!lyricsConnected || pageSuspended || !validLyricsSession(latestLyricsSession, lyricsNow())) return null;
+                return latestLyricsSession;
+            }
+            function ownsLyricsSession() {
+                return sameLyricsSession(activeLyricsSession(), localLyricsSession, AppState.lyricsSync.deviceId);
+            }
+            function followerSession() {
+                const data = activeLyricsSession();
+                if (!data || ownsLyricsSession()) return null;
+                // Do not pause our own player during a pending server check.
+                return sameLyricsSession(data, verifyingSession, AppState.lyricsSync.deviceId) ? null : data;
+            }
             function remoteOnly(){return !!followerSession()&&!AppState.settings.autoplayEnabled}
             function masterPlayback(){const p=AppState.player;return {playback_state:p?.getPlayerState?.()??-1,playback_duration:Number(p?.getDuration?.())||0,playback_video:p?.getVideoData?.()?.video_id||'',playback_repeat:b7.repeat,playback_pause:!!(b7.pauseRequested||b7.pauseConfirmed),playback_ack:remoteCommandSeen||''}}
             function visualPlayer(){const d=followerSession();return d?{getPlayerState:()=>d.playback_state??-1,getCurrentTime:()=>d.current_time,getDuration:()=>d.playback_duration,getVideoData:()=>({video_id:d.playback_video||''})}:AppState.player}
@@ -2063,20 +2102,125 @@ input[type=checkbox]{width:18px;height:18px}
                 updateMobilePlayPauseButton();
             }
             async function sendRemotePlayback(){const d=followerSession();if(!d||!remoteOnly())return;const session=d.session_id,id=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();try{await lyricsSyncRef.transaction(current=>{if(!lyricsConnected||!remoteOnly()||!validLyricsSession(current,lyricsNow())||current.session_id!==session)return;const pending=current.playback_command;const active=pending&&pending.id!==current.playback_ack&&lyricsNow()-pending.created<8000;const playing=active?pending.play:current.playback_state===1;return {...current,playback_command:{id,play:!playing,created:lyricsNow(),session_id:session}}},undefined,false)}catch(e){console.warn('遙控播放失敗',e)}}
-            function receiveRemotePlayback(data){const cmd=data?.playback_command;if(!AppState.lyricsSync.isMasterDevice||!sameLyricsSession(data,localLyricsSession,AppState.lyricsSync.deviceId)||!cmd||cmd.session_id!==localLyricsSession||cmd.id===remoteCommandSeen||cmd.id===data.playback_ack||typeof cmd.play!=='boolean'||!Number.isFinite(cmd.created)||Math.abs(lyricsNow()-cmd.created)>8000||!AppState.player?.getPlayerState)return;remoteCommandSeen=cmd.id;if(cmd.play){b7.pauseRequested=false;AppState.player.playVideo()}else{b7.pauseRequested=true;AppState.player.pauseVideo()}}
+            function receiveRemotePlayback(data){const cmd=data?.playback_command;if(!ownsLyricsSession()||!cmd||cmd.session_id!==localLyricsSession||cmd.id===remoteCommandSeen||cmd.id===data.playback_ack||typeof cmd.play!=='boolean'||!Number.isFinite(cmd.created)||Math.abs(lyricsNow()-cmd.created)>8000||!AppState.player?.getPlayerState)return;remoteCommandSeen=cmd.id;if(cmd.play){b7.pauseRequested=false;AppState.player.playVideo()}else{b7.pauseRequested=true;AppState.player.pauseVideo()}}
             function validLyricsSession(data,now){
                 return !!(data&&typeof data.session_id==='string'&&data.session_id&&data.master_device_id&&Number.isFinite(data.last_update)&&now-data.last_update<=10000&&data.last_update-now<=10000);
             }
             function sameLyricsSession(data,session,device){
                 return !!(session&&data?.session_id===session&&data.master_device_id===device);
             }
-            function claimLyricsSession(current,expected,payload,now){
-                if(validLyricsSession(current,now)&&current.session_id!==expected)return;
-                return payload;
+            // A saved ticket permits a conditional renewal only. An absent or replaced
+            // Firebase record always wins, even after a long sleep or an offline reset.
+            const masterKey = 'siamKtv.master.' + AppState.lyricsSync.deviceId;
+            let savedSession = null;
+            try { savedSession = sessionStorage.getItem(masterKey); } catch (_) {}
+            // Older browsers may copy sessionStorage to a newly opened page.
+            // Only a reload/history restoration can reuse that copy without a lock.
+            if (!navigator.locks && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+                saveMasterSession(null);
             }
-            function updateLyricsSession(current,session,device,payload,now){
-                if(!validLyricsSession(current,now)||!sameLyricsSession(current,session,device))return;
-                return {...current,...payload};
+            let pageSuspended = false, connectionEpoch = 0, lyricsRevision = 0;
+            let verifyingSession = null;
+            let lockedSession = null, unlockSession = null, nextRestoreAt = 0;
+            let reconcileEntertainment = () => {};
+
+            function saveMasterSession(session) {
+                savedSession = session;
+                try {
+                    if (session) sessionStorage.setItem(masterKey, session);
+                    else sessionStorage.removeItem(masterKey);
+                } catch (_) { /* In-memory recovery still works on reconnect. */ }
+            }
+            function releaseTabLock() {
+                unlockSession?.();
+                unlockSession = null;
+                lockedSession = null;
+            }
+            function forgetMasterSession() {
+                saveMasterSession(null);
+                releaseTabLock();
+            }
+            // Duplicating a tab can copy sessionStorage. Only the live holder of
+            // the original ticket may renew it. Different tickets never block a switch.
+            async function reserveTab(session) {
+                if (lockedSession === session) return true;
+                if (!navigator.locks) return true;
+                return new Promise((resolve, reject) => {
+                    navigator.locks.request('siamKtv.master.' + session, {ifAvailable:true}, lock => {
+                        if (!lock || pageSuspended) { resolve(false); return; }
+                        releaseTabLock();
+                        lockedSession = session;
+                        return new Promise(release => {
+                            unlockSession = release;
+                            resolve(true);
+                        });
+                    }).catch(reject);
+                });
+            }
+            function matchesOwner(current, expected) {
+                return (current?.session_id ?? null) === (expected?.session_id ?? null)
+                    && (current?.master_device_id ?? null) === (expected?.master_device_id ?? null);
+            }
+            function recheckMasterSession() {
+                connectionEpoch++;
+                latestLyricsSession = null;
+                nextRestoreAt = 0;
+                applyLyricsOwnership();
+                if (!lyricsConnected || pageSuspended) return;
+                const epoch = connectionEpoch, revision = lyricsRevision;
+                const read = lyricsSyncRef.get();
+                read.then(snapshot => {
+                    // A newer listener event (including a reset to null) takes precedence.
+                    if (epoch === connectionEpoch && revision === lyricsRevision) handleLyricsSyncUpdate(snapshot.val());
+                }).catch(error => console.warn('讀取主裝置失敗', error));
+                restoreMasterSession(read);
+            }
+            async function restoreMasterSession(read) {
+                if (!savedSession || !lyricsConnected || pageSuspended || ownsLyricsSession()
+                    || lyricsActionBusy || verifyingSession || Date.now() < nextRestoreAt) return;
+                const session = savedSession, device = AppState.lyricsSync.deviceId;
+                const epoch = connectionEpoch;
+                const currentAttempt = () => epoch === connectionEpoch && savedSession === session;
+                verifyingSession = session;
+                try {
+                    const reserved = await reserveTab(session);
+                    if (!currentAttempt()) {
+                        if (lockedSession === session && savedSession !== session) releaseTabLock();
+                        return;
+                    }
+                    if (!reserved) { forgetMasterSession(); return; }
+                    const snapshot = await (read || lyricsSyncRef.get());
+                    if (!currentAttempt()) return;
+                    if (!sameLyricsSession(snapshot.val(), session, device)) {
+                        forgetMasterSession();
+                        return;
+                    }
+                    // On browsers without Web Locks, fence copied tickets with a
+                    // fresh session ID in the same compare-and-set transaction.
+                    const renewed = navigator.locks ? session : newSessionId();
+                    const result = await lyricsSyncRef.transaction(current => {
+                        if (!currentAttempt() || !sameLyricsSession(current, session, device)) return;
+                        return {...current, session_id:renewed, last_update:firebase.database.ServerValue.TIMESTAMP};
+                    }, undefined, false);
+                    if (!currentAttempt()) return;
+                    if (!result.committed || !sameLyricsSession(latestLyricsSession, renewed, device)) {
+                        if (!sameLyricsSession(latestLyricsSession, session, device)) forgetMasterSession();
+                        return;
+                    }
+                    saveMasterSession(renewed);
+                    localLyricsSession = renewed;
+                    remoteCommandSeen = remoteCommandSeen || result.snapshot.val().playback_ack || null;
+                } catch (error) {
+                    nextRestoreAt = Date.now() + 2000;
+                    console.warn('恢復主裝置失敗', error);
+                } finally {
+                    verifyingSession = null;
+                    applyLyricsOwnership();
+                    if (ownsLyricsSession()) {
+                        startMasterDeviceSync();
+                        receiveRemotePlayback(latestLyricsSession);
+                    }
+                }
             }
             function stopMasterSession(){
                 const sync=AppState.lyricsSync;
@@ -2084,75 +2228,132 @@ input[type=checkbox]{width:18px;height:18px}
                 sync.isMasterDevice=false;sync.syncEnabled=false;
                 clearInterval(sync.syncInterval);sync.syncInterval=null;
             }
-            function applyLyricsOwnership(data){
-                const sync=AppState.lyricsSync;
-                const valid=lyricsConnected&&validLyricsSession(data,lyricsNow());
-                const own=valid&&sameLyricsSession(data,localLyricsSession,sync.deviceId);
-                if(!own)stopMasterSession();
-                sync.hasMasterDevice=!!valid;
-                sync.masterDeviceId=valid?data.master_device_id:null;
-                if(!valid)sync.lastSyncTime=0;
-                sync.isMasterDevice=!!own;sync.syncEnabled=!!own;
+            function applyLyricsOwnership() {
+                const sync = AppState.lyricsSync;
+                const active = activeLyricsSession();
+                const own = ownsLyricsSession();
+                if (!own) stopMasterSession();
+                if (!active || sync.masterDeviceId !== active.master_device_id) sync.lastSyncTime = 0;
+                sync.hasMasterDevice = !!active;
+                sync.masterDeviceId = active?.master_device_id ?? null;
+                sync.isMasterDevice = sync.syncEnabled = own;
                 updateMasterDeviceButton();
                 reconcileRemoteMode();
-                return valid;
+                reconcileEntertainment();
+                return !!active;
             }
-            async function setAsMasterDevice(){
-                if(lyricsActionBusy)return;
-                if(!lyricsConnected){await showKtvNotice({"heading":"連線警告","title":"目前未連線","body":"請稍後再試。"});return;}
-                lyricsActionBusy=true;
-                try{
-                    const current=(await lyricsSyncRef.once('value')).val();
-                    const expected=validLyricsSession(current,lyricsNow())?current.session_id:null;
-                    if(expected&&current.master_device_id!==AppState.lyricsSync.deviceId&&!(await showKtvNotice({"heading":"主要裝置","title":"切換主要裝置？","body":"其他裝置將跟隨此裝置的歌詞進度。","accept":"確認切換","confirm":true})))return;
-                    if(!lyricsConnected)return;
-                    const session=globalThis.crypto?.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2);
-                    remoteCommandSeen=null;
-                    const payload={...masterPlayback(),session_id:session,master_device_id:AppState.lyricsSync.deviceId,current_time:AppState.player?.getCurrentTime?.()||0,current_index:AppState.lyrics.currentIndex,song_id:AppState.queue[AppState.currentSongIndex]?.url||'',last_update:firebase.database.ServerValue.TIMESTAMP};
-                    const result=await lyricsSyncRef.transaction(current=>lyricsConnected?claimLyricsSession(current,expected,payload,lyricsNow()):undefined,undefined,false);
-                    if(!result.committed||!lyricsConnected){await showKtvNotice({"heading":"同步設定","title":"同步設定已變更","body":"請重新設定。"});return;}
-                    localLyricsSession=session;
-                    const verified=(await lyricsSyncRef.once('value')).val();
-                    latestLyricsSession=verified;
-                    if(!applyLyricsOwnership(verified)||!AppState.lyricsSync.isMasterDevice){await showKtvNotice({"heading":"同步設定","title":"同步設定已變更","body":"請重新設定。"});return;}
+            async function setAsMasterDevice() {
+                if (lyricsActionBusy || verifyingSession || ownsLyricsSession() || pageSuspended) return;
+                if (!lyricsConnected) return showKtvNotice({heading:'連線警告',title:'目前未連線',body:'請稍後再試。'});
+                lyricsActionBusy = true;
+                const epoch = connectionEpoch;
+                const session = newSessionId();
+                const changed = {heading:'同步設定',title:'同步設定已變更',body:'請重新設定。'};
+                try {
+                    const expected = (await lyricsSyncRef.get()).val();
+                    if (epoch !== connectionEpoch) return showKtvNotice(changed);
+                    // A paused or sleeping tab can still return. Confirm even when
+                    // it shares this browser's device ID or its heartbeat expired.
+                    if ((expected?.session_id || expected?.master_device_id) && !(await showKtvNotice({
+                        heading:'主要裝置',title:'切換主要裝置？',body:'其他裝置將跟隨此裝置的歌詞進度。',
+                        accept:'確認切換',confirm:true
+                    }))) return;
+                    if (epoch !== connectionEpoch || !(await reserveTab(session))) return showKtvNotice(changed);
+                    const device = AppState.lyricsSync.deviceId;
+                    remoteCommandSeen = null;
+                    const payload = {
+                        ...masterPlayback(), session_id:session, master_device_id:device,
+                        current_time:AppState.player?.getCurrentTime?.() || 0,
+                        current_index:AppState.lyrics.currentIndex,
+                        song_id:AppState.queue[AppState.currentSongIndex]?.url || '',
+                        last_update:firebase.database.ServerValue.TIMESTAMP
+                    };
+                    verifyingSession = session;
+                    const result = await lyricsSyncRef.transaction(current => {
+                        if (epoch === connectionEpoch && matchesOwner(current, expected)) return payload;
+                    }, undefined, false);
+                    if (!result.committed) return showKtvNotice(changed);
+                    if (epoch !== connectionEpoch) {
+                        // The write completed across a disconnect. Verify before enabling output.
+                        saveMasterSession(session);
+                        return showKtvNotice(changed);
+                    }
+                    if (!sameLyricsSession(latestLyricsSession, session, device)) return showKtvNotice(changed);
+                    saveMasterSession(session);
+                    localLyricsSession = session;
+                    applyLyricsOwnership();
                     startMasterDeviceSync();
-                    await showKtvNotice({"heading":"設定完成","title":"已設為主要裝置","body":"其他裝置將同步此裝置的歌詞進度。","success":true});
-                }catch(error){stopMasterSession();updateMasterDeviceButton();console.error(error);await showKtvNotice({"heading":"設定失敗","title":"暫時無法設定","body":"請稍後再試。"});}
-                finally{lyricsActionBusy=false;}
+                    return showKtvNotice({heading:'設定完成',title:'已設為主要裝置',body:'其他裝置將同步此裝置的歌詞進度。',success:true});
+                } catch (error) {
+                    console.error(error);
+                    return showKtvNotice({heading:'設定失敗',title:'暫時無法設定',body:'請稍後再試。'});
+                } finally {
+                    verifyingSession = null;
+                    lyricsActionBusy = false;
+                    if (lockedSession !== savedSession) releaseTabLock();
+                    applyLyricsOwnership();
+                }
             }
-            async function unsetMasterDevice(){
-                if(lyricsActionBusy)return;
-                if(!lyricsConnected){await showKtvNotice({"heading":"連線警告","title":"目前未連線","body":"請稍後再試。"});return;}
-                lyricsActionBusy=true;
-                const session=localLyricsSession,device=AppState.lyricsSync.deviceId;
-                stopMasterSession();updateMasterDeviceButton();
-                try{
-                    await lyricsSyncRef.transaction(current=>lyricsConnected&&sameLyricsSession(current,session,device)?null:undefined,undefined,false);
-                    await showKtvNotice({"heading":"設定完成","title":"已取消主要裝置","success":true});
-                }catch(error){console.error(error);await showKtvNotice({"heading":"設定失敗","title":"取消主要裝置失敗"});}
-                finally{lyricsActionBusy=false;}
+            async function unsetMasterDevice() {
+                if (lyricsActionBusy || !ownsLyricsSession()) return;
+                lyricsActionBusy = true;
+                const session = localLyricsSession, device = AppState.lyricsSync.deviceId;
+                forgetMasterSession();
+                stopMasterSession();
+                try {
+                    const result = await lyricsSyncRef.transaction(current =>
+                        sameLyricsSession(current, session, device) ? null : undefined, undefined, false);
+                    if (!result.committed) return showKtvNotice({heading:'同步設定',title:'同步設定已變更'});
+                    return showKtvNotice({heading:'設定完成',title:'已取消主要裝置',success:true});
+                } catch (error) {
+                    console.error(error);
+                    return showKtvNotice({heading:'設定失敗',title:'取消主要裝置失敗'});
+                } finally {
+                    lyricsActionBusy = false;
+                    applyLyricsOwnership();
+                }
             }
             function startMasterDeviceSync(){
                 const sync=AppState.lyricsSync;
                 if(!sync.isMasterDevice||!localLyricsSession)return;
                 clearInterval(sync.syncInterval);
                 sync.syncInterval=setInterval(async()=>{
-                    if(!lyricsConnected||!sync.isMasterDevice||!localLyricsSession||lyricsWriteBusy)return;
+                    if(!ownsLyricsSession() || lyricsWriteBusy) return;
                     const session=localLyricsSession,device=sync.deviceId;
                     const song=AppState.queue[AppState.currentSongIndex];
                     const payload={...masterPlayback(),current_time:AppState.player?.getCurrentTime?.()||0,current_index:AppState.lyrics.currentIndex,song_id:song?.url||'',song_name:song?.songName||'',lyrics_data:AppState.lyrics.current,lyrics_enabled:true,last_update:firebase.database.ServerValue.TIMESTAMP};
                     lyricsWriteBusy=true;
                     try{
-                        const result=await lyricsSyncRef.transaction(current=>lyricsConnected&&localLyricsSession===session?updateLyricsSession(current,session,device,payload,lyricsNow()):undefined,undefined,false);
-                        if(!result.committed&&localLyricsSession===session){stopMasterSession();applyLyricsOwnership(result.snapshot.val());}
-                    }catch(error){console.warn('同步歌詞進度失敗:',error);if(localLyricsSession===session){stopMasterSession();applyLyricsOwnership(null);}}
+                        const epoch = connectionEpoch;
+                        const result = await lyricsSyncRef.transaction(current => {
+                            if (epoch === connectionEpoch && ownsLyricsSession() && sameLyricsSession(current,session,device)) {
+                                return {...current, ...payload};
+                            }
+                        }, undefined, false);
+                        if (!result.committed && epoch === connectionEpoch && localLyricsSession === session) {
+                            recheckMasterSession();
+                        }
+                    } catch (error) {
+                        console.warn('同步歌詞進度失敗:',error);
+                        if (localLyricsSession === session) recheckMasterSession();
+                    }
                     finally{lyricsWriteBusy=false;}
                 },500);
             }
             function handleLyricsSyncUpdate(data){
-                latestLyricsSession=data;
-                if(!applyLyricsOwnership(data))return;
-                if(AppState.lyricsSync.isMasterDevice){receiveRemotePlayback(data);return;}
+                if (!lyricsConnected || pageSuspended) return;
+                if (localLyricsSession && !sameLyricsSession(data, localLyricsSession, AppState.lyricsSync.deviceId)) {
+                    forgetMasterSession();
+                }
+                if (!matchesOwner(data, latestLyricsSession)) AppState.lyricsSync.lastSyncTime = 0;
+                latestLyricsSession = data;
+                restoreMasterSession();
+                if (!applyLyricsOwnership()) return;
+                if (ownsLyricsSession()) {
+                    receiveRemotePlayback(data);
+                    return;
+                }
+                if (!followerSession()) return;
                 // 檢查是否為當前歌曲
                 const currentSong = AppState.queue[AppState.currentSongIndex];
                 if (!currentSong || currentSong.url !== data.song_id) {
@@ -2257,17 +2458,23 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             async function resetAllMasterDevices(){
-                if(lyricsActionBusy)return;
+                if (lyricsActionBusy) return;
+                const expected = latestLyricsSession;
                 if(!(await showKtvNotice({"heading":"重置同步設定","title":"確定重置同步設定？","body":"所有裝置將停止歌詞同步，並恢復為獨立模式。","note":"不會刪除歌單、歌曲或其他設定。","accept":"確認重置","confirm":true})))return;
                 if(!lyricsConnected){await showKtvNotice({"heading":"連線警告","title":"目前未連線","body":"請稍後再試。"});return;}
+                if (lyricsActionBusy || !matchesOwner(latestLyricsSession, expected)) {
+                    return showKtvNotice({heading:'同步設定',title:'同步設定已變更',body:'請重新確認。'});
+                }
                 lyricsActionBusy=true;
-                stopMasterSession();applyLyricsOwnership(null);
+                forgetMasterSession();
+                stopMasterSession();
                 try{
-                    const result=await lyricsSyncRef.transaction(()=>lyricsConnected?null:undefined,undefined,false);
+                    const result = await lyricsSyncRef.transaction(current =>
+                        lyricsConnected && matchesOwner(current, expected) ? null : undefined, undefined, false);
                     if(!result.committed)throw new Error('reset aborted');
                     await showKtvNotice({"heading":"重置完成","title":"同步設定已重置","body":"已清除主裝置設定。","note":"如需再次同步，請手動設定主要裝置。","success":true});
                 }catch(error){console.error(error);await showKtvNotice({"heading":"重置失敗","title":"暫時無法重置","body":"請檢查網絡連線後再試。","note":"尚未確認同步設定已清除。"});}
-                finally{lyricsActionBusy=false;}
+                finally { lyricsActionBusy=false; applyLyricsOwnership(); }
             }
 
             // 批次處理 UI 更新，避免頻繁的 DOM 操作
@@ -3213,7 +3420,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 🔥 關鍵修改：如果有主裝置且自己不是主裝置，不執行本地歌詞更新
                 // 完全依賴 Firebase 同步的歌詞進度
-                if (AppState.lyricsSync.hasMasterDevice && !AppState.lyricsSync.isMasterDevice && Date.now() - AppState.lyricsSync.lastSyncTime < 2000) {
+                if (followerSession() && Date.now() - AppState.lyricsSync.lastSyncTime < 2000) {
                     // 有其他主裝置存在，停止本地更新，完全跟隨主裝置
                     return;
                 }
@@ -3230,17 +3437,6 @@ input[type=checkbox]{width:18px;height:18px}
                         newIndex = i;
                         break;
                     }
-                }
-
-                // 特殊處理：如果是倒數點（index 0），檢查是否應該同時顯示第一句歌詞
-                if (newIndex === 0 && AppState.lyrics.current[0].isCountdown && AppState.lyrics.current.length > 1) {
-                    // 如果第一句歌詞的時間也到了，優先顯示倒數點
-                    // （倒數點會比第一句歌詞早0.01秒，所以倒數點會先被匹配到）
-                }
-
-                // Debug: 每次更新都顯示（只在前 15 秒）
-                if (currentTime < 15) {
-                    console.log('🕐 Update - Time:', currentTime.toFixed(2), 'Adjusted:', adjustedTime.toFixed(2), 'newIndex:', newIndex, 'currentIndex:', AppState.lyrics.currentIndex, 'First lyric time:', AppState.lyrics.current[0]?.time.toFixed(2));
                 }
 
                 try { shadeCaption(newIndex, adjustedTime); } catch (error) { console.warn('Caption paint:', error); }
@@ -4026,7 +4222,7 @@ input[type=checkbox]{width:18px;height:18px}
                     // 同步到 Firebase：暫停
                     playerStateRef.update({
                         is_playing: false,
-                        controller_device_id: AppState.lyricsSync.deviceId,
+                        controller_device_id: playerControllerId,
                         last_update: Date.now()
                     }).catch(err => console.error('❌ 同步播放狀態失敗:', err));
 
@@ -4036,7 +4232,7 @@ input[type=checkbox]{width:18px;height:18px}
                     // 同步到 Firebase：播放
                     playerStateRef.update({
                         is_playing: true,
-                        controller_device_id: AppState.lyricsSync.deviceId,
+                        controller_device_id: playerControllerId,
                         last_update: Date.now()
                     }).catch(err => console.error('❌ 同步播放狀態失敗:', err));
 
@@ -5524,8 +5720,8 @@ addSongBtn.onclick = () => {
               const paths=["M4 13l4-4 4 4V4h3v8l3-3 3 3v5l-5 5H9z","M3 21l3-12 9 9zM12 3v4m8-3-4 4m2 4h4","M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M8 14q4 5 8 0","M8 5l8 14M16 5 8 19M3 12h18","M5 5l14 14M19 5 5 19","M3 8q9-8 18 0v10q-9 8-18 0zM3 8q9 8 18 0","M5 17h14l-2-4V8a5 5 0 0 0-10 0v5zM10 21h4","M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"];
               const now=()=>Date.now()+offset;
               function say(s){status.hidden=false;status.textContent=s}
-              function owner(){return !!(connected&&lyricsConnected&&validLyricsSession(latestLyricsSession,lyricsNow())&&AppState.lyricsSync.isMasterDevice&&sameLyricsSession(latestLyricsSession,localLyricsSession,AppState.lyricsSync.deviceId))}
-              function session(){return connected&&lyricsConnected&&validLyricsSession(latestLyricsSession,lyricsNow())?latestLyricsSession.session_id:null}
+              function owner(){return connected && ownsLyricsSession()}
+              function session(){return connected ? activeLyricsSession()?.session_id : null}
               function publishMeter(n,force=false){if(!owner())return;const t=now();if(!force&&(t-lastMeterAt<150||n===lastMeter&&t-lastMeterAt<1000))return;lastMeterAt=t;lastMeter=n;meterRef.set({session_id:localLyricsSession,device_id:AppState.lyricsSync.deviceId,level:n,volume:vol,created:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});}
               function meter(n){$('ktvFxMeter').setAttribute('aria-valuenow',n);[...$('ktvFxMeter').children].forEach((e,i)=>e.classList.toggle('on',i<n))}
               function monitor(){if(!owner()){stop();return}const a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);const rms=Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);const n=Math.max(0,Math.min(8,Math.ceil((20*Math.log10(Math.max(rms,.000001))+55)/6.875)));meter(n);publishMeter(n);if(voices.size)frame=requestAnimationFrame(monitor);else{frame=0;meter(0);publishMeter(0,true)}}
@@ -5553,7 +5749,7 @@ addSongBtn.onclick = () => {
               function reconcile(){const s=session(),own=owner();if(s!==activeSession||own!==wasOwner){stop();activeSession=s;wasOwner=own;lastMeter=-1;lastMeterAt=0;if(own)publishMeter(0,true)}}
               offsetRef.on('value',s=>{offset=Number(s.val())||0});
               database.ref('.info/connected').on('value',s=>{connected=s.val()===true;readyAt=connected?now():Infinity;reconcile()});
-              lyricsSyncRef.on('value',()=>reconcile());
+              reconcileEntertainment = reconcile;
               setInterval(()=>{reconcile();if(owner()&&!voices.size)publishMeter(0);else if(!owner()&&now()-lastMeterAt>2500)meter(0)},250);
               ref.limitToLast(100).on('child_added',s=>{const e=s.val(),t=now();reconcile();for(const [k,v] of seen)if(t-v>20000)seen.delete(k);if(!owner()||seen.has(s.key)||!valid(e)||e.session_id!==localLyricsSession||!Number.isFinite(e.created)||e.created<readyAt||t-e.created>8000||e.created>t+2000)return;seen.set(s.key,t);apply(e)},()=>say('娛樂同步未獲資料庫授權'));
               meterRef.on('value',s=>{const e=s.val(),t=now();if(owner())return;if(!session()||!e||e.session_id!==session()||e.device_id!==latestLyricsSession?.master_device_id||!Number.isFinite(e.created)||t-e.created>2500||e.created>t+2000||!Number.isInteger(e.level)||e.level<0||e.level>8){meter(0);return}lastMeterAt=t;meter(e.level);if(!volumeDragging&&Number.isFinite(e.volume)&&e.volume>=0&&e.volume<=100)setVol(e.volume)},()=>say('音效電平同步未獲授權'));
