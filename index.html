@@ -1293,7 +1293,8 @@ input[type=checkbox]{width:18px;height:18px}
             stage.addEventListener('pointerdown', wakeScreen);
             byId('expandBtn').onclick = toggleFakeFullscreen;
 
-            const lyricDefaults = Object.freeze({overlay:true,band:false,preview:false,size:8,gap:2,fullSize:85});
+            const desktopLyricDefaults = window.matchMedia('(min-width: 769px)').matches;
+            const lyricDefaults = Object.freeze({overlay:true,band:false,preview:false,size:desktopLyricDefaults ? 6 : 8,gap:2,fullSize:desktopLyricDefaults ? 120 : 85});
             function applyCaptionSettings() {
                 syncSettingRanges();
                 const band = byId('bandMode').getAttribute('aria-pressed') === 'true';
