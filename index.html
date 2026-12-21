@@ -98,7 +98,7 @@ nav .primary{border:0;box-shadow:none}
 }
 .lyrics-section .caption-base,.lyrics-section .caption-sung{display:block;white-space:inherit;overflow-wrap:inherit;text-wrap:inherit;paint-order:stroke fill;text-shadow:none}
 .lyrics-section .caption-base{-webkit-text-stroke:4px #000}
-.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:4px #fff;clip-path:inset(-3px calc(100% - var(--sung,0%) + var(--stroke-offset,3px)) -3px -3px);visibility:hidden;pointer-events:none}
+.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:4px #fff;clip-path:inset(calc(-1 * var(--caption-edge,3px)) calc(100% - var(--sung,0%) + var(--stroke-offset,3px)) calc(-1 * var(--caption-edge,3px)) calc(-1 * var(--caption-edge,3px)));visibility:hidden;pointer-events:none}
 .lyrics-section .lyrics-line.active:not(.lyrics-countdown) .caption-sung{visibility:visible}
 .lyrics-section .lyrics-countdown.active + .lyrics-line .caption-sung{visibility:hidden}
 .lyrics-section .lyrics-countdown.active{display:none}
@@ -1475,7 +1475,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const layout = measureLettering(segment.lastElementChild);
                     if (!layout) continue;
                     const highlight = row.classList.contains('current');
-                    showLettering(ink,roundLettering(layout,highlight?'#ffc675':'#fff','#000',2,0,true));
+                    showLettering(ink,roundLettering(layout,highlight?'#ffc675':'#fff','#000',mobileLettering.matches?2:3,0,true));
                 }
             }
             function releaseFullRow(row) {
@@ -1493,8 +1493,8 @@ input[type=checkbox]{width:18px;height:18px}
                 if (!base || !sung) return;
                 const layout = measureLettering(base);
                 if (!layout) return;
-                showLettering(base,roundLettering(layout,'#fff','#000',2));
-                showLettering(sung,roundLettering(layout,'#ffc675','#fff',2));
+                showLettering(base,roundLettering(layout,'#fff','#000',mobileLettering.matches?2:3));
+                showLettering(sung,roundLettering(layout,'#ffc675','#fff',mobileLettering.matches?2:3));
                 paintedCaptions.add(base);
                 paintedCaptions.add(sung);
             }
@@ -1556,7 +1556,9 @@ input[type=checkbox]{width:18px;height:18px}
                 layer.style.transition = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches
                     ? 'clip-path ' + Math.min(500, Math.max(80, elapsed)) + 'ms linear' : 'none';
                 // Sweep the entire rounded edge, including the overhang on both ends.
-                layer.style.setProperty('--stroke-offset', (3 - 6*ratio) + 'px');
+                const edge = mobileLettering.matches ? 3 : 4;
+                layer.style.setProperty('--caption-edge', edge + 'px');
+                layer.style.setProperty('--stroke-offset', (edge - 2*edge*ratio) + 'px');
                 layer.style.setProperty('--sung', (ratio*100) + '%');
                 captionPaintLayer = layer;
                 captionPaintRatio = ratio;
