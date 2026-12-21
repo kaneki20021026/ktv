@@ -143,14 +143,24 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 .full-lyric-segment .full-lyric-outline{color:#000;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);pointer-events:none;user-select:none}
 .full-lyric-segment .full-lyric-fill{z-index:1;color:var(--full-fill)}
 @media(max-width:768px){#fullLyricsContainer{margin-inline:-2px}}
-/* Keep unchanged mobile rows composited while adjacent font sizes animate.
-   Repainting both 32-shadow layers across the list stalls WebKit scrolling. */
+/* Keep mobile row geometry stable while the highlighted words grow. */
+@media(max-width:768px){
+  .full-lyric-line{transition:opacity .25s}
+  .full-lyric-line.current{font-size:var(--full-base,18px)}
+  .full-lyric-segment{max-width:90.9%;transition:transform .24s ease}
+  .full-lyric-line.current .full-lyric-segment{transform:scale(1.1)}
+  .full-lyric-segment .full-lyric-outline{display:none}
+  #fullLyricsContainer .full-lyric-fill{
+    text-shadow:2px 0 #000,1.414px 1.414px #000,0 2px #000,-1.414px 1.414px #000,
+      -2px 0 #000,-1.414px -1.414px #000,0 -2px #000,1.414px -1.414px #000;
+  }
+}
 @media(max-width:768px) and (prefers-reduced-motion:no-preference){
-  #fullLyricsContainer .full-lyric-line:is([data-nearby],.current,.current + *,:has(+ .current)) .full-lyric-segment > span,
+  #fullLyricsContainer .full-lyric-line:is([data-nearby],.current,.current + *,:has(+ .current)) .full-lyric-segment{will-change:transform}
   .lyrics-section.show .caption-base,
   .lyrics-section.show .caption-sung{will-change:opacity}
 }
-@media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}
+@media(prefers-reduced-motion:reduce){.full-lyric-line,.full-lyric-segment{transition:none}}
 /* Sheets */
 dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
 #songListModal,#addSongModal{height:88dvh}
@@ -2452,43 +2462,8 @@ input[type=checkbox]{width:18px;height:18px}
 
                     console.log('🔄 同步更新歌詞索引至:', newIndex);
 
-                    // 更新播放器上方的歌詞顯示
-                    const lyricsLines = document.querySelectorAll('.lyrics-line');
-                    lyricsLines.forEach((line, index) => {
-                        line.classList.remove('active', 'past', 'future');
-
-                        if (index === AppState.lyrics.currentIndex) {
-                            line.classList.add('active');
-                        } else if (index < AppState.lyrics.currentIndex) {
-                            line.classList.add('past');
-                        } else {
-                            line.classList.add('future');
-                        }
-                    });
-
-                    // 同步更新完整歌詞區塊（不重新生成 HTML，只更新樣式）
-                    const fullLyricsLines = document.querySelectorAll('.full-lyric-line');
-                    if (fullLyricsLines.length > 0) {
-                        fullLyricsLines.forEach((line) => {
-                            line.classList.remove('current', 'past', 'future');
-
-                            const dataIndex = parseInt(line.getAttribute('data-index'));
-                            if (dataIndex === AppState.lyrics.currentIndex) {
-                                line.classList.add('current');
-                                // 只在自動跟隨開啟時才滾動
-                                if (AppState.lyrics.autoScroll) {
-                                    setTimeout(() => {
-                                        followLine(line);
-                                    }, 50);
-                                }
-                            } else if (dataIndex < AppState.lyrics.currentIndex) {
-                                line.classList.add('past');
-                            } else {
-                                line.classList.add('future');
-                            }
-                        });
-                        console.log('✅ 已同步更新完整歌詞區塊至索引:', AppState.lyrics.currentIndex);
-                    }
+                    updateCaptionHighlight(newIndex, false);
+                    updateFullLyricHighlight(newIndex);
                 }
             }
 
@@ -3426,6 +3401,35 @@ input[type=checkbox]{width:18px;height:18px}
                 }
             }
 
+            function updateCaptionHighlight(currentIndex, showFirstDuringCountdown) {
+                const lines = byId('lyricsContainer').querySelectorAll('.lyrics-line');
+                lines.forEach((line, index) => {
+                    const first = showFirstDuringCountdown && index === currentIndex + 1 &&
+                        line.classList.contains('first-lyric-with-countdown');
+                    let state = index < currentIndex ? 'past' : 'future';
+                    if (index === currentIndex || first) state = 'active';
+                    if (line.classList.contains(state)) return;
+                    line.classList.remove('active', 'past', 'future');
+                    line.classList.add(state);
+                });
+            }
+
+            function updateFullLyricHighlight(currentIndex) {
+                // Countdown entries have no matching row in the full lyrics panel.
+                for (const line of fullLyricPanel.querySelectorAll('.full-lyric-line')) {
+                    const index = Number(line.dataset.index);
+                    let state = index < currentIndex ? 'past' : 'future';
+                    if (index === currentIndex) state = 'current';
+                    if (!line.classList.contains(state)) {
+                        line.classList.remove('current', 'past', 'future');
+                        line.classList.add(state);
+                    }
+                    if (state === 'current' && AppState.lyrics.autoScroll) {
+                        setTimeout(() => followLine(line), 50);
+                    }
+                }
+            }
+
             // 開始歌詞同步 - 使用 requestAnimationFrame 優化效能
             function startLyricsSync() {
                 // 清除舊的定時器
@@ -3484,52 +3488,8 @@ input[type=checkbox]{width:18px;height:18px}
 
                 console.log('📍 Index changed to:', newIndex, 'Is countdown?', AppState.lyrics.current[newIndex]?.isCountdown);
 
-                // 更新所有歌詞行的樣式
-                const lyricsLines = document.querySelectorAll('.lyrics-line');
-                console.log('📝 Total lyrics lines in DOM:', lyricsLines.length);
-
-                lyricsLines.forEach((line, index) => {
-                    line.classList.remove('active', 'past', 'future');
-
-                    if (index === AppState.lyrics.currentIndex) {
-                        line.classList.add('active');
-                        if (line.classList.contains('lyrics-countdown')) {
-                            console.log('🟢 Countdown active at index:', index);
-                        }
-                        // 倒數點的動畫由 CSS 自動處理，不需要 JavaScript
-                    } else if (index === AppState.lyrics.currentIndex + 1 && line.classList.contains('first-lyric-with-countdown')) {
-                        // 如果當前是倒數點，同時顯示第一句歌詞
-                        line.classList.add('active');
-                        console.log('🟢 First lyric also active at index:', index);
-                    } else if (index < AppState.lyrics.currentIndex) {
-                        line.classList.add('past');
-                    } else {
-                        line.classList.add('future');
-                    }
-                });
-
-                // 同步更新完整歌詞區塊（不重新生成 HTML，只更新樣式）
-                const fullLyricsLines = document.querySelectorAll('.full-lyric-line');
-                if (fullLyricsLines.length > 0) {
-                    fullLyricsLines.forEach((line) => {
-                        line.classList.remove('current', 'past', 'future');
-
-                        const dataIndex = parseInt(line.getAttribute('data-index'));
-                        if (dataIndex === AppState.lyrics.currentIndex) {
-                            line.classList.add('current');
-                            // 只在自動跟隨開啟時才滾動
-                            if (AppState.lyrics.autoScroll) {
-                                setTimeout(() => {
-                                    followLine(line);
-                                }, 50);
-                            }
-                        } else if (dataIndex < AppState.lyrics.currentIndex) {
-                            line.classList.add('past');
-                        } else {
-                            line.classList.add('future');
-                        }
-                    });
-                }
+                updateCaptionHighlight(newIndex, true);
+                updateFullLyricHighlight(newIndex);
             }
 
             // 清除歌詞
