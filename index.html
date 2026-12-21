@@ -770,6 +770,13 @@ input[type=checkbox]{width:18px;height:18px}
 @keyframes ktvFxFly{from{transform:translateX(0)}to{transform:translateX(calc(-100cqw - 100%))}}
 @media(max-width:340px){#ktvFxPads button{font-size:10px;gap:2px}#ktvFxPads svg{width:12px}}
 
+/* Desktop icon rendering: selected comparison C (native 24px baseline). */
+@media(min-width:769px){
+  .icon{width:24px;height:24px}
+  .deck .transport .icon{width:24px;height:24px}
+  .deck .transport .primary .icon{width:28px;height:28px}
+  #controlModal button.setting-key .icon{width:24px;height:24px}
+}
 </style>
 </head>
 <body>
