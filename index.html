@@ -3835,7 +3835,7 @@ input[type=checkbox]{width:18px;height:18px}
                 const cmd = remotePlaybackCommand(latestLyricsSession);
                 const play = cmd?.play ?? (AppState.settings.autoplayEnabled && !remoteOnly());
                 firstLoad = false;
-                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, autoplayNoticePending:false};
+                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, autoplayBlocked:false};
                 if (!start) {
                     try { sessionStorage.removeItem(playbackKey); } catch (_) {}
                 }
@@ -3856,21 +3856,21 @@ input[type=checkbox]{width:18px;height:18px}
                 }
             }
             function handleAutoplayBlocked() {
-                const track = loadedTrack;
-                const player = AppState.player;
-                if (!track || remoteOnly() || track.autoplayNoticePending || b7.pauseRequested) return;
-                track.autoplayNoticePending = true;
-                // Never mute the player to bypass the browser's autoplay policy.
-                showKtvNotice({
-                    heading:'播放設定', title:'瀏覽器限制了有聲播放',
-                    body:'請按一下播放，繼續有聲播放歌曲。', accept:'繼續播放',
-                    onAccept: () => {
-                        if (remoteOnly() || track !== loadedTrack || b7.pauseRequested) return;
-                        player.unMute?.();
-                        if (player.getPlayerState() !== YT.PlayerState.PLAYING) player.playVideo();
-                    }
-                }).finally(() => { track.autoplayNoticePending = false; });
+                if (!loadedTrack || remoteOnly() || b7.pauseRequested) return;
+                loadedTrack.autoplayBlocked = true;
             }
+            function retryBlockedAutoplay(event) {
+                const track = loadedTrack;
+                if (!event.isTrusted || !track?.autoplayBlocked || remoteOnly() ||
+                    b7.pauseRequested || pageSuspended || !playerReady ||
+                    document.querySelector('dialog[open]')) return;
+                // Do not override explicit controls, navigation, or text entry.
+                if (event.target.closest?.('button,a,input,select,textarea,label,[role="button"],[contenteditable],iframe')) return;
+                track.autoplayBlocked = false;
+                AppState.player.unMute?.();
+                AppState.player.playVideo();
+            }
+            document.addEventListener('click', retryBlockedAutoplay);
 
             // YouTube IFrame API 準備就緒時的回調
             function onYouTubeIframeAPIReady() {
@@ -3922,6 +3922,7 @@ input[type=checkbox]{width:18px;height:18px}
             function onPlayerStateChange(event) {
                 if (currentVideoReady()) {
                     const track = loadedTrack;
+                    if (event.data === YT.PlayerState.PLAYING) track.autoplayBlocked = false;
                     if (event.data === YT.PlayerState.PLAYING && !track.started) {
                         track.started = true;
                         disableInitialCC();
@@ -4461,6 +4462,13 @@ input[type=checkbox]{width:18px;height:18px}
                 }
 
                 const state = AppState.player.getPlayerState();
+                if (loadedTrack?.autoplayBlocked && state !== YT.PlayerState.PLAYING) {
+                    loadedTrack.autoplayBlocked = false;
+                    b7.pauseRequested = false;
+                    AppState.player.unMute?.();
+                    AppState.player.playVideo();
+                    return;
+                }
                 console.log('Mobile play/pause - Current player state:', state);
 
                 if (state === YT.PlayerState.PLAYING) {
