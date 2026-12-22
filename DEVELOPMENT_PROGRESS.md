@@ -4,7 +4,8 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：ef548bf5b458b3a445681f77777fb4b6bd2a7560neki20021026.github.io/ktv/?v=392a72a
+- 最新功能提交：a3c8803861aa928909d5cbeabae6579b87a410ea
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=a3c8803
 
 ## 架構及現有功能
 - 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
@@ -589,3 +590,7 @@
 - 自動播放 ON 仍走 loadVideoById，OFF 仍走 cueVideoById，沿用遠端指令優先及主裝置恢復條件。手動切歌／重新開始由 0:00；歌曲近尾聲（已知長度最後 0.5 秒）及結束不恢復舊進度。未開始且有續播位置的手動重試保留該位置；不恢復強制靜音或限制彈窗。
 - 完整內嵌 JS 語法檢查及 32 項離線模擬通過（有效/無效進度、切歌、暫停、主裝置、遠端控制、手動重試等）；未實際操作正式 Firebase。實際 YouTube 有聲播放及使用者手機刷新仍需驗證。
 - [功能提交](https://github.com/kaneki20021026/ktv/commit/ef548bf5b458b3a445681f77777fb4b6bd2a7560)；[測試網址](https://kaneki20021026.github.io/ktv/?v=ef548bf)。D1–D7 診斷頁保留上一版基準，未修改。
+
+## 2026-12-22 — 刷新時從歌曲開頭播放（a3c8803）
+- 移除儲存及恢復播放秒數。自動播放開啟時由 0:00 要求播放目前歌曲，關閉時由 0:00 預載。主裝置及遠端指令沿用原播放流程。
+- 首頁與加入進度恢復前的版本逐字一致。8 組模擬涵蓋自動播放設定、遙控模式及主裝置驗證等待。實際有聲自動播放仍取決於瀏覽器。
