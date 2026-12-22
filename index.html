@@ -94,11 +94,10 @@ nav .primary{border:0;box-shadow:none}
 
 .lyrics-section .lyrics-line:not(.lyrics-countdown){
   position:relative;width:fit-content;max-width:100%;margin-inline:auto;color:#fff;
-  text-shadow:none;
+  -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
 }
-.lyrics-section .caption-base,.lyrics-section .caption-sung{display:block;white-space:inherit;overflow-wrap:inherit;text-wrap:inherit;paint-order:stroke fill;text-shadow:none}
-.lyrics-section .caption-base{-webkit-text-stroke:4px #000}
-.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:4px #fff;clip-path:inset(calc(-1 * var(--caption-edge,3px)) calc(100% - var(--sung,0%) + var(--stroke-offset,3px)) calc(-1 * var(--caption-edge,3px)) calc(-1 * var(--caption-edge,3px)));visibility:hidden;pointer-events:none}
+.lyrics-section .caption-base,.lyrics-section .caption-sung{display:block;white-space:inherit;overflow-wrap:inherit;text-wrap:inherit}
+.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:1px #fff;paint-order:stroke fill;text-shadow:var(--lyric-outline-white);clip-path:inset(-3px calc(100% - var(--sung,0%)) -3px -3px);visibility:hidden;pointer-events:none}
 .lyrics-section .lyrics-line.active:not(.lyrics-countdown) .caption-sung{visibility:visible}
 .lyrics-section .lyrics-countdown.active + .lyrics-line .caption-sung{visibility:hidden}
 .lyrics-section .lyrics-countdown.active{display:none}
@@ -133,27 +132,25 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 #nextSongDisplay .empty-queue{grid-column:1/-1;padding:12px 0;text-align:center;border-top:1px dashed #af8d6d}
 #fullLyricsSection{padding:14px 22px}
 #fullLyricsContainer{position:relative;box-sizing:border-box;height:48vh;max-height:48vh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:10px 0}
-/* Text determines wrapping. Only the painted layer scales during a line change. */
+/* Complete lyrics: approved scheme B, independent outline and fill. */
 #fullLyricsContainer{margin-inline:-12px}
-.full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--full-base,18px);font-weight:600;padding:10px 0;color:#fff;--full-fill:#fff;text-align:center;line-height:1.4;opacity:.9;transition:opacity .25s;overflow-wrap:anywhere;white-space:pre-wrap}
-.full-lyric-line.current{--full-fill:#ffc675;font-weight:700;opacity:1;background:none;border:none;box-shadow:none}
+.full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--full-base,18px);font-weight:600;padding:10px 0;color:#fff;--full-fill:#fff;text-align:center;line-height:1.4;opacity:.9;transition:font-size .24s ease,opacity .25s;overflow-wrap:anywhere;white-space:pre-wrap}
+.full-lyric-line.current{--full-fill:#ffc675;font-size:calc(var(--full-base,18px) * 1.1);font-weight:700;opacity:1;background:none;border:none;box-shadow:none}
 .full-lyric-line.past{opacity:.55;font-weight:500}
 .full-lyric-line.future{opacity:.9;font-weight:600}
-.full-lyric-segment{position:relative;max-width:90.9%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
-.full-lyric-fill{display:block;color:var(--full-fill);-webkit-text-stroke:4px #000;paint-order:stroke fill}
-.round-art{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-text-stroke:0;text-shadow:none}
-.full-lyric-ink{position:absolute;inset:0;pointer-events:none;transition:transform .24s ease}
-.full-lyric-line.current .full-lyric-ink{transform:scale(1.1)}
-.full-lyric-ink[data-painted]+.full-lyric-fill,
-.lyrics-section .lyrics-line [data-painted]{color:transparent;-webkit-text-stroke:0}
-.lyrics-section .caption-base{position:relative}
+.full-lyric-segment{display:grid;grid-template-areas:"text";max-width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+.full-lyric-segment>span{grid-area:text;min-width:0;text-shadow:none}
+.full-lyric-segment .full-lyric-outline{color:#000;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);pointer-events:none;user-select:none}
+.full-lyric-segment .full-lyric-fill{z-index:1;color:var(--full-fill)}
 @media(max-width:768px){#fullLyricsContainer{margin-inline:-2px}}
+/* Keep unchanged mobile rows composited while adjacent font sizes animate.
+   Repainting both 32-shadow layers across the list stalls WebKit scrolling. */
 @media(max-width:768px) and (prefers-reduced-motion:no-preference){
-  #fullLyricsContainer .full-lyric-line[data-nearby] .full-lyric-ink{will-change:transform}
+  #fullLyricsContainer .full-lyric-line:is([data-nearby],.current,.current + *,:has(+ .current)) .full-lyric-segment > span,
   .lyrics-section.show .caption-base,
   .lyrics-section.show .caption-sung{will-change:opacity}
 }
-@media(prefers-reduced-motion:reduce){.full-lyric-line,.full-lyric-ink{transition:none}}
+@media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}
 /* Sheets */
 dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
 #songListModal,#addSongModal{height:88dvh}
@@ -656,6 +653,15 @@ input[type=checkbox]{width:18px;height:18px}
  background:radial-gradient(circle at 25px 50%,#fffbf1 6.25px,#362219 6.25px,#362219 7.75px,transparent 7.75px),#ffc675;
 }
 
+/* D: 32-direction zero-blur outline, 2px radius (4px stroke equivalent). */
+:root{--lyric-outline-black:2.000px 0.000px 0 #000,1.962px 0.390px 0 #000,1.848px 0.765px 0 #000,1.663px 1.111px 0 #000,1.414px 1.414px 0 #000,1.111px 1.663px 0 #000,0.765px 1.848px 0 #000,0.390px 1.962px 0 #000,0.000px 2.000px 0 #000,-0.390px 1.962px 0 #000,-0.765px 1.848px 0 #000,-1.111px 1.663px 0 #000,-1.414px 1.414px 0 #000,-1.663px 1.111px 0 #000,-1.848px 0.765px 0 #000,-1.962px 0.390px 0 #000,-2.000px 0.000px 0 #000,-1.962px -0.390px 0 #000,-1.848px -0.765px 0 #000,-1.663px -1.111px 0 #000,-1.414px -1.414px 0 #000,-1.111px -1.663px 0 #000,-0.765px -1.848px 0 #000,-0.390px -1.962px 0 #000,-0.000px -2.000px 0 #000,0.390px -1.962px 0 #000,0.765px -1.848px 0 #000,1.111px -1.663px 0 #000,1.414px -1.414px 0 #000,1.663px -1.111px 0 #000,1.848px -0.765px 0 #000,1.962px -0.390px 0 #000;--lyric-outline-white:2.000px 0.000px 0 #fff,1.962px 0.390px 0 #fff,1.848px 0.765px 0 #fff,1.663px 1.111px 0 #fff,1.414px 1.414px 0 #fff,1.111px 1.663px 0 #fff,0.765px 1.848px 0 #fff,0.390px 1.962px 0 #fff,0.000px 2.000px 0 #fff,-0.390px 1.962px 0 #fff,-0.765px 1.848px 0 #fff,-1.111px 1.663px 0 #fff,-1.414px 1.414px 0 #fff,-1.663px 1.111px 0 #fff,-1.848px 0.765px 0 #fff,-1.962px 0.390px 0 #fff,-2.000px 0.000px 0 #fff,-1.962px -0.390px 0 #fff,-1.848px -0.765px 0 #fff,-1.663px -1.111px 0 #fff,-1.414px -1.414px 0 #fff,-1.111px -1.663px 0 #fff,-0.765px -1.848px 0 #fff,-0.390px -1.962px 0 #fff,-0.000px -2.000px 0 #fff,0.390px -1.962px 0 #fff,0.765px -1.848px 0 #fff,1.111px -1.663px 0 #fff,1.414px -1.414px 0 #fff,1.663px -1.111px 0 #fff,1.848px -0.765px 0 #fff,1.962px -0.390px 0 #fff}
+/* D2: apply fallback directly to visible text layers. */
+.lyrics-section .lyrics-line:not(.lyrics-countdown) .caption-base{
+ -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
+}
+.full-lyric-segment .full-lyric-fill{
+ -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
+}
 /* Homepage A1 switches: keep label ink stable during sticky touch hover. */
 :is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch,
 :is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch:is(:hover,:active,:focus,:focus-visible,.active,[aria-pressed=true],[aria-pressed=false]){
@@ -758,7 +764,7 @@ input[type=checkbox]{width:18px;height:18px}
 #ktvFxPresets button{height:25px;background:transparent;border:1px solid #bca58b;border-radius:15px;font-size:10px;font-weight:750;white-space:nowrap;box-shadow:none}
 #ktvFxLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
 #ktvFxLayer span{position:absolute;pointer-events:none}
-#ktvFxLayer>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ktvFxLayer canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #ktvFxPads canvas{width:20px;height:20px;flex:none}
 #ktvFxPads button.ktv-visual-pad{padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 60ms,box-shadow 60ms,background 60ms}
 #ktvFxPads button.ktv-visual-pad:active,#ktvFxPads button.ktv-visual-pad.is-pressed{transform:translateY(3px);box-shadow:0 1px #403a35;background:#ffc675}
@@ -770,13 +776,6 @@ input[type=checkbox]{width:18px;height:18px}
 @keyframes ktvFxFly{from{transform:translateX(0)}to{transform:translateX(calc(-100cqw - 100%))}}
 @media(max-width:340px){#ktvFxPads button{font-size:10px;gap:2px}#ktvFxPads svg{width:12px}}
 
-/* Desktop icon rendering: selected comparison C (native 24px baseline). */
-@media(min-width:769px){
-  .icon{width:24px;height:24px}
-  .deck .transport .icon{width:24px;height:24px}
-  .deck .transport .primary .icon{width:28px;height:28px}
-  #controlModal button.setting-key .icon{width:24px;height:24px}
-}
 </style>
 </head>
 <body>
@@ -941,9 +940,6 @@ input[type=checkbox]{width:18px;height:18px}
             // ========================================
             // 應用狀態管理 - 封裝所有全局變數
             // ========================================
-            // The old shared key included an automatically saved false on first visit.
-            const desktopPlayback = matchMedia('(min-width:769px)').matches;
-            const autoplayKey = desktopPlayback ? 'siamKtv.desktopAutoplay' : 'autoplayEnabled';
             const AppState = {
                 // 播放器相關
                 player: null,
@@ -990,7 +986,14 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 設定相關
                 settings: {
-                    autoplayEnabled: (localStorage.getItem(autoplayKey) ?? String(desktopPlayback)) === 'true'
+                    autoplayEnabled: (() => {
+                        const saved = localStorage.getItem('autoplayEnabled');
+                        if (saved === null) {
+                            localStorage.setItem('autoplayEnabled', 'false');
+                            return false;
+                        }
+                        return saved === 'true';
+                    })()
                 },
 
                 // Firebase 同步狀態
@@ -1122,7 +1125,6 @@ input[type=checkbox]{width:18px;height:18px}
                         AppState.queue = [];
                     }
                     refreshWelcomeVisibility();
-                    loadCurrentVideo();
                     scheduleUIUpdate();
                 });
 
@@ -1186,11 +1188,35 @@ input[type=checkbox]{width:18px;height:18px}
                     initialIndexReady = true;
                     const index = snapshot.val();
                     if (index !== null && index !== AppState.currentSongIndex) {
+                        const oldIndex = AppState.currentSongIndex;
                         AppState.currentSongIndex = index;
                         b7Sync();
+
+                        // 如果索引改變且播放器已準備好，載入新歌曲
+                        if (oldIndex !== index && AppState.currentSongIndex >= 0 && AppState.currentSongIndex < AppState.queue.length) {
+                            const song = AppState.queue[AppState.currentSongIndex];
+                            const videoId = extractVideoId(song.url);
+
+                            console.log('🔄 Firebase 切歌: 從索引', oldIndex, '到', AppState.currentSongIndex, '歌曲:', song.songName);
+
+                            // 載入影片（恢復原本的邏輯，不限制主裝置）
+                            if (videoId && AppState.player) {
+                                // 根據自動播放設定使用不同的方法
+                                if (AppState.settings.autoplayEnabled) {
+                                    console.log('🎬 Firebase 更新: 自動播放已開啟，使用 loadVideoById');
+                                    if (AppState.player.loadVideoById) {
+                                        AppState.player.loadVideoById(videoId);
+                                    }
+                                } else {
+                                    console.log('⏸️ Firebase 更新: 自動播放已關閉，使用 cueVideoById');
+                                    if (AppState.player.cueVideoById) {
+                                        AppState.player.cueVideoById(videoId);
+                                    }
+                                }
+                            }
+                        }
                         scheduleUIUpdate();
                     }
-                    loadCurrentVideo();
                     refreshWelcomeVisibility();
                 });
             }
@@ -1298,8 +1324,7 @@ input[type=checkbox]{width:18px;height:18px}
             stage.addEventListener('pointerdown', wakeScreen);
             byId('expandBtn').onclick = toggleFakeFullscreen;
 
-            const desktopLyricDefaults = window.matchMedia('(min-width: 769px)').matches;
-            const lyricDefaults = Object.freeze({overlay:true,band:false,preview:false,size:desktopLyricDefaults ? 6 : 8,gap:2,fullSize:desktopLyricDefaults ? 120 : 85});
+            const lyricDefaults = Object.freeze({overlay:true,band:false,preview:false,size:8,gap:2,fullSize:85});
             function applyCaptionSettings() {
                 syncSettingRanges();
                 const band = byId('bandMode').getAttribute('aria-pressed') === 'true';
@@ -1335,183 +1360,12 @@ input[type=checkbox]{width:18px;height:18px}
                     sync();
                 });
             }
-            // Use the browser's line breaks and punctuation spacing for both paint layers.
-            const mobileLettering = matchMedia('(max-width:768px)');
-            function measureLettering(element) {
-                const bounds = element.getBoundingClientRect();
-                if (!bounds.width || !bounds.height) return null;
-                const css = getComputedStyle(element);
-                const font = css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
-                const size = parseFloat(css.fontSize);
-                const runs = [];
-                const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-                const range = document.createRange();
-                function addRun(value, rect) {
-                    if (!rect.width || !value.trim()) return;
-                    const x = rect.left - bounds.left;
-                    const y = rect.top - bounds.top + rect.height/2 + size*.35;
-                    runs.push({value, x, y});
-                }
-                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                    range.selectNodeContents(node);
-                    const rects = range.getClientRects();
-                    if (!rects.length) continue;
-                    if (rects.length === 1) {
-                        addRun(node.data, rects[0]);
-                        continue;
-                    }
-                    // Only a wrapped caption needs to locate individual line boundaries.
-                    let start = 0, top = rects[0].top;
-                    for (let i = 0; i < node.length; i++) {
-                        range.setStart(node, i);
-                        range.setEnd(node, i+1);
-                        const rect = range.getBoundingClientRect();
-                        if (!rect.width || Math.abs(rect.top-top) < size*.6) continue;
-                        range.setStart(node, start);
-                        range.setEnd(node, i);
-                        addRun(node.data.slice(start,i).trim(), range.getBoundingClientRect());
-                        start = i;
-                        top = rect.top;
-                    }
-                    range.setStart(node, start);
-                    range.setEnd(node, node.length);
-                    addRun(node.data.slice(start).trim(), range.getBoundingClientRect());
-                }
-                return {runs, font, width:bounds.width, height:bounds.height};
-            }
-
-            // Draw the outside edge first. Filling last preserves the original glyph weight.
-            function roundLettering(layout, color, edge, thickness, halo = 0, fullLyric = false) {
-                const {runs,font,width,height} = layout;
-                const pad = Math.ceil(thickness+halo)+3;
-                const w = Math.ceil(width+2*pad), h = Math.ceil(height+2*pad);
-                const layers = [];
-                if (halo) layers.push({stroke:'#fff', radius:thickness+halo});
-                layers.push({stroke:edge, radius:thickness}, {fill:color});
-                let art;
-                // Keep memory bounded when many large comments overlap on phones.
-                const useCanvas = mobileLettering.matches &&
-                    (!halo || byId('ktvFxLayer').querySelectorAll('canvas.round-art').length < 16);
-                if (useCanvas) {
-                    art = document.createElement('canvas');
-                    // Bound long chat messages and release off-screen lyric canvases promptly.
-                    const density = Math.min(3.5, 4096/w, 4096/h, Math.sqrt(1000000/(w*h)));
-                    art.width = Math.ceil(w*density);
-                    art.height = Math.ceil(h*density);
-                    const ctx = art.getContext('2d');
-                    if (!ctx) return null;
-                    ctx.scale(art.width/w, art.height/h);
-                    ctx.font = font;
-                    ctx.lineJoin = ctx.lineCap = 'round';
-                    if (fullLyric) {
-                        // A glyph contour can have an open join in strokeText. Back the
-                        // stroke with the filled silhouette at the same radius before
-                        // painting the normal outline and foreground on this canvas.
-                        ctx.fillStyle = edge;
-                        const steps = 16;
-                        for (let i = 0; i < steps; i++) {
-                            const angle = (i + 0.5) * 2 * Math.PI / steps;
-                            const dx = thickness * Math.cos(angle);
-                            const dy = thickness * Math.sin(angle);
-                            for (const {value,x,y} of runs) {
-                                ctx.fillText(value, x+pad+dx, y+pad+dy);
-                            }
-                        }
-                    }
-                    for (const {stroke,radius,fill} of layers) {
-                        if (stroke) {
-                            ctx.strokeStyle = stroke;
-                            ctx.lineWidth = 2*radius;
-                        } else ctx.fillStyle = fill;
-                        for (const {value,x,y} of runs) {
-                            if (stroke) ctx.strokeText(value, x+pad, y+pad);
-                            else ctx.fillText(value, x+pad, y+pad);
-                        }
-                    }
-                } else {
-                    const ns = 'http://www.w3.org/2000/svg';
-                    art = document.createElementNS(ns,'svg');
-                    art.setAttribute('viewBox', '0 0 '+w+' '+h);
-                    art.setAttribute('stroke-linejoin','round');
-                    art.setAttribute('stroke-linecap','round');
-                    art.style.textRendering = 'geometricPrecision';
-                    for (const {stroke,radius,fill} of layers) {
-                        const group = document.createElementNS(ns,'g');
-                        group.setAttribute('fill',fill || 'none');
-                        if (stroke) {
-                            group.setAttribute('stroke',stroke);
-                            group.setAttribute('stroke-width',2*radius);
-                        }
-                        for (const {value,x,y} of runs) {
-                            const text = document.createElementNS(ns,'text');
-                            text.style.font = font;
-                            text.style.whiteSpace = 'pre';
-                            text.setAttribute('x',x+pad);
-                            text.setAttribute('y',y+pad);
-                            text.textContent = value;
-                            group.append(text);
-                        }
-                        art.append(group);
-                    }
-                }
-                art.classList.add('round-art');
-                art.setAttribute('aria-hidden','true');
-                art.style.width = w+'px';
-                art.style.height = h+'px';
-                art.style.left = art.style.top = -pad+'px';
-                return art;
-            }
-
-            function clearLettering(host) {
-                const art = host.querySelector(':scope > .round-art');
-                if (!art) return;
-                if (art.tagName === 'CANVAS') art.width = 0;
-                art.remove();
-                host.removeAttribute('data-painted');
-            }
-            function showLettering(host, art) {
-                if (!art) return;
-                host.append(art);
-                host.setAttribute('data-painted','');
-            }
-            function paintFullRow(row) {
-                for (const segment of row.querySelectorAll('.full-lyric-segment')) {
-                    const ink = segment.firstElementChild;
-                    clearLettering(ink);
-                    const layout = measureLettering(segment.lastElementChild);
-                    if (!layout) continue;
-                    const highlight = row.classList.contains('current');
-                    showLettering(ink,roundLettering(layout,highlight?'#ffc675':'#fff','#000',mobileLettering.matches?2:3,0,true));
-                }
-            }
-            function releaseFullRow(row) {
-                for (const segment of row.querySelectorAll('.full-lyric-segment')) clearLettering(segment.firstElementChild);
-            }
-
-            const paintedCaptions = new Set();
-            function resetCaptionArt() {
-                for (const layer of paintedCaptions) clearLettering(layer);
-                paintedCaptions.clear();
-            }
-            function paintCaption(line) {
-                const base = line.querySelector('.caption-base');
-                const sung = line.querySelector('.caption-sung');
-                if (!base || !sung) return;
-                const layout = measureLettering(base);
-                if (!layout) return;
-                showLettering(base,roundLettering(layout,'#fff','#000',mobileLettering.matches?2:3));
-                showLettering(sung,roundLettering(layout,'#ffc675','#fff',mobileLettering.matches?2:3));
-                paintedCaptions.add(base);
-                paintedCaptions.add(sung);
-            }
-
             // Measure only the displayed lines. A long line may wrap in a narrow portrait viewport.
             let fitFrame = 0;
             function scheduleCaptionFit() {
                 if (fitFrame) return;
                 fitFrame = requestAnimationFrame(() => {
                     fitFrame = 0;
-                    resetCaptionArt();
                     const box = byId('lyricsContainer');
                     if (!box.offsetWidth) return;
                     const maxWidth = box.clientWidth;
@@ -1527,17 +1381,13 @@ input[type=checkbox]{width:18px;height:18px}
                             line.style.setProperty('--fit', Math.max(font * .72, font * scale * .98) + 'px');
                         }
                     }
-                    for (const line of visible) {
-                        if (line.offsetWidth) paintCaption(line);
-                    }
+
                 });
             }
             new ResizeObserver(scheduleCaptionFit).observe(viewport);
-            // Ignore artwork insertions: only a row or section state change needs refitting.
-            new MutationObserver(scheduleCaptionFit).observe(byId('lyricsSection'), {
-                subtree:true, attributes:true, attributeFilter:['class']
+            new MutationObserver(scheduleCaptionFit).observe(byId('lyricsContainer'), {
+                subtree:true, childList:true, attributes:true, attributeFilter:['class']
             });
-            new MutationObserver(scheduleCaptionFit).observe(byId('lyricsContainer'), {childList:true});
             // LRC gives line timestamps. Interpolate between lines rather than assuming word timing.
             let captionPaintLayer = null, captionPaintRatio = 0, captionPaintTime = 0;
             function shadeCaption(index, time) {
@@ -1561,10 +1411,6 @@ input[type=checkbox]{width:18px;height:18px}
                     ratio - captionPaintRatio < .30 && elapsed < 900;
                 layer.style.transition = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches
                     ? 'clip-path ' + Math.min(500, Math.max(80, elapsed)) + 'ms linear' : 'none';
-                // Sweep the entire rounded edge, including the overhang on both ends.
-                const edge = mobileLettering.matches ? 3 : 4;
-                layer.style.setProperty('--caption-edge', edge + 'px');
-                layer.style.setProperty('--stroke-offset', (edge - 2*edge*ratio) + 'px');
                 layer.style.setProperty('--sung', (ratio*100) + '%');
                 captionPaintLayer = layer;
                 captionPaintRatio = ratio;
@@ -1698,29 +1544,23 @@ input[type=checkbox]{width:18px;height:18px}
                 return {size,parts:parts.length?parts:[text]};
             }
             const fullLyricPanel = byId('fullLyricsContainer');
-            // A long song should not hold a high-resolution bitmap for every line.
+            // Keep layer hints close to the scrollport, even for long songs.
+            const lyricLayerMode = matchMedia('(max-width:768px) and (prefers-reduced-motion:no-preference)');
             const lyricLayers = window.IntersectionObserver && new IntersectionObserver(entries => {
                 for (const {target,isIntersecting} of entries) {
-                    if (target.parentNode !== fullLyricPanel) continue;
-                    target.toggleAttribute('data-nearby',isIntersecting);
-                    if (isIntersecting) {
-                        if (!target.querySelector('[data-painted]')) paintFullRow(target);
-                    } else if (!target.classList.contains('current')) releaseFullRow(target);
+                    if (target.parentNode === fullLyricPanel)
+                        target.toggleAttribute('data-nearby',isIntersecting && lyricLayerMode.matches);
                 }
             }, {root:fullLyricPanel, rootMargin:'320px 0px'});
             function watchLyricRows() {
-                lyricLayers?.disconnect();
+                if (!lyricLayers) return;
+                lyricLayers.disconnect();
                 for (const row of fullLyricPanel.querySelectorAll('.full-lyric-line')) {
-                    if (lyricLayers) lyricLayers.observe(row);
-                    if (!lyricLayers || row.hasAttribute('data-nearby') || row.classList.contains('current')) {
-                        paintFullRow(row);
-                    }
+                    if (lyricLayerMode.matches) lyricLayers.observe(row);
+                    else row.removeAttribute('data-nearby');
                 }
             }
-            mobileLettering.addEventListener('change',()=>{
-                scheduleFullLyricFit();
-                scheduleCaptionFit();
-            });
+            lyricLayerMode.addEventListener('change',watchLyricRows);
             const fullLyricSizeKey = 'siamKtv.fullLyricSize';
             let fullLyricScale = lyricDefaults.fullSize / 100;
             function setFullLyricSize(value, persist = true) {
@@ -1753,19 +1593,18 @@ input[type=checkbox]{width:18px;height:18px}
                     for (const text of fit.parts) {
                         const segment = document.createElement('div');
                         segment.className = 'full-lyric-segment';
-                        const ink = document.createElement('span');
-                        ink.className = 'full-lyric-ink';
-                        ink.setAttribute('aria-hidden','true');
+                        const outline = document.createElement('span');
+                        outline.className = 'full-lyric-outline';
+                        outline.setAttribute('aria-hidden','true');
+                        if (/[（(][^（）()]*[）)]/.test(line.dataset.lyric)) paintFullLyricText(outline,text); else outline.textContent=text;
                         const fill = document.createElement('span');
                         fill.className = 'full-lyric-fill';
                         if (/[（(][^（）()]*[）)]/.test(line.dataset.lyric)) paintFullLyricText(fill,text); else fill.textContent=text;
-                        segment.append(ink,fill);
+                        segment.append(outline,fill);
                         fragment.append(segment);
                     }
-                    releaseFullRow(line);
                     line.replaceChildren(fragment);
                 }
-                watchLyricRows();
             }
             function scheduleFullLyricFit() {
                 cancelAnimationFrame(fullLyricFrame);
@@ -1779,7 +1618,7 @@ input[type=checkbox]{width:18px;height:18px}
             setFullLyricSize(savedFullLyricSize, false);
             byId('fullLyricSize').addEventListener('input', event => setFullLyricSize(event.target.value));
             function resetLyricSettings(){
-                if (AppState.settings.autoplayEnabled !== desktopPlayback) toggleAutoplay();
+                if(AppState.settings.autoplayEnabled)toggleAutoplay();
                 setLyricsOverlay(lyricDefaults.overlay, false);
                 byId('showNext').checked = lyricDefaults.preview;
                 byId('lyricSize').value = lyricDefaults.size;
@@ -1792,9 +1631,9 @@ input[type=checkbox]{width:18px;height:18px}
                 const width=fullLyricPanel.clientWidth;
                 if(width && width!==fullLyricWidth){fullLyricWidth=width;scheduleFullLyricFit()}
             }).observe(fullLyricPanel);
-            if(document.fonts) document.fonts.ready.then(()=>{
-                scheduleFullLyricFit();
-                scheduleCaptionFit();
+            if(document.fonts) document.fonts.ready.then(scheduleFullLyricFit);
+            fullLyricPanel.addEventListener('transitionend',event=>{
+                if(event.propertyName==='font-size' && event.target.classList.contains('full-lyric-line') && event.target.classList.contains('current')) followLine(event.target);
             });
 
             // B7 visual state is independent of the shared player and queue.
@@ -2083,10 +1922,6 @@ input[type=checkbox]{width:18px;height:18px}
                 }
                 if (song) prepareLyrics(song);
                 if (!song) {
-                    if (initialQueueReady && initialIndexReady && loadedTrack) {
-                        loadedTrack = null;
-                        try { sessionStorage.removeItem(playbackKey); } catch (_) {}
-                    }
                     byId('mobileVolumeControl').style.display = 'none';
                     if (AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING) {
                         AppState.player?.stopVideo?.();
@@ -2104,7 +1939,7 @@ input[type=checkbox]{width:18px;height:18px}
                 }
             }
             function syncSettingRanges(){for(const id of ['lyricSize','lyricGap','fullLyricSize']){const el=byId(id);if(!el)continue;el.style.setProperty('--setting-fill',((Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))*100)+'%');if(id!=='fullLyricSize')byId(id+'Value').textContent=el.value;}}
-            function syncSettingPlayback(isPlaying){const btn=byId('settingPlayPause');if(!btn)return;const song=AppState.queue[AppState.currentSongIndex];btn.disabled=!song||(!followerSession()&&!AppState.player?.getPlayerState);btn.setAttribute('aria-pressed',String(!!song&&!isPlaying));btn.setAttribute('aria-label',isPlaying?'暫停':'播放');btn.querySelector('path').setAttribute('d',isPlaying?'M7 5h3v14H7zM14 5h3v14h-3z':'M7 4l14 8-14 8z');}
+            function syncSettingPlayback(isPlaying){const btn=byId('settingPlayPause');if(!btn)return;const song=AppState.queue[AppState.currentSongIndex];btn.disabled=!song||!AppState.player?.getPlayerState;btn.setAttribute('aria-pressed',String(!!song&&!isPlaying));btn.setAttribute('aria-label',isPlaying?'暫停':'播放');btn.querySelector('path').setAttribute('d',isPlaying?'M7 5h3v14H7zM14 5h3v14h-3z':'M7 4l14 8-14 8z');}
             function updateControlPanel() {
                 const song = AppState.queue[AppState.currentSongIndex];
                 const video = song && extractVideoId(song.url);
@@ -2243,9 +2078,7 @@ input[type=checkbox]{width:18px;height:18px}
             // 手機版：更新進度條
             
             const lyricsNow=()=>Date.now()+lyricsServerOffset;
-            let remoteModeWas = false, remoteCommandSeen = null;
-            const commandKey = 'siamKtv.lastPlaybackCommand';
-            try { remoteCommandSeen = sessionStorage.getItem(commandKey); } catch (_) {}
+            let remoteModeWas=false, remoteCommandSeen=null;
             function activeLyricsSession() {
                 if (!lyricsConnected || pageSuspended || !validLyricsSession(latestLyricsSession, lyricsNow())) return null;
                 return latestLyricsSession;
@@ -2268,45 +2101,8 @@ input[type=checkbox]{width:18px;height:18px}
                 if(remote!==remoteModeWas){remoteModeWas=remote;AppState.sync.hasSeenRemoteState=false;b7CancelPauseCheck();b7.pauseRequested=false;}
                 updateMobilePlayPauseButton();
             }
-            async function sendRemotePlayback() {
-                const target = followerSession();
-                if (!target) return;
-                const session = target.session_id, id = newSessionId();
-                const song = AppState.queue[AppState.currentSongIndex]?.url || target.song_id || '';
-                try {
-                    await lyricsSyncRef.transaction(current => {
-                        if (followerSession()?.session_id !== session || !validLyricsSession(current, lyricsNow())
-                            || current.session_id !== session) return;
-                        const pending = current.playback_command;
-                        const active = pending && pending.id !== current.playback_ack &&
-                            (!pending.song_id || pending.song_id === song) && lyricsNow() - pending.created < 8000;
-                        const playing = active ? pending.play : current.playback_state === 1;
-                        return {...current, playback_command: {id, play: !playing, created: lyricsNow(), session_id: session, song_id: song}};
-                    }, undefined, false);
-                } catch (error) { console.warn('遙控播放失敗', error); }
-            }
-            function remotePlaybackCommand(data) {
-                const cmd = data?.playback_command;
-                if (!ownsLyricsSession() || !cmd || cmd.session_id !== localLyricsSession ||
-                    cmd.id === remoteCommandSeen || cmd.id === data.playback_ack ||
-                    (cmd.song_id && cmd.song_id !== AppState.queue[AppState.currentSongIndex]?.url) ||
-                    typeof cmd.play !== 'boolean' || !Number.isFinite(cmd.created) ||
-                    Math.abs(lyricsNow() - cmd.created) > 8000) return null;
-                return cmd;
-            }
-            function receiveRemotePlayback(data) {
-                const cmd = remotePlaybackCommand(data);
-                if (!cmd || !currentVideoReady()) return;
-                const player = AppState.player;
-                const state = player.getPlayerState();
-                // A request received before cue/load completes remains in the session.
-                if (state === -1) return;
-                b7.pauseRequested = !cmd.play;
-                remoteCommandSeen = cmd.id;
-                try { sessionStorage.setItem(commandKey, cmd.id); } catch (_) {}
-                if (cmd.play && state !== YT.PlayerState.PLAYING) player.playVideo();
-                if (!cmd.play && state !== YT.PlayerState.PAUSED && state !== YT.PlayerState.CUED) player.pauseVideo();
-            }
+            async function sendRemotePlayback(){const d=followerSession();if(!d||!remoteOnly())return;const session=d.session_id,id=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();try{await lyricsSyncRef.transaction(current=>{if(!lyricsConnected||!remoteOnly()||!validLyricsSession(current,lyricsNow())||current.session_id!==session)return;const pending=current.playback_command;const active=pending&&pending.id!==current.playback_ack&&lyricsNow()-pending.created<8000;const playing=active?pending.play:current.playback_state===1;return {...current,playback_command:{id,play:!playing,created:lyricsNow(),session_id:session}}},undefined,false)}catch(e){console.warn('遙控播放失敗',e)}}
+            function receiveRemotePlayback(data){const cmd=data?.playback_command;if(!ownsLyricsSession()||!cmd||cmd.session_id!==localLyricsSession||cmd.id===remoteCommandSeen||cmd.id===data.playback_ack||typeof cmd.play!=='boolean'||!Number.isFinite(cmd.created)||Math.abs(lyricsNow()-cmd.created)>8000||!AppState.player?.getPlayerState)return;remoteCommandSeen=cmd.id;if(cmd.play){b7.pauseRequested=false;AppState.player.playVideo()}else{b7.pauseRequested=true;AppState.player.pauseVideo()}}
             function validLyricsSession(data,now){
                 return !!(data&&typeof data.session_id==='string'&&data.session_id&&data.master_device_id&&Number.isFinite(data.last_update)&&now-data.last_update<=10000&&data.last_update-now<=10000);
             }
@@ -2404,11 +2200,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const renewed = navigator.locks ? session : newSessionId();
                     const result = await lyricsSyncRef.transaction(current => {
                         if (!currentAttempt() || !sameLyricsSession(current, session, device)) return;
-                        return {
-                            ...current, session_id:renewed, last_update:firebase.database.ServerValue.TIMESTAMP,
-                            playback_state: currentVideoReady() ? AppState.player.getPlayerState() : -1,
-                            playback_ack: remoteCommandSeen || current.playback_ack || ''
-                        };
+                        return {...current, session_id:renewed, last_update:firebase.database.ServerValue.TIMESTAMP};
                     }, undefined, false);
                     if (!currentAttempt()) return;
                     if (!result.committed || !sameLyricsSession(latestLyricsSession, renewed, device)) {
@@ -2424,7 +2216,6 @@ input[type=checkbox]{width:18px;height:18px}
                 } finally {
                     verifyingSession = null;
                     applyLyricsOwnership();
-                    loadCurrentVideo();
                     if (ownsLyricsSession()) {
                         startMasterDeviceSync();
                         receiveRemotePlayback(latestLyricsSession);
@@ -2530,18 +2321,7 @@ input[type=checkbox]{width:18px;height:18px}
                     if(!ownsLyricsSession() || lyricsWriteBusy) return;
                     const session=localLyricsSession,device=sync.deviceId;
                     const song=AppState.queue[AppState.currentSongIndex];
-                    // Keep the previous position until both the queue and player are ready.
-                    const payload = {last_update: firebase.database.ServerValue.TIMESTAMP};
-                    if (initialQueueReady && initialIndexReady && (!song || currentVideoReady())) {
-                        Object.assign(payload, masterPlayback(), {
-                            current_time: song ? playbackSeconds() : 0,
-                            current_index: AppState.lyrics.currentIndex,
-                            song_id: song?.url || '', song_name: song?.songName || '',
-                            lyrics_data: AppState.lyrics.current, lyrics_enabled: true
-                        });
-                    } else {
-                        payload.playback_state = -1;
-                    }
+                    const payload={...masterPlayback(),current_time:AppState.player?.getCurrentTime?.()||0,current_index:AppState.lyrics.currentIndex,song_id:song?.url||'',song_name:song?.songName||'',lyrics_data:AppState.lyrics.current,lyrics_enabled:true,last_update:firebase.database.ServerValue.TIMESTAMP};
                     lyricsWriteBusy=true;
                     try{
                         const epoch = connectionEpoch;
@@ -2637,8 +2417,43 @@ input[type=checkbox]{width:18px;height:18px}
 
                     console.log('🔄 同步更新歌詞索引至:', newIndex);
 
-                    updateCaptionHighlight(newIndex, false);
-                    updateFullLyricHighlight(newIndex);
+                    // 更新播放器上方的歌詞顯示
+                    const lyricsLines = document.querySelectorAll('.lyrics-line');
+                    lyricsLines.forEach((line, index) => {
+                        line.classList.remove('active', 'past', 'future');
+
+                        if (index === AppState.lyrics.currentIndex) {
+                            line.classList.add('active');
+                        } else if (index < AppState.lyrics.currentIndex) {
+                            line.classList.add('past');
+                        } else {
+                            line.classList.add('future');
+                        }
+                    });
+
+                    // 同步更新完整歌詞區塊（不重新生成 HTML，只更新樣式）
+                    const fullLyricsLines = document.querySelectorAll('.full-lyric-line');
+                    if (fullLyricsLines.length > 0) {
+                        fullLyricsLines.forEach((line) => {
+                            line.classList.remove('current', 'past', 'future');
+
+                            const dataIndex = parseInt(line.getAttribute('data-index'));
+                            if (dataIndex === AppState.lyrics.currentIndex) {
+                                line.classList.add('current');
+                                // 只在自動跟隨開啟時才滾動
+                                if (AppState.lyrics.autoScroll) {
+                                    setTimeout(() => {
+                                        followLine(line);
+                                    }, 50);
+                                }
+                            } else if (dataIndex < AppState.lyrics.currentIndex) {
+                                line.classList.add('past');
+                            } else {
+                                line.classList.add('future');
+                            }
+                        });
+                        console.log('✅ 已同步更新完整歌詞區塊至索引:', AppState.lyrics.currentIndex);
+                    }
                 }
             }
 
@@ -3571,39 +3386,8 @@ input[type=checkbox]{width:18px;height:18px}
 
                     fullLyricsContainer.innerHTML = html || '<div class="no-lyrics">目前沒有歌詞</div>';
                     fitFullLyrics();
+                    watchLyricRows();
                     console.log('✅ Full lyrics displayed, HTML length:', html.length);
-                }
-            }
-
-            function updateCaptionHighlight(currentIndex, showFirstDuringCountdown) {
-                const lines = byId('lyricsContainer').querySelectorAll('.lyrics-line');
-                lines.forEach((line, index) => {
-                    const first = showFirstDuringCountdown && index === currentIndex + 1 &&
-                        line.classList.contains('first-lyric-with-countdown');
-                    let state = index < currentIndex ? 'past' : 'future';
-                    if (index === currentIndex || first) state = 'active';
-                    if (line.classList.contains(state)) return;
-                    line.classList.remove('active', 'past', 'future');
-                    line.classList.add(state);
-                });
-            }
-
-            function updateFullLyricHighlight(currentIndex) {
-                // Countdown entries have no matching row in the full lyrics panel.
-                for (const line of fullLyricPanel.querySelectorAll('.full-lyric-line')) {
-                    const index = Number(line.dataset.index);
-                    let state = index < currentIndex ? 'past' : 'future';
-                    if (index === currentIndex) state = 'current';
-                    if (!line.classList.contains(state)) {
-                        line.classList.remove('current', 'past', 'future');
-                        line.classList.add(state);
-                        if (state === 'current' || line.hasAttribute('data-nearby') || !lyricLayers) {
-                            paintFullRow(line);
-                        } else if (line.querySelector('[data-painted]')) releaseFullRow(line);
-                    }
-                    if (state === 'current' && AppState.lyrics.autoScroll) {
-                        setTimeout(() => followLine(line), 50);
-                    }
                 }
             }
 
@@ -3665,13 +3449,56 @@ input[type=checkbox]{width:18px;height:18px}
 
                 console.log('📍 Index changed to:', newIndex, 'Is countdown?', AppState.lyrics.current[newIndex]?.isCountdown);
 
-                updateCaptionHighlight(newIndex, true);
-                updateFullLyricHighlight(newIndex);
+                // 更新所有歌詞行的樣式
+                const lyricsLines = document.querySelectorAll('.lyrics-line');
+                console.log('📝 Total lyrics lines in DOM:', lyricsLines.length);
+
+                lyricsLines.forEach((line, index) => {
+                    line.classList.remove('active', 'past', 'future');
+
+                    if (index === AppState.lyrics.currentIndex) {
+                        line.classList.add('active');
+                        if (line.classList.contains('lyrics-countdown')) {
+                            console.log('🟢 Countdown active at index:', index);
+                        }
+                        // 倒數點的動畫由 CSS 自動處理，不需要 JavaScript
+                    } else if (index === AppState.lyrics.currentIndex + 1 && line.classList.contains('first-lyric-with-countdown')) {
+                        // 如果當前是倒數點，同時顯示第一句歌詞
+                        line.classList.add('active');
+                        console.log('🟢 First lyric also active at index:', index);
+                    } else if (index < AppState.lyrics.currentIndex) {
+                        line.classList.add('past');
+                    } else {
+                        line.classList.add('future');
+                    }
+                });
+
+                // 同步更新完整歌詞區塊（不重新生成 HTML，只更新樣式）
+                const fullLyricsLines = document.querySelectorAll('.full-lyric-line');
+                if (fullLyricsLines.length > 0) {
+                    fullLyricsLines.forEach((line) => {
+                        line.classList.remove('current', 'past', 'future');
+
+                        const dataIndex = parseInt(line.getAttribute('data-index'));
+                        if (dataIndex === AppState.lyrics.currentIndex) {
+                            line.classList.add('current');
+                            // 只在自動跟隨開啟時才滾動
+                            if (AppState.lyrics.autoScroll) {
+                                setTimeout(() => {
+                                    followLine(line);
+                                }, 50);
+                            }
+                        } else if (dataIndex < AppState.lyrics.currentIndex) {
+                            line.classList.add('past');
+                        } else {
+                            line.classList.add('future');
+                        }
+                    });
+                }
             }
 
             // 清除歌詞
             function clearLyrics() {
-                resetCaptionArt();
                 lyricLayers?.disconnect();
                 byId('fullLyricsContainer').classList.remove('plain');
                 AppState.lyrics.requestId++;
@@ -3776,61 +3603,6 @@ input[type=checkbox]{width:18px;height:18px}
                 return `YouTube 影片 (${videoId})`;
             }
 
-            const playbackKey = 'siamKtv.playbackPosition';
-            let playerReady = false, loadedTrack = null;
-            function currentVideoReady() {
-                const player = AppState.player;
-                if (!playerReady || !loadedTrack || loadedTrack.url !== AppState.queue[AppState.currentSongIndex]?.url) return false;
-                const id = player.getVideoData?.()?.video_id;
-                // A cued iframe may report its state before exposing video metadata.
-                return id ? loadedTrack.videoId === id : player.getPlayerState() === YT.PlayerState.CUED;
-            }
-            function playbackSeconds() {
-                const time = AppState.player.getCurrentTime();
-                return Number.isFinite(time) && (time > 0 || loadedTrack.started) ? time : loadedTrack.start;
-            }
-            function loadCurrentVideo(restart = false) {
-                if (!playerReady || !initialQueueReady || !initialIndexReady || pageSuspended) return;
-                if (savedSession && !ownsLyricsSession()) return;
-                const index = AppState.currentSongIndex;
-                const song = AppState.queue[index];
-                if (!song) {
-                    loadedTrack = null;
-                    try { sessionStorage.removeItem(playbackKey); } catch (_) {}
-                    return;
-                }
-                if (!restart && loadedTrack?.url === song.url && loadedTrack.index === index) return;
-                const videoId = extractVideoId(song.url);
-                if (!videoId) return;
-                const start = 0;
-                const cmd = remotePlaybackCommand(latestLyricsSession);
-                const play = cmd?.play ?? (AppState.settings.autoplayEnabled && !remoteOnly());
-                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, autoplayBlocked:false};
-                if (!start) {
-                    try { sessionStorage.removeItem(playbackKey); } catch (_) {}
-                }
-                b7.pauseRequested = false;
-                if (play) AppState.player.loadVideoById(videoId, start);
-                else AppState.player.cueVideoById(videoId, start);
-            }
-
-            // The CC module may load after onReady. Limit any changes to startup
-            // so the listener can still enable YouTube captions during playback.
-            function disableInitialCC() {
-                if (!loadedTrack?.captionsPending || !currentVideoReady()) return;
-                const player = AppState.player;
-                const available = player.getOptions?.();
-                for (const module of ['captions', 'cc']) {
-                    if (Array.isArray(available) && !available.includes(module)) continue;
-                    try { player.unloadModule?.(module); } catch (_) {}
-                }
-            }
-            function handleAutoplayBlocked() {
-                if (!loadedTrack || remoteOnly() || b7.pauseRequested || pageSuspended) return;
-                loadedTrack.autoplayBlocked = true;
-                updateMobilePlayPauseButton();
-            }
-
             // YouTube IFrame API 準備就緒時的回調
             function onYouTubeIframeAPIReady() {
                 AppState.player = new YT.Player('player', {
@@ -3850,8 +3622,6 @@ input[type=checkbox]{width:18px;height:18px}
                     },
                     events: {
                         'onReady': onPlayerReady,
-                        'onApiChange': disableInitialCC,
-                        'onAutoplayBlocked': handleAutoplayBlocked,
                         'onStateChange': onPlayerStateChange
                     }
                 });
@@ -3864,7 +3634,6 @@ input[type=checkbox]{width:18px;height:18px}
                 if (AppState.player && AppState.player.setVolume) {
                     const initialVolume = 100;
                     AppState.player.setVolume(initialVolume);
-                    AppState.player.unMute?.();
 
                     // 同步更新手機端顯示（若元素已存在）
                     if (typeof updateMobileVolumeDisplay === 'function') {
@@ -3873,30 +3642,31 @@ input[type=checkbox]{width:18px;height:18px}
                     console.log('🔊 初始音量設置為 100%');
                 }
 
-                playerReady = true;
-                loadCurrentVideo();
+                // 強制關閉字幕
+                try {
+                    if (AppState.player && AppState.player.unloadModule) {
+                        AppState.player.unloadModule('captions');
+                        AppState.player.unloadModule('cc');
+                        console.log('YouTube captions disabled');
+                    }
+                } catch (error) {
+                    console.log('Could not unload captions:', error);
+                }
+
                 scheduleUIUpdate();
+
+                // 載入初始歌曲（恢復原本的邏輯，不限制主裝置）
+                if (AppState.currentSongIndex >= 0 && AppState.currentSongIndex < AppState.queue.length) {
+                    const currentSong = AppState.queue[AppState.currentSongIndex];
+                    const videoId = extractVideoId(currentSong.url);
+                    if (videoId) {
+                        if (AppState.settings.autoplayEnabled) AppState.player.loadVideoById(videoId);
+                        else AppState.player.cueVideoById(videoId);
+                    }
+                }
             }
 
             function onPlayerStateChange(event) {
-                if (currentVideoReady()) {
-                    const track = loadedTrack;
-                    if (event.data === YT.PlayerState.PLAYING && !track.started) {
-                        track.started = true;
-                        disableInitialCC();
-                        setTimeout(() => {
-                            if (loadedTrack !== track) return;
-                            disableInitialCC();
-                            track.captionsPending = false;
-                        }, 700);
-                    }
-                    if (event.data === YT.PlayerState.PLAYING) track.autoplayBlocked = false;
-                    if (event.data === YT.PlayerState.ENDED) {
-                        try { sessionStorage.removeItem(playbackKey); } catch (_) {}
-                    } else {
-                        receiveRemotePlayback(latestLyricsSession);
-                    }
-                }
                 if(remoteOnly()){if(event.data===YT.PlayerState.PLAYING||event.data===YT.PlayerState.BUFFERING)AppState.player.pauseVideo();AppState.isPlaying=false;stopProgressUpdate();stopLyricsSync();updateMobilePlayPauseButton();return;}
                 if(event.data!==YT.PlayerState.PAUSED)b7CancelPauseCheck();
                 // 當影片結束時自動播放下一首
@@ -4286,7 +4056,38 @@ input[type=checkbox]{width:18px;height:18px}
                     return;
                 }
 
-                loadCurrentVideo(true);
+                if (!AppState.player) {
+                    console.error('Player not ready');
+                    return;
+                }
+
+                // 載入影片
+                try {
+                    // 根據自動播放設定使用不同的方法
+                    if (AppState.settings.autoplayEnabled) {
+                        console.log('🎬 自動播放已開啟，使用 loadVideoById');
+                        AppState.player.loadVideoById(videoId); // 載入並自動播放
+                    } else {
+                        console.log('⏸️ 自動播放已關閉，使用 cueVideoById');
+                        AppState.player.cueVideoById(videoId); // 載入但不自動播放
+                    }
+
+                    // 強制關閉字幕
+                    setTimeout(() => {
+                        try {
+                            if (AppState.player.unloadModule) {
+                                AppState.player.unloadModule('captions');
+                                AppState.player.unloadModule('cc');
+                            }
+                        } catch (error) {
+                            console.log('Could not unload captions on play:', error);
+                        }
+                    }, 500);
+
+                    console.log('Video loaded');
+                } catch (error) {
+                    console.error('Error playing video:', error);
+                }
                 prepareLyrics(song);
 
                 await saveToFirebase();
@@ -4307,7 +4108,7 @@ input[type=checkbox]{width:18px;height:18px}
 
             function toggleAutoplay() {
                 AppState.settings.autoplayEnabled = !AppState.settings.autoplayEnabled;
-                localStorage.setItem(autoplayKey, String(AppState.settings.autoplayEnabled));
+                localStorage.setItem('autoplayEnabled', AppState.settings.autoplayEnabled.toString());
 
                 const toggleBtn = AppState.domCache.get('toggleAutoplayBtn');
                 if (AppState.settings.autoplayEnabled) {
@@ -4405,30 +4206,13 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             function toggleMobilePlayPause() {
-                if (followerSession()) {
-                    sendRemotePlayback();
-                    if (remoteOnly()) return;
-                    const player = AppState.player;
-                    if (displayedPlaying()) player?.pauseVideo?.();
-                    else {
-                        player?.unMute?.();
-                        player?.playVideo?.();
-                    }
-                    return;
-                }
+                if(remoteOnly()){sendRemotePlayback();return;}
                 if (!AppState.player || !AppState.player.getPlayerState) {
                     console.log('播放器尚未準備好');
                     return;
                 }
 
                 const state = AppState.player.getPlayerState();
-                if (loadedTrack?.autoplayBlocked && state !== YT.PlayerState.PLAYING) {
-                    loadedTrack.autoplayBlocked = false;
-                    b7.pauseRequested = false;
-                    AppState.player.unMute?.();
-                    AppState.player.playVideo();
-                    return;
-                }
                 console.log('Mobile play/pause - Current player state:', state);
 
                 if (state === YT.PlayerState.PLAYING) {
@@ -4466,7 +4250,7 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             function updateMobilePlayPauseButton() {
-                const isPlaying = followerSession()?displayedPlaying():Boolean(AppState.queue[AppState.currentSongIndex] && AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING);
+                const isPlaying = remoteOnly()?displayedPlaying():Boolean(AppState.queue[AppState.currentSongIndex] && AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING);
                 b7Sync();
                 byId('mobilePlayIconSvg').style.display = isPlaying ? 'none' : 'block';
                 byId('mobilePauseIconSvg').style.display = isPlaying ? 'block' : 'none';
@@ -4556,7 +4340,7 @@ input[type=checkbox]{width:18px;height:18px}
                     cancel.hidden=!options.confirm;
                     accept.textContent=options.accept||(options.confirm?'確認':'完成');
                     let answer=false;
-                    accept.onclick=()=>{answer=true;dialog.close();options.onAccept?.();};
+                    accept.onclick=()=>{answer=true;dialog.close();};
                     cancel.onclick=close.onclick=()=>dialog.close();
                     dialog.oncancel=e=>{e.preventDefault();dialog.close();};
                     dialog.onclick=e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();};
@@ -5946,11 +5730,7 @@ addSongBtn.onclick = () => {
               // Original synthesized effects, no third-party recordings.
               function sound(i){if(!ctx||ctx.state!=='running'){say('請先點擊此裝置以啟用音效');return}const notes=[[160,200,170,210],[440,660,880],[330,440,330,440],[1800,2300,1800],[330,220,110],[130,90,150],[1047,1319],[523,659,784,1047]][i];notes.forEach((f,j)=>{if(voices.size>=48)return;const g=ctx.createGain(),t=ctx.currentTime+j*.12;let o;if(i===0){const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.18),ctx.sampleRate),a=b.getChannelData(0);for(let k=0;k<a.length;k++)a[k]=(Math.random()*2-1)*Math.exp(-k/a.length*6);o=ctx.createBufferSource();o.buffer=b}else{o=ctx.createOscillator();o.frequency.value=f;o.type=i===5?'triangle':'sine'}g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.35,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(gain);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};o.start(t);o.stop(t+.27)});if(!frame)monitor()}
               function cap(){
-                  while (layer.childElementCount > 240) {
-                      const oldest = layer.querySelector('span');
-                      clearLettering(oldest);
-                      oldest.remove();
-                  }
+                  while(layer.childElementCount>240)layer.querySelector('span').remove();
               }
               // Defer sprite allocation until the first visual event or the visual tab opens.
               let visuals;
@@ -5960,39 +5740,8 @@ addSongBtn.onclick = () => {
               function visual(index) {
                   getVisuals().play(index);
               }
-              function chat(message,color,size) {
-                  const item = document.createElement('span');
-                  item.textContent = message;
-                  Object.assign(item.style,{
-                      left:'100%', top:(15+Math.random()*40)+'%', whiteSpace:'nowrap',
-                      color, fontSize:size===undefined?'clamp(16px,4cqh,36px)':size+'px',
-                      fontWeight:'900', animation:'ktvFxFly 5s linear both'
-                  });
-                  layer.append(item);
-                  const layout = measureLettering(item);
-                  if (layout) {
-                      const art = roundLettering(layout,color,'#000',2.5,2);
-                      if (art) {
-                          item.style.color = 'transparent';
-                          showLettering(item,art);
-                      }
-                  }
-                  setTimeout(()=>{
-                      clearLettering(item);
-                      item.remove();
-                  },5100);
-                  cap();
-              }
-              function stop(){
-                  voices.forEach(o=>{try{o.stop()}catch(e){}});
-                  voices.clear();
-                  cancelAnimationFrame(frame);
-                  frame=0;
-                  meter(0);
-                  visuals?.clear();
-                  for (const item of layer.querySelectorAll('span')) clearLettering(item);
-                  layer.replaceChildren();
-              }
+              function chat(s,c,size){const e=document.createElement('span');e.textContent=s;Object.assign(e.style,{left:'100%',top:(15+Math.random()*40)+'%',whiteSpace:'nowrap',color:c,fontSize:size===undefined?'clamp(16px,4cqh,36px)':size+'px',fontWeight:'900',textShadow:'1px 2px #000',animation:'ktvFxFly 5s linear both'});layer.append(e);setTimeout(()=>e.remove(),5100);cap()}
+              function stop(){voices.forEach(o=>{try{o.stop()}catch(e){}});voices.clear();cancelAnimationFrame(frame);frame=0;meter(0);visuals?.clear();layer.replaceChildren()}
               function valid(e){return e&&(['sound','visual'].includes(e.type)&&Number.isInteger(e.index)&&e.index>=0&&e.index<8||e.type==='chat'&&typeof e.message==='string'&&e.message.trim().length>0&&e.message.length<=60&&typeof e.color==='string'&&/^#[0-9a-f]{6}$/i.test(e.color)&&(e.size===undefined||[20,32,44].includes(e.size))||e.type==='stop'||e.type==='volume'&&Number.isFinite(e.volume)&&e.volume>=0&&e.volume<=100)}
               function apply(e){if(!owner()||!valid(e)||e.session_id!==localLyricsSession)return;if(e.type==='sound')sound(e.index);else if(e.type==='visual')visual(e.index);else if(e.type==='chat')chat(e.message,e.color,e.size);else if(e.type==='volume'){setVol(e.volume);publishMeter(lastMeter<0?0:lastMeter,true)}else{stop();publishMeter(0,true)}}
               async function warn(){if(noticeBusy)return;noticeBusy=true;try{await showKtvNotice({heading:'娛樂同步',title:'未設定主要裝置',body:'請先連線並設定主要裝置，再使用娛樂功能。'});}finally{noticeBusy=false}}
