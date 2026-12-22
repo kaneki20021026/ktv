@@ -1225,7 +1225,6 @@ input[type=checkbox]{width:18px;height:18px}
                         AppState.sync.hasSeenRemoteState = true;
                     } else if (AppState.sync.lastRemoteIsPlaying !== data.is_playing) {
                         // 僅在 is_playing 改變時才處理
-                        if (!data.is_playing && loadedTrack) loadedTrack.playWhenCued = false;
                         const currentState = AppState.player.getPlayerState();
                         const isPlaying = currentState === YT.PlayerState.PLAYING;
                         if (data.is_playing && !isPlaying) {
@@ -3779,7 +3778,6 @@ input[type=checkbox]{width:18px;height:18px}
 
             const playbackKey = 'siamKtv.playbackPosition';
             let playerReady = false, loadedTrack = null;
-            let firstTrackAfterReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
             function currentVideoReady() {
                 const player = AppState.player;
                 if (!playerReady || !loadedTrack || loadedTrack.url !== AppState.queue[AppState.currentSongIndex]?.url) return false;
@@ -3807,14 +3805,12 @@ input[type=checkbox]{width:18px;height:18px}
                 const start = 0;
                 const cmd = remotePlaybackCommand(latestLyricsSession);
                 const play = cmd?.play ?? (AppState.settings.autoplayEnabled && !remoteOnly());
-                const playWhenCued = firstTrackAfterReload && !restart && !cmd && play;
-                firstTrackAfterReload = false;
-                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, autoplayBlocked:false, playWhenCued};
+                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, autoplayBlocked:false};
                 if (!start) {
                     try { sessionStorage.removeItem(playbackKey); } catch (_) {}
                 }
                 b7.pauseRequested = false;
-                if (play && !playWhenCued) AppState.player.loadVideoById(videoId, start);
+                if (play) AppState.player.loadVideoById(videoId, start);
                 else AppState.player.cueVideoById(videoId, start);
             }
 
@@ -3831,7 +3827,6 @@ input[type=checkbox]{width:18px;height:18px}
             }
             function handleAutoplayBlocked() {
                 if (!loadedTrack || remoteOnly() || b7.pauseRequested || pageSuspended) return;
-                loadedTrack.playWhenCued = false;
                 loadedTrack.autoplayBlocked = true;
                 updateMobilePlayPauseButton();
             }
@@ -3894,20 +3889,6 @@ input[type=checkbox]{width:18px;height:18px}
                             disableInitialCC();
                             track.captionsPending = false;
                         }, 700);
-                    }
-                    if (event.data === YT.PlayerState.CUED) {
-                        if (track.playWhenCued && track.index === AppState.currentSongIndex &&
-                            event.target.getPlayerState() === YT.PlayerState.CUED) {
-                            track.playWhenCued = false;
-                            if (AppState.settings.autoplayEnabled && !remoteOnly() && !pageSuspended &&
-                                !b7.pauseRequested && !track.autoplayBlocked && !remotePlaybackCommand(latestLyricsSession)) {
-                                event.target.playVideo();
-                            }
-                        }
-                        disableInitialCC();
-                    } else if (event.data === YT.PlayerState.PLAYING || event.data === YT.PlayerState.PAUSED ||
-                               event.data === YT.PlayerState.ENDED) {
-                        track.playWhenCued = false;
                     }
                     if (event.data === YT.PlayerState.PLAYING) track.autoplayBlocked = false;
                     if (event.data === YT.PlayerState.ENDED) {
@@ -4326,7 +4307,6 @@ input[type=checkbox]{width:18px;height:18px}
 
             function toggleAutoplay() {
                 AppState.settings.autoplayEnabled = !AppState.settings.autoplayEnabled;
-                if (!AppState.settings.autoplayEnabled && loadedTrack) loadedTrack.playWhenCued = false;
                 localStorage.setItem(autoplayKey, String(AppState.settings.autoplayEnabled));
 
                 const toggleBtn = AppState.domCache.get('toggleAutoplayBtn');
@@ -4425,7 +4405,6 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             function toggleMobilePlayPause() {
-                if (loadedTrack) loadedTrack.playWhenCued = false;
                 if (followerSession()) {
                     sendRemotePlayback();
                     if (remoteOnly()) return;
