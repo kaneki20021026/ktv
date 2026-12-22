@@ -940,9 +940,6 @@ input[type=checkbox]{width:18px;height:18px}
             // ========================================
             // 應用狀態管理 - 封裝所有全局變數
             // ========================================
-            // The old shared key included an automatically saved false on first visit.
-            const desktopPlayback = matchMedia('(min-width:769px)').matches;
-            const autoplayKey = desktopPlayback ? 'siamKtv.desktopAutoplay' : 'autoplayEnabled';
             const AppState = {
                 // 播放器相關
                 player: null,
@@ -989,7 +986,14 @@ input[type=checkbox]{width:18px;height:18px}
 
                 // 設定相關
                 settings: {
-                    autoplayEnabled: (localStorage.getItem(autoplayKey) ?? String(desktopPlayback)) === 'true'
+                    autoplayEnabled: (() => {
+                        const saved = localStorage.getItem('autoplayEnabled');
+                        if (saved === null) {
+                            localStorage.setItem('autoplayEnabled', 'false');
+                            return false;
+                        }
+                        return saved === 'true';
+                    })()
                 },
 
                 // Firebase 同步狀態
@@ -1121,7 +1125,6 @@ input[type=checkbox]{width:18px;height:18px}
                         AppState.queue = [];
                     }
                     refreshWelcomeVisibility();
-                    loadCurrentVideo();
                     scheduleUIUpdate();
                 });
 
@@ -1147,7 +1150,6 @@ input[type=checkbox]{width:18px;height:18px}
                     handleLyricsSyncUpdate(snapshot.val());
                 });
                 window.addEventListener('pagehide', () => {
-                    savePlaybackPosition();
                     pageSuspended = true;
                     recheckMasterSession();
                     releaseTabLock();
@@ -1158,8 +1160,7 @@ input[type=checkbox]{width:18px;height:18px}
                     recheckMasterSession();
                 });
                 document.addEventListener('visibilitychange', () => {
-                    if (document.hidden) savePlaybackPosition();
-                    else if (!pageSuspended) recheckMasterSession();
+                    if (!document.hidden && !pageSuspended) recheckMasterSession();
                 });
                 setInterval(() => {
                     if (AppState.lyricsSync.hasMasterDevice && !activeLyricsSession()) {
@@ -1187,11 +1188,35 @@ input[type=checkbox]{width:18px;height:18px}
                     initialIndexReady = true;
                     const index = snapshot.val();
                     if (index !== null && index !== AppState.currentSongIndex) {
+                        const oldIndex = AppState.currentSongIndex;
                         AppState.currentSongIndex = index;
                         b7Sync();
+
+                        // 如果索引改變且播放器已準備好，載入新歌曲
+                        if (oldIndex !== index && AppState.currentSongIndex >= 0 && AppState.currentSongIndex < AppState.queue.length) {
+                            const song = AppState.queue[AppState.currentSongIndex];
+                            const videoId = extractVideoId(song.url);
+
+                            console.log('🔄 Firebase 切歌: 從索引', oldIndex, '到', AppState.currentSongIndex, '歌曲:', song.songName);
+
+                            // 載入影片（恢復原本的邏輯，不限制主裝置）
+                            if (videoId && AppState.player) {
+                                // 根據自動播放設定使用不同的方法
+                                if (AppState.settings.autoplayEnabled) {
+                                    console.log('🎬 Firebase 更新: 自動播放已開啟，使用 loadVideoById');
+                                    if (AppState.player.loadVideoById) {
+                                        AppState.player.loadVideoById(videoId);
+                                    }
+                                } else {
+                                    console.log('⏸️ Firebase 更新: 自動播放已關閉，使用 cueVideoById');
+                                    if (AppState.player.cueVideoById) {
+                                        AppState.player.cueVideoById(videoId);
+                                    }
+                                }
+                            }
+                        }
                         scheduleUIUpdate();
                     }
-                    loadCurrentVideo();
                     refreshWelcomeVisibility();
                 });
             }
@@ -1593,7 +1618,7 @@ input[type=checkbox]{width:18px;height:18px}
             setFullLyricSize(savedFullLyricSize, false);
             byId('fullLyricSize').addEventListener('input', event => setFullLyricSize(event.target.value));
             function resetLyricSettings(){
-                if (AppState.settings.autoplayEnabled !== desktopPlayback) toggleAutoplay();
+                if(AppState.settings.autoplayEnabled)toggleAutoplay();
                 setLyricsOverlay(lyricDefaults.overlay, false);
                 byId('showNext').checked = lyricDefaults.preview;
                 byId('lyricSize').value = lyricDefaults.size;
@@ -1897,10 +1922,6 @@ input[type=checkbox]{width:18px;height:18px}
                 }
                 if (song) prepareLyrics(song);
                 if (!song) {
-                    if (initialQueueReady && initialIndexReady && loadedTrack) {
-                        loadedTrack = null;
-                        try { sessionStorage.removeItem(playbackKey); } catch (_) {}
-                    }
                     byId('mobileVolumeControl').style.display = 'none';
                     if (AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING) {
                         AppState.player?.stopVideo?.();
@@ -1918,7 +1939,7 @@ input[type=checkbox]{width:18px;height:18px}
                 }
             }
             function syncSettingRanges(){for(const id of ['lyricSize','lyricGap','fullLyricSize']){const el=byId(id);if(!el)continue;el.style.setProperty('--setting-fill',((Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))*100)+'%');if(id!=='fullLyricSize')byId(id+'Value').textContent=el.value;}}
-            function syncSettingPlayback(isPlaying){const btn=byId('settingPlayPause');if(!btn)return;const song=AppState.queue[AppState.currentSongIndex];btn.disabled=!song||(!followerSession()&&!AppState.player?.getPlayerState);btn.setAttribute('aria-pressed',String(!!song&&!isPlaying));btn.setAttribute('aria-label',isPlaying?'暫停':'播放');btn.querySelector('path').setAttribute('d',isPlaying?'M7 5h3v14H7zM14 5h3v14h-3z':'M7 4l14 8-14 8z');}
+            function syncSettingPlayback(isPlaying){const btn=byId('settingPlayPause');if(!btn)return;const song=AppState.queue[AppState.currentSongIndex];btn.disabled=!song||!AppState.player?.getPlayerState;btn.setAttribute('aria-pressed',String(!!song&&!isPlaying));btn.setAttribute('aria-label',isPlaying?'暫停':'播放');btn.querySelector('path').setAttribute('d',isPlaying?'M7 5h3v14H7zM14 5h3v14h-3z':'M7 4l14 8-14 8z');}
             function updateControlPanel() {
                 const song = AppState.queue[AppState.currentSongIndex];
                 const video = song && extractVideoId(song.url);
@@ -2000,7 +2021,6 @@ input[type=checkbox]{width:18px;height:18px}
 
                         if (duration > 0) {
                             const percentage = (currentTime / duration) * 100;
-                            savePlaybackPosition();
                             updateProgressBar(percentage, currentTime, duration);
                             b7Sync();
                         }
@@ -2058,9 +2078,7 @@ input[type=checkbox]{width:18px;height:18px}
             // 手機版：更新進度條
             
             const lyricsNow=()=>Date.now()+lyricsServerOffset;
-            let remoteModeWas = false, remoteCommandSeen = null;
-            const commandKey = 'siamKtv.lastPlaybackCommand';
-            try { remoteCommandSeen = sessionStorage.getItem(commandKey); } catch (_) {}
+            let remoteModeWas=false, remoteCommandSeen=null;
             function activeLyricsSession() {
                 if (!lyricsConnected || pageSuspended || !validLyricsSession(latestLyricsSession, lyricsNow())) return null;
                 return latestLyricsSession;
@@ -2083,45 +2101,8 @@ input[type=checkbox]{width:18px;height:18px}
                 if(remote!==remoteModeWas){remoteModeWas=remote;AppState.sync.hasSeenRemoteState=false;b7CancelPauseCheck();b7.pauseRequested=false;}
                 updateMobilePlayPauseButton();
             }
-            async function sendRemotePlayback() {
-                const target = followerSession();
-                if (!target) return;
-                const session = target.session_id, id = newSessionId();
-                const song = AppState.queue[AppState.currentSongIndex]?.url || target.song_id || '';
-                try {
-                    await lyricsSyncRef.transaction(current => {
-                        if (followerSession()?.session_id !== session || !validLyricsSession(current, lyricsNow())
-                            || current.session_id !== session) return;
-                        const pending = current.playback_command;
-                        const active = pending && pending.id !== current.playback_ack &&
-                            (!pending.song_id || pending.song_id === song) && lyricsNow() - pending.created < 8000;
-                        const playing = active ? pending.play : current.playback_state === 1;
-                        return {...current, playback_command: {id, play: !playing, created: lyricsNow(), session_id: session, song_id: song}};
-                    }, undefined, false);
-                } catch (error) { console.warn('遙控播放失敗', error); }
-            }
-            function remotePlaybackCommand(data) {
-                const cmd = data?.playback_command;
-                if (!ownsLyricsSession() || !cmd || cmd.session_id !== localLyricsSession ||
-                    cmd.id === remoteCommandSeen || cmd.id === data.playback_ack ||
-                    (cmd.song_id && cmd.song_id !== AppState.queue[AppState.currentSongIndex]?.url) ||
-                    typeof cmd.play !== 'boolean' || !Number.isFinite(cmd.created) ||
-                    Math.abs(lyricsNow() - cmd.created) > 8000) return null;
-                return cmd;
-            }
-            function receiveRemotePlayback(data) {
-                const cmd = remotePlaybackCommand(data);
-                if (!cmd || !currentVideoReady()) return;
-                const player = AppState.player;
-                const state = player.getPlayerState();
-                // A request received before cue/load completes remains in the session.
-                if (state === -1 && !loadedTrack.mutedRetry) return;
-                b7.pauseRequested = !cmd.play;
-                remoteCommandSeen = cmd.id;
-                try { sessionStorage.setItem(commandKey, cmd.id); } catch (_) {}
-                if (cmd.play && state !== YT.PlayerState.PLAYING) player.playVideo();
-                if (!cmd.play && state !== YT.PlayerState.PAUSED && state !== YT.PlayerState.CUED) player.pauseVideo();
-            }
+            async function sendRemotePlayback(){const d=followerSession();if(!d||!remoteOnly())return;const session=d.session_id,id=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();try{await lyricsSyncRef.transaction(current=>{if(!lyricsConnected||!remoteOnly()||!validLyricsSession(current,lyricsNow())||current.session_id!==session)return;const pending=current.playback_command;const active=pending&&pending.id!==current.playback_ack&&lyricsNow()-pending.created<8000;const playing=active?pending.play:current.playback_state===1;return {...current,playback_command:{id,play:!playing,created:lyricsNow(),session_id:session}}},undefined,false)}catch(e){console.warn('遙控播放失敗',e)}}
+            function receiveRemotePlayback(data){const cmd=data?.playback_command;if(!ownsLyricsSession()||!cmd||cmd.session_id!==localLyricsSession||cmd.id===remoteCommandSeen||cmd.id===data.playback_ack||typeof cmd.play!=='boolean'||!Number.isFinite(cmd.created)||Math.abs(lyricsNow()-cmd.created)>8000||!AppState.player?.getPlayerState)return;remoteCommandSeen=cmd.id;if(cmd.play){b7.pauseRequested=false;AppState.player.playVideo()}else{b7.pauseRequested=true;AppState.player.pauseVideo()}}
             function validLyricsSession(data,now){
                 return !!(data&&typeof data.session_id==='string'&&data.session_id&&data.master_device_id&&Number.isFinite(data.last_update)&&now-data.last_update<=10000&&data.last_update-now<=10000);
             }
@@ -2219,11 +2200,7 @@ input[type=checkbox]{width:18px;height:18px}
                     const renewed = navigator.locks ? session : newSessionId();
                     const result = await lyricsSyncRef.transaction(current => {
                         if (!currentAttempt() || !sameLyricsSession(current, session, device)) return;
-                        return {
-                            ...current, session_id:renewed, last_update:firebase.database.ServerValue.TIMESTAMP,
-                            playback_state: currentVideoReady() ? AppState.player.getPlayerState() : -1,
-                            playback_ack: remoteCommandSeen || current.playback_ack || ''
-                        };
+                        return {...current, session_id:renewed, last_update:firebase.database.ServerValue.TIMESTAMP};
                     }, undefined, false);
                     if (!currentAttempt()) return;
                     if (!result.committed || !sameLyricsSession(latestLyricsSession, renewed, device)) {
@@ -2239,7 +2216,6 @@ input[type=checkbox]{width:18px;height:18px}
                 } finally {
                     verifyingSession = null;
                     applyLyricsOwnership();
-                    loadCurrentVideo();
                     if (ownsLyricsSession()) {
                         startMasterDeviceSync();
                         receiveRemotePlayback(latestLyricsSession);
@@ -2345,18 +2321,7 @@ input[type=checkbox]{width:18px;height:18px}
                     if(!ownsLyricsSession() || lyricsWriteBusy) return;
                     const session=localLyricsSession,device=sync.deviceId;
                     const song=AppState.queue[AppState.currentSongIndex];
-                    // Keep the previous position until both the queue and player are ready.
-                    const payload = {last_update: firebase.database.ServerValue.TIMESTAMP};
-                    if (initialQueueReady && initialIndexReady && (!song || currentVideoReady())) {
-                        Object.assign(payload, masterPlayback(), {
-                            current_time: song ? playbackSeconds() : 0,
-                            current_index: AppState.lyrics.currentIndex,
-                            song_id: song?.url || '', song_name: song?.songName || '',
-                            lyrics_data: AppState.lyrics.current, lyrics_enabled: true
-                        });
-                    } else {
-                        payload.playback_state = -1;
-                    }
+                    const payload={...masterPlayback(),current_time:AppState.player?.getCurrentTime?.()||0,current_index:AppState.lyrics.currentIndex,song_id:song?.url||'',song_name:song?.songName||'',lyrics_data:AppState.lyrics.current,lyrics_enabled:true,last_update:firebase.database.ServerValue.TIMESTAMP};
                     lyricsWriteBusy=true;
                     try{
                         const epoch = connectionEpoch;
@@ -3638,102 +3603,6 @@ input[type=checkbox]{width:18px;height:18px}
                 return `YouTube 影片 (${videoId})`;
             }
 
-            const playbackKey = 'siamKtv.playbackPosition';
-            let playerReady = false, loadedTrack = null;
-            let firstLoad = true;
-            function currentVideoReady() {
-                const player = AppState.player;
-                if (!playerReady || !loadedTrack || loadedTrack.url !== AppState.queue[AppState.currentSongIndex]?.url) return false;
-                const id = player.getVideoData?.()?.video_id;
-                // A cued iframe may report its state before exposing video metadata.
-                return id ? loadedTrack.videoId === id : player.getPlayerState() === YT.PlayerState.CUED;
-            }
-            function playbackSeconds() {
-                const time = AppState.player.getCurrentTime();
-                return Number.isFinite(time) && (time > 0 || loadedTrack.started) ? time : loadedTrack.start;
-            }
-            function savePlaybackPosition() {
-                if (!currentVideoReady() || remoteOnly() || AppState.player.getPlayerState() === YT.PlayerState.ENDED) return;
-                const seconds = playbackSeconds();
-                if (!Number.isFinite(seconds) || seconds < 0) return;
-                try {
-                    sessionStorage.setItem(playbackKey, JSON.stringify({
-                        url: loadedTrack.url, index: loadedTrack.index, seconds,
-                        duration: AppState.player.getDuration()
-                    }));
-                } catch (_) {}
-            }
-            function resumePosition(song, videoId) {
-                let saved;
-                try { saved = JSON.parse(sessionStorage.getItem(playbackKey)); } catch (_) {}
-                const master = ownsLyricsSession() ? latestLyricsSession : null;
-                let time, duration;
-                if (saved?.url === song.url && saved.index === AppState.currentSongIndex) {
-                    time = saved.seconds;
-                    duration = saved.duration;
-                } else if (master?.song_id === song.url && master.playback_video === videoId) {
-                    time = master.current_time;
-                    duration = master.playback_duration;
-                }
-                return Number.isFinite(time) && time > 0 && !(duration > 0 && time >= duration - 0.5) ? time : 0;
-            }
-            function loadCurrentVideo(restart = false) {
-                if (!playerReady || !initialQueueReady || !initialIndexReady || pageSuspended) return;
-                if (savedSession && !ownsLyricsSession()) return;
-                const index = AppState.currentSongIndex;
-                const song = AppState.queue[index];
-                if (!song) {
-                    loadedTrack = null;
-                    try { sessionStorage.removeItem(playbackKey); } catch (_) {}
-                    return;
-                }
-                if (!restart && loadedTrack?.url === song.url && loadedTrack.index === index) return;
-                const videoId = extractVideoId(song.url);
-                if (!videoId) return;
-                const start = firstLoad && !restart ? resumePosition(song, videoId) : 0;
-                const cmd = remotePlaybackCommand(latestLyricsSession);
-                const play = cmd?.play ?? (AppState.settings.autoplayEnabled && !remoteOnly());
-                firstLoad = false;
-                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, mutedRetry:false};
-                if (!start) {
-                    try { sessionStorage.removeItem(playbackKey); } catch (_) {}
-                }
-                b7.pauseRequested = false;
-                if (play) AppState.player.loadVideoById(videoId, start);
-                else AppState.player.cueVideoById(videoId, start);
-            }
-
-            // The CC module may load after onReady. Limit any changes to startup
-            // so the listener can still enable YouTube captions during playback.
-            function disableInitialCC() {
-                if (!loadedTrack?.captionsPending || !currentVideoReady()) return;
-                const player = AppState.player;
-                const available = player.getOptions?.();
-                for (const module of ['captions', 'cc']) {
-                    if (Array.isArray(available) && !available.includes(module)) continue;
-                    try { player.unloadModule?.(module); } catch (_) {}
-                }
-            }
-            function handleAutoplayBlocked() {
-                const track = loadedTrack;
-                const player = AppState.player;
-                if (!track || remoteOnly() || track.mutedRetry || b7.pauseRequested) return;
-                track.mutedRetry = true;
-                player.mute?.();
-                player.playVideo();
-                showKtvNotice({
-                    heading:'播放設定', title:'瀏覽器限制了有聲播放',
-                    body:'請在這部裝置上按一下，讓影片以聲音播放。', accept:'開啟聲音',
-                    onAccept: () => {
-                        if (remoteOnly()) return;
-                        player.unMute?.();
-                        if (track === loadedTrack && !b7.pauseRequested && player.getPlayerState() !== YT.PlayerState.PLAYING) {
-                            player.playVideo();
-                        }
-                    }
-                });
-            }
-
             // YouTube IFrame API 準備就緒時的回調
             function onYouTubeIframeAPIReady() {
                 AppState.player = new YT.Player('player', {
@@ -3753,8 +3622,6 @@ input[type=checkbox]{width:18px;height:18px}
                     },
                     events: {
                         'onReady': onPlayerReady,
-                        'onApiChange': disableInitialCC,
-                        'onAutoplayBlocked': handleAutoplayBlocked,
                         'onStateChange': onPlayerStateChange
                     }
                 });
@@ -3775,31 +3642,31 @@ input[type=checkbox]{width:18px;height:18px}
                     console.log('🔊 初始音量設置為 100%');
                 }
 
-                playerReady = true;
-                loadCurrentVideo();
+                // 強制關閉字幕
+                try {
+                    if (AppState.player && AppState.player.unloadModule) {
+                        AppState.player.unloadModule('captions');
+                        AppState.player.unloadModule('cc');
+                        console.log('YouTube captions disabled');
+                    }
+                } catch (error) {
+                    console.log('Could not unload captions:', error);
+                }
+
                 scheduleUIUpdate();
+
+                // 載入初始歌曲（恢復原本的邏輯，不限制主裝置）
+                if (AppState.currentSongIndex >= 0 && AppState.currentSongIndex < AppState.queue.length) {
+                    const currentSong = AppState.queue[AppState.currentSongIndex];
+                    const videoId = extractVideoId(currentSong.url);
+                    if (videoId) {
+                        if (AppState.settings.autoplayEnabled) AppState.player.loadVideoById(videoId);
+                        else AppState.player.cueVideoById(videoId);
+                    }
+                }
             }
 
             function onPlayerStateChange(event) {
-                if (currentVideoReady()) {
-                    const track = loadedTrack;
-                    if (event.data === YT.PlayerState.PLAYING && !track.started) {
-                        track.started = true;
-                        disableInitialCC();
-                        setTimeout(() => {
-                            if (loadedTrack !== track) return;
-                            disableInitialCC();
-                            track.captionsPending = false;
-                        }, 700);
-                    }
-                    if (event.data === YT.PlayerState.CUED) disableInitialCC();
-                    if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.CUED) savePlaybackPosition();
-                    if (event.data === YT.PlayerState.ENDED) {
-                        try { sessionStorage.removeItem(playbackKey); } catch (_) {}
-                    } else {
-                        receiveRemotePlayback(latestLyricsSession);
-                    }
-                }
                 if(remoteOnly()){if(event.data===YT.PlayerState.PLAYING||event.data===YT.PlayerState.BUFFERING)AppState.player.pauseVideo();AppState.isPlaying=false;stopProgressUpdate();stopLyricsSync();updateMobilePlayPauseButton();return;}
                 if(event.data!==YT.PlayerState.PAUSED)b7CancelPauseCheck();
                 // 當影片結束時自動播放下一首
@@ -4189,7 +4056,38 @@ input[type=checkbox]{width:18px;height:18px}
                     return;
                 }
 
-                loadCurrentVideo(true);
+                if (!AppState.player) {
+                    console.error('Player not ready');
+                    return;
+                }
+
+                // 載入影片
+                try {
+                    // 根據自動播放設定使用不同的方法
+                    if (AppState.settings.autoplayEnabled) {
+                        console.log('🎬 自動播放已開啟，使用 loadVideoById');
+                        AppState.player.loadVideoById(videoId); // 載入並自動播放
+                    } else {
+                        console.log('⏸️ 自動播放已關閉，使用 cueVideoById');
+                        AppState.player.cueVideoById(videoId); // 載入但不自動播放
+                    }
+
+                    // 強制關閉字幕
+                    setTimeout(() => {
+                        try {
+                            if (AppState.player.unloadModule) {
+                                AppState.player.unloadModule('captions');
+                                AppState.player.unloadModule('cc');
+                            }
+                        } catch (error) {
+                            console.log('Could not unload captions on play:', error);
+                        }
+                    }, 500);
+
+                    console.log('Video loaded');
+                } catch (error) {
+                    console.error('Error playing video:', error);
+                }
                 prepareLyrics(song);
 
                 await saveToFirebase();
@@ -4210,7 +4108,7 @@ input[type=checkbox]{width:18px;height:18px}
 
             function toggleAutoplay() {
                 AppState.settings.autoplayEnabled = !AppState.settings.autoplayEnabled;
-                localStorage.setItem(autoplayKey, String(AppState.settings.autoplayEnabled));
+                localStorage.setItem('autoplayEnabled', AppState.settings.autoplayEnabled.toString());
 
                 const toggleBtn = AppState.domCache.get('toggleAutoplayBtn');
                 if (AppState.settings.autoplayEnabled) {
@@ -4308,14 +4206,7 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             function toggleMobilePlayPause() {
-                if (followerSession()) {
-                    sendRemotePlayback();
-                    if (remoteOnly()) return;
-                    const player = AppState.player;
-                    if (displayedPlaying()) player?.pauseVideo?.();
-                    else player?.playVideo?.();
-                    return;
-                }
+                if(remoteOnly()){sendRemotePlayback();return;}
                 if (!AppState.player || !AppState.player.getPlayerState) {
                     console.log('播放器尚未準備好');
                     return;
@@ -4359,7 +4250,7 @@ input[type=checkbox]{width:18px;height:18px}
             }
 
             function updateMobilePlayPauseButton() {
-                const isPlaying = followerSession()?displayedPlaying():Boolean(AppState.queue[AppState.currentSongIndex] && AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING);
+                const isPlaying = remoteOnly()?displayedPlaying():Boolean(AppState.queue[AppState.currentSongIndex] && AppState.player?.getPlayerState && AppState.player.getPlayerState() === YT.PlayerState.PLAYING);
                 b7Sync();
                 byId('mobilePlayIconSvg').style.display = isPlaying ? 'none' : 'block';
                 byId('mobilePauseIconSvg').style.display = isPlaying ? 'block' : 'none';
@@ -4449,7 +4340,7 @@ input[type=checkbox]{width:18px;height:18px}
                     cancel.hidden=!options.confirm;
                     accept.textContent=options.accept||(options.confirm?'確認':'完成');
                     let answer=false;
-                    accept.onclick=()=>{answer=true;dialog.close();options.onAccept?.();};
+                    accept.onclick=()=>{answer=true;dialog.close();};
                     cancel.onclick=close.onclick=()=>dialog.close();
                     dialog.oncancel=e=>{e.preventDefault();dialog.close();};
                     dialog.onclick=e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();};
