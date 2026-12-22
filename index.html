@@ -1148,6 +1148,7 @@ input[type=checkbox]{width:18px;height:18px}
                     handleLyricsSyncUpdate(snapshot.val());
                 });
                 window.addEventListener('pagehide', () => {
+                    savePlaybackPosition();
                     pageSuspended = true;
                     recheckMasterSession();
                     releaseTabLock();
@@ -1158,7 +1159,8 @@ input[type=checkbox]{width:18px;height:18px}
                     recheckMasterSession();
                 });
                 document.addEventListener('visibilitychange', () => {
-                    if (!document.hidden && !pageSuspended) recheckMasterSession();
+                    if (document.hidden) savePlaybackPosition();
+                    else if (!pageSuspended) recheckMasterSession();
                 });
                 setInterval(() => {
                     if (AppState.lyricsSync.hasMasterDevice && !activeLyricsSession()) {
@@ -2186,6 +2188,7 @@ input[type=checkbox]{width:18px;height:18px}
 
                         if (duration > 0) {
                             const percentage = (currentTime / duration) * 100;
+                            savePlaybackPosition();
                             updateProgressBar(percentage, currentTime, duration);
                             b7Sync();
                         }
@@ -3778,6 +3781,7 @@ input[type=checkbox]{width:18px;height:18px}
 
             const playbackKey = 'siamKtv.playbackPosition';
             let playerReady = false, loadedTrack = null;
+            let firstLoad = true;
             function currentVideoReady() {
                 const player = AppState.player;
                 if (!playerReady || !loadedTrack || loadedTrack.url !== AppState.queue[AppState.currentSongIndex]?.url) return false;
@@ -3789,23 +3793,60 @@ input[type=checkbox]{width:18px;height:18px}
                 const time = AppState.player.getCurrentTime();
                 return Number.isFinite(time) && (time > 0 || loadedTrack.started) ? time : loadedTrack.start;
             }
+            // Store playback position in this tab only; do not change the autoplay decision.
+            function savePlaybackPosition() {
+                try {
+                    const track = loadedTrack;
+                    if (!track || pageSuspended || remoteOnly() || !currentVideoReady() ||
+                        track.index !== AppState.currentSongIndex) return;
+                    const song = AppState.queue[track.index];
+                    if (!song || (song.addedAt ?? null) !== track.addedAt) return;
+                    const state = AppState.player.getPlayerState();
+                    // Unstarted/buffering/ended events must not overwrite a valid resume point.
+                    if (![YT.PlayerState.PLAYING, YT.PlayerState.PAUSED, YT.PlayerState.CUED].includes(state)) return;
+                    const seconds = playbackSeconds();
+                    const duration = AppState.player.getDuration();
+                    if (!Number.isFinite(seconds) || seconds < 0) return;
+                    sessionStorage.setItem(playbackKey, JSON.stringify({
+                        url: track.url, index: track.index, addedAt: track.addedAt, seconds,
+                        duration: Number.isFinite(duration) && duration > 0 ? duration : null
+                    }));
+                } catch (_) { /* Storage or the iframe can be unavailable while unloading. */ }
+            }
+            function resumePosition(song, videoId) {
+                let saved;
+                try { saved = JSON.parse(sessionStorage.getItem(playbackKey)); } catch (_) {}
+                const master = ownsLyricsSession() ? latestLyricsSession : null;
+                let time, duration;
+                if (saved?.url === song.url && saved.index === AppState.currentSongIndex &&
+                    (!Object.prototype.hasOwnProperty.call(saved, 'addedAt') || saved.addedAt === (song.addedAt ?? null))) {
+                    time = saved.seconds;
+                    duration = saved.duration;
+                } else if (master?.song_id === song.url && master.playback_video === videoId) {
+                    time = master.current_time;
+                    duration = master.playback_duration;
+                }
+                return Number.isFinite(time) && time > 0 && !(Number.isFinite(duration) && duration > 0 && time >= duration - 0.5) ? time : 0;
+            }
             function loadCurrentVideo(restart = false) {
                 if (!playerReady || !initialQueueReady || !initialIndexReady || pageSuspended) return;
                 if (savedSession && !ownsLyricsSession()) return;
                 const index = AppState.currentSongIndex;
                 const song = AppState.queue[index];
                 if (!song) {
+                    firstLoad = false;
                     loadedTrack = null;
                     try { sessionStorage.removeItem(playbackKey); } catch (_) {}
                     return;
                 }
-                if (!restart && loadedTrack?.url === song.url && loadedTrack.index === index) return;
+                if (!restart && loadedTrack?.url === song.url && loadedTrack.index === index && loadedTrack.addedAt === (song.addedAt ?? null)) return;
                 const videoId = extractVideoId(song.url);
                 if (!videoId) return;
-                const start = 0;
+                const start = firstLoad && !restart ? resumePosition(song, videoId) : 0;
                 const cmd = remotePlaybackCommand(latestLyricsSession);
                 const play = cmd?.play ?? (AppState.settings.autoplayEnabled && !remoteOnly());
-                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, autoplayBlocked:false};
+                firstLoad = false;
+                loadedTrack = {videoId, index, url:song.url, addedAt:song.addedAt ?? null, start, started:false, captionsPending:true, autoplayBlocked:false};
                 if (!start) {
                     try { sessionStorage.removeItem(playbackKey); } catch (_) {}
                 }
@@ -3892,6 +3933,7 @@ input[type=checkbox]{width:18px;height:18px}
                     }
                     if (event.data === YT.PlayerState.CUED) disableInitialCC();
                     if (event.data === YT.PlayerState.PLAYING) track.autoplayBlocked = false;
+                    if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.CUED) savePlaybackPosition();
                     if (event.data === YT.PlayerState.ENDED) {
                         try { sessionStorage.removeItem(playbackKey); } catch (_) {}
                     } else {
@@ -4423,11 +4465,20 @@ input[type=checkbox]{width:18px;height:18px}
                 }
 
                 const state = AppState.player.getPlayerState();
-                if (loadedTrack?.autoplayBlocked && state !== YT.PlayerState.PLAYING) {
+                const pendingResume = loadedTrack && !loadedTrack.started && loadedTrack.start > 0 &&
+                    loadedTrack.index === AppState.currentSongIndex &&
+                    loadedTrack.url === AppState.queue[AppState.currentSongIndex]?.url &&
+                    loadedTrack.addedAt === (AppState.queue[AppState.currentSongIndex]?.addedAt ?? null);
+                if (loadedTrack?.autoplayBlocked && state !== YT.PlayerState.PLAYING ||
+                    pendingResume && state === YT.PlayerState.UNSTARTED) {
                     loadedTrack.autoplayBlocked = false;
                     b7.pauseRequested = false;
                     AppState.player.unMute?.();
-                    AppState.player.playVideo();
+                    if (pendingResume && state === YT.PlayerState.UNSTARTED) {
+                        AppState.player.loadVideoById(loadedTrack.videoId, loadedTrack.start);
+                    } else {
+                        AppState.player.playVideo();
+                    }
                     return;
                 }
                 console.log('Mobile play/pause - Current player state:', state);
