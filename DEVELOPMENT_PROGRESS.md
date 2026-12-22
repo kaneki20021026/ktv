@@ -599,3 +599,8 @@
 
 - 儲存的自動播放開關啟用時，刷新後首次載入目前歌曲從 0:00 預載，收到 YouTube CUED 事件後送出一次播放請求。沿用現有主裝置及遠端控制條件。
 - 8 組模擬涵蓋刷新、自動播放開關、切歌、遠端指令、暫停、封鎖及重複事件。瀏覽器政策仍可限制有聲播放。
+
+
+## 2026-12-22 — T2 direct autoplay (bd7028e)
+- Replace T5 first-reload cue/play sequence with direct loadVideoById(videoId, 0) when playback is requested; cue only when playback is not requested. Remove T5 pending flags and callbacks. Preserve existing volume initialization, remote commands, settings and no-progress-resume behavior.
+- Inline JS syntax and GitHub readback passed; deployment and real browser playback not yet verified.
