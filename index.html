@@ -2303,7 +2303,7 @@ input[type=checkbox]{width:18px;height:18px}
                 const player = AppState.player;
                 const state = player.getPlayerState();
                 // A request received before cue/load completes remains in the session.
-                if (state === -1 && !loadedTrack.mutedRetry) return;
+                if (state === -1) return;
                 b7.pauseRequested = !cmd.play;
                 remoteCommandSeen = cmd.id;
                 try { sessionStorage.setItem(commandKey, cmd.id); } catch (_) {}
@@ -3835,7 +3835,7 @@ input[type=checkbox]{width:18px;height:18px}
                 const cmd = remotePlaybackCommand(latestLyricsSession);
                 const play = cmd?.play ?? (AppState.settings.autoplayEnabled && !remoteOnly());
                 firstLoad = false;
-                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, mutedRetry:false};
+                loadedTrack = {videoId, index, url:song.url, start, started:false, captionsPending:true, autoplayNoticePending:false};
                 if (!start) {
                     try { sessionStorage.removeItem(playbackKey); } catch (_) {}
                 }
@@ -3858,21 +3858,18 @@ input[type=checkbox]{width:18px;height:18px}
             function handleAutoplayBlocked() {
                 const track = loadedTrack;
                 const player = AppState.player;
-                if (!track || remoteOnly() || track.mutedRetry || b7.pauseRequested) return;
-                track.mutedRetry = true;
-                player.mute?.();
-                player.playVideo();
+                if (!track || remoteOnly() || track.autoplayNoticePending || b7.pauseRequested) return;
+                track.autoplayNoticePending = true;
+                // Never mute the player to bypass the browser's autoplay policy.
                 showKtvNotice({
                     heading:'播放設定', title:'瀏覽器限制了有聲播放',
-                    body:'請在這部裝置上按一下，讓影片以聲音播放。', accept:'開啟聲音',
+                    body:'請按一下播放，繼續有聲播放歌曲。', accept:'繼續播放',
                     onAccept: () => {
-                        if (remoteOnly()) return;
+                        if (remoteOnly() || track !== loadedTrack || b7.pauseRequested) return;
                         player.unMute?.();
-                        if (track === loadedTrack && !b7.pauseRequested && player.getPlayerState() !== YT.PlayerState.PLAYING) {
-                            player.playVideo();
-                        }
+                        if (player.getPlayerState() !== YT.PlayerState.PLAYING) player.playVideo();
                     }
-                });
+                }).finally(() => { track.autoplayNoticePending = false; });
             }
 
             // YouTube IFrame API 準備就緒時的回調
@@ -3908,6 +3905,7 @@ input[type=checkbox]{width:18px;height:18px}
                 if (AppState.player && AppState.player.setVolume) {
                     const initialVolume = 100;
                     AppState.player.setVolume(initialVolume);
+                    AppState.player.unMute?.();
 
                     // 同步更新手機端顯示（若元素已存在）
                     if (typeof updateMobileVolumeDisplay === 'function') {
