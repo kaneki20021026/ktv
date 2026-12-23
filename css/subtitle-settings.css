@@ -1,3 +1,5 @@
+#controlModal #labMethod{margin:12px 0 0;padding:8px 10px;border-radius:8px;background:#f7eddd;color:#735846;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#controlModal #labMethodName{color:var(--ink);font-size:13px}
 #controlModal #labSDRow{gap:10px;line-height:1.5;margin-bottom:7px}
 #controlModal #labSDState{font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:#735846;margin:0 0 12px}
 #controlModal #labUseSD:disabled+.cassette-switch-face{opacity:.55}

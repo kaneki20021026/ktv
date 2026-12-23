@@ -122,10 +122,10 @@ async function applyAlignment(){
  if(followerSession()||!Lab.sheet||!Lab.timingBase)return;
  const base=Lab.timingBase,id=Lab.id,epoch=++Lab.ccEpoch;
  Lab.ab=null;Lab.ccAuto=false;Lab.ccNote='';
- installClock(base);
+ installClock(base);paintLyricMethod();
  if(Lab.timingMode==='standard'||Lab.source?.type==='supadata'||!base.lines.length)return;
  if(hasNativeWords(base)){
-  Lab.ccNote='優先使用原有'+base.kind+'，未套用字幕偏移。';
+  Lab.ccNote='採用原始字詞時間，未使用 Supadata。';paintLyricMethod();
   return
  }
  const indices=[],rows=[];
@@ -138,7 +138,7 @@ async function applyAlignment(){
  const cached=timingCache.get(base);
  let result=cached;
  if(!result){
-  Lab.ccNote='正在核對字幕，暫時沿用原歌詞時間。';
+  Lab.ccNote='正在核對 Supadata 字幕，暫用原歌詞時間。';paintLyricMethod();
   try{
    result=await labPost('align',{id,rows,perLine:true,duration:labDuration()||Lab.duration||0});
    if(result.ok||result.total)timingCache.set(base,result)
@@ -147,9 +147,9 @@ async function applyAlignment(){
  if(Lab.ccEpoch!==epoch||Lab.id!==id||Lab.timingBase!==base||followerSession()||Lab.timingMode==='standard')return;
  const aligned=result.ok&&result.times?.length===rows.length?timingSheet(base,indices,result.times):base;
  Lab.ccAuto=aligned!==base;
- Lab.ccNote=Lab.ccAuto?'已按 Supadata 時間對齊 '+result.used+'／'+rows.length+' 句，提前 0.3 秒，保留原歌詞。':
-  (result.count?'文字配對 '+result.count+'／'+rows.length+' 句':result.reason||'無可用時間戳')+'，沿用原歌詞時間。';
- installClock(aligned);
+ Lab.ccNote=Lab.ccAuto?'已對齊 '+result.used+'／'+rows.length+' 句，提前 0.3 秒，保留原歌詞。':
+  (result.count?'Supadata 文字配對 '+result.count+'／'+rows.length+' 句':result.total?'已找到 Supadata 字幕，未能配對':result.reason==='no_captions'?'Supadata 找不到字幕':'Supadata 暫時無法讀取')+'，沿用原歌詞時間。';
+ installClock(aligned);paintLyricMethod();
 }
 function bindAlignment(){
  for(const [name,mode] of [['Timed','subtitle'],['Standard','standard']]){

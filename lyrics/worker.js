@@ -515,6 +515,7 @@ async function transcript(id){
  const url=new URL('/transcript',SUPADATA_PROXY);
  url.searchParams.set('id',id);
  const response=await fetch(url,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(27000)});
+ if(response.status===404&&(await response.json()).error==='no_captions')throw Error('no_captions');
  if(!response.ok)throw Error('字幕無法讀取');
  const data=await response.json();
  if(!Array.isArray(data.content)||!data.content.length)throw Error('沒有字幕');
@@ -647,7 +648,10 @@ async function resolveLyrics(path,o){
    memory.set(id,sd.transcript(id).catch(e=>{memory.delete(id);throw e}));
    if(memory.size>50)memory.delete(memory.keys().next().value)
   }
-  data=await memory.get(id);
+  try{data=await memory.get(id)}catch(e){
+   if(e.message!=='no_captions')throw e;
+   return {ok:false,reason:path==='align'?'no_captions':'Supadata 找不到字幕'}
+  }
  }
  if(path==='align')return require('./text-alignment.cjs').lineTimeline(data,rows,duration);
  if(path==='subtitleLyrics'){

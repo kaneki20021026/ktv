@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/settings.css">
     <link rel="stylesheet" href="css/search-notices.css">
     <link rel="stylesheet" href="css/effects.css">
-    <link rel="stylesheet" href="css/subtitle-settings.css">
+    <link rel="stylesheet" href="css/subtitle-settings.css?v=method1">
 </head>
 <body>
 <main>
@@ -35,7 +35,7 @@
             <button id="addSongBtn" class="primary"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> 點歌</button>
             <button id="songListBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> 歌單</button>
             <button id="controlPanelBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg> <span>設定</span></button>
-            <button id="qrCodeBtn" aria-label="掃碼加入"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg><svg class="icon qr-mobile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="2"/><rect x="13.5" y="2.5" width="8" height="8" rx="2"/><rect x="2.5" y="13.5" width="8" height="8" rx="2"/><g fill="currentColor" stroke="none"><rect x="5" y="5" width="3" height="3" rx=".7"/><rect x="16" y="5" width="3" height="3" rx=".7"/><rect x="5" y="16" width="3" height="3" rx=".7"/><rect x="13" y="13" width="4" height="4" rx="1"/><rect x="19" y="13" width="3" height="3" rx=".6"/><rect x="18" y="18" width="4" height="4" rx="1"/><rect x="13" y="19" width="3" height="3" rx=".6"/></g></svg> <span>掃碼加入</span></button>
+            <button id="qrCodeBtn" aria-label="加入"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg><svg class="icon qr-mobile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="2"/><rect x="13.5" y="2.5" width="8" height="8" rx="2"/><rect x="2.5" y="13.5" width="8" height="8" rx="2"/><g fill="currentColor" stroke="none"><rect x="5" y="5" width="3" height="3" rx=".7"/><rect x="16" y="5" width="3" height="3" rx=".7"/><rect x="5" y="16" width="3" height="3" rx=".7"/><rect x="13" y="13" width="4" height="4" rx="1"/><rect x="19" y="13" width="3" height="3" rx=".6"/><rect x="18" y="18" width="4" height="4" rx="1"/><rect x="13" y="19" width="3" height="3" rx=".6"/></g></svg> <span>加入</span></button>
         </nav>
         <button class="expand" id="expandBtn"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/></svg> 大螢幕</button>
     </header>
@@ -127,6 +127,7 @@
 <section class="setting-paper"><div class="setting-lyrics-heading"><h3>歌詞設定</h3><button type="button" id="resetFullLyricSize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a7 7 0 1 1 2 7M4 4v6h6"/></svg><span>恢復預設</span></button></div><label class="setting-check" id="labSDRow">使用並儲存 Supadata 字幕<input type="checkbox" id="labUseSD" aria-describedby="labSDState"><span class="cassette-switch-face" aria-hidden="true"></span></label>
 <div id="labSDState" role="status"></div><div class="setting-rule"></div><h4 id="labTimingLabel">歌詞對齊方式</h4>
 <div class="actions setting-keys setting-modes" role="group" aria-labelledby="labTimingLabel"><button class="setting-key" id="labTimed" type="button" aria-pressed="true">字幕對齊</button><button class="setting-key" id="labStandard" type="button" aria-pressed="false">預設對稱</button></div>
+<div id="labMethod" role="status" aria-atomic="true"><strong id="labMethodName">等待點歌</strong><div id="labMethodNote"></div></div>
 <h4>下方歌詞</h4><button class="switch active" id="toggleLyricsBtn">影片顯示歌詞</button>
 <div class="actions setting-keys setting-modes"><button class="setting-key" id="overlayMode" aria-pressed="true">疊在影片上</button><button class="setting-key" id="bandMode" aria-pressed="false">獨立歌詞區</button></div>
 <label class="setting-range" for="lyricSize">即時歌詞大小 <output id="lyricSizeValue">8</output></label><input type="range" min="5" max="10" step=".5" value="8" id="lyricSize">
@@ -142,7 +143,7 @@
 <div class="notice-actions"><button type="button" id="noticeCancel">取消</button><button type="button" id="noticeAccept">完成</button></div>
 </dialog>
 <dialog id="qrCodeModal" aria-labelledby="qrTitle">
-    <div class="heading"><h2 id="qrTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> 掃碼加入</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+    <div class="heading"><h2 id="qrTitle" tabindex="-1" autofocus><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v1"/></svg> 加入</h2><button class="close" aria-label="關閉"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
     <div class="qr-brand"><strong>暹羅唱房</strong><small>SIAM KTV</small></div>
     <div class="qr-frame"><img src="SIAM_QR_Close_Fit.png" alt="暹羅唱房正式網址 QR Code"></div>
     <p class="qr-invite">掃一掃，一起點歌！</p>
@@ -174,9 +175,9 @@
         <script src="js/effects/controls.js"></script>
         <script src="js/lyrics/parse.js"></script>
         <script src="js/lyrics/clock.js"></script>
-        <script src="js/lyrics/alignment.js"></script>
+        <script src="js/lyrics/alignment.js?v=method1"></script>
         <script src="js/lyrics/supadata.js"></script>
-        <script src="js/lyrics/sources.js"></script>
+        <script src="js/lyrics/sources.js?v=method1"></script>
         <script src="js/bootstrap.js"></script>
     </body>
     <!-- Siam loading deployment refresh 2 -->
