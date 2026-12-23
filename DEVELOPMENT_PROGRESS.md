@@ -1,14 +1,31 @@
 # 暹羅唱房 · SIAM KTV — 開發進度
 
-更新日期：2026-12-21
+更新日期：2026-12-24
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新功能提交：01c067ff19bb61aab4662ffca692bd015f81d8a4
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=01c067f
+- 最新程式提交：e628702b98ffda981aa32e585e93b0fb38f27e21
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=e628702
+
+## 2026-12-24 — 首頁樣式及程式分檔
+
+- [e628702](https://github.com/kaneki20021026/ktv/commit/e628702b98ffda981aa32e585e93b0fb38f27e21) 以 [1ceb96e](https://github.com/kaneki20021026/ktv/commit/1ceb96ed6a14e58f7e209efe0a1db4f254e9f9c0) 為基準。拆分前已建立完整 Git bundle，並在獨立目錄還原及驗證歷史。
+- `index.html` 從 5,738 行縮至 185 行，保留版面、播放器、按鈕、歌詞面板、對話框、圖示及外部 SDK。直接使用相對路徑，不需要建置。下載時須保留目錄結構及原有圖片，請透過 HTTP(S) 開啟以支援歌詞 Worker。
+- `css/` 的 10 份樣式表按原有順序載入，涵蓋基礎樣式、播放器、對話框、響應式排版、唱片、歌單、設定、搜尋與提示、娛樂特效及字幕設定。後段規則仍可能覆蓋前段規則。
+- `js/core.js`、`js/dialogs.js`、`js/playlist.js` 處理共用工具、對話框及歌單。`js/player/` 負責顯示、唱片及播放控制，`js/youtube/` 負責搜尋及播放器 API，`js/sync/` 負責 Firebase 與裝置同步，`js/lyrics/` 負責歌詞解析、排版、計時、對齊及來源切換，`js/effects/` 負責娛樂控制及畫面特效。
+- 使用傳統腳本共用原有全域作用域。先載入函式宣告，最後由 `js/bootstrap.js` 依原次序建立設定、狀態、監聽器及 DOMContentLoaded 初始化流程。原有 YouTube 延遲載入及 `./lyrics/worker.js?v=lyricsHK1` 路徑不變。`lyrics/`、圖片、資料和金鑰設定均未改動。
+- 維護時先查看 `index.html` 的載入順序、相關功能檔及 `js/bootstrap.js` 的狀態與事件綁定。測試網址為 [GitHub Pages](https://kaneki20021026.github.io/ktv/?v=e628702)。
+
+### 回歸測試
+
+- 靜態比對通過。排除資源標籤後的 HTML、依序合併的 CSS、191 個頂層函式原文、114 個其餘頂層語句的內容及順序均一致。所有分檔及合併後的 JavaScript 均通過語法檢查。保留原始碼的空白行與行尾空白。
+- Chrome 159、Firefox 155、WebKit 26.0 在 320、390、430、768、769、1024、1366 px 測試。穩定畫面的 90 組前後截圖逐像素一致。測試涵蓋待機、對話框、搜尋結果、歌單、歌詞及特效面板，動態畫面另以狀態變化驗證。
+- 三款瀏覽器均實際使用 YouTube IFrame API 測試靜音播放、跳轉及暫停。以固定測試資料驗證搜尋、貼上連結、翻頁、重複點歌、SortableJS 拖曳、歷史、清除與取消、隨機排序、循環、自動播放、音量、全螢幕、設定保存、歌詞 Worker、香港繁體轉換、逐字時間、字幕切換及音效指令。
+- 使用 Firebase 10.7.1 SDK 及本機 Realtime Database 模擬器，在兩個獨立 Chrome 工作階段驗證主裝置、歌單、遙控播放、歌詞進度、唱片動畫、彈幕及八款畫面特效。未寫入正式資料庫。未驗證實體手機、正式跨網絡連線、付費字幕請求或實際喇叭輸出。
+- 新增 31 個本地資源請求。Chrome 本機 HTTP/2 每項六次取中位數，外部腳本以固定回應並行載入。每次請求模擬 80／200 ms 延遲時，首次 DOMContentLoaded 分別由 195／447 ms 變為 205／461 ms，再次開啟由 99／233 ms 變為 95／229 ms。若外部腳本已就緒但分檔未快取，首次可能多等約一個請求來回。這項載入差異已獲確認，數值不代表正式網絡速度。
 
 ## 架構及現有功能
-- 單一 index.html，包含 HTML、CSS、JavaScript；GitHub Pages 部署。
+- GitHub Pages 靜態部署。index.html 保留頁面結構，直接引用 css/ 及 js/。歌詞 Worker 與字典保留在 lyrics/。
 - YouTube IFrame API 播放、搜尋、貼上連結、點歌佇列、歷史紀錄、排序、上一首／下一首、播放／暫停、音量、自動播放。
 - LRCLIB 同步歌詞、獨立自動跟隨、影片／完整歌詞顯示、全螢幕。
 - Firebase 多裝置同步：queue、currentSongIndex、history、lyrics_sync、player_state。
