@@ -2,14 +2,6 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="utf-8">
-    <script>
-    // Optional private test link. Remove its fragment before loading external scripts.
-    if (/^#lyrics-key=sd_[a-zA-Z0-9_-]{16,120}$/.test(location.hash)) {
-        const key = location.hash.slice(12);
-        history.replaceState(null, '', location.pathname + location.search);
-        try { sessionStorage.setItem('siam.lyrics.api', key); } catch {}
-    }
-    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#f9efdf">
     <title>暹羅唱房 · SIAM KTV</title>
@@ -786,57 +778,6 @@ input[type=checkbox]{width:18px;height:18px}
 
 </style>
 <style>
-#lab,#labTools{padding:12px 16px;border-radius:18px;background:var(--paper);min-width:0}
-#lab{margin-bottom:16px}#labTools{margin-top:16px}
-#labForm,#labSummary,#labTiming,#labArtistRow,.labAction,.labNudge,.labSwitch,#labForm label{display:flex;align-items:center;gap:9px}
-#labForm label{font-weight:800;gap:6px;margin-right:4px}
-#labForm input,#labArtistRow input{border:1.5px solid var(--ink);background:#fffefa;color:var(--ink);min-width:0;max-width:100%;border-radius:12px;height:41px;padding:0 12px;font-size:16px;flex:1}
-#lab button,#labTools button{font-size:14px;min-height:37px;white-space:nowrap;padding:6px 14px;border:1.5px solid var(--ink);border-radius:12px;box-shadow:1.5px 2px var(--ink);background:var(--cream);font-weight:700}
-#lab button.primary,#labTools button[aria-pressed=true],#labTools button:hover,#labTools button.selected{background:var(--honey)}
-#labTools button:active,#lab button:active{transform:translateY(2px);box-shadow:none}
-#labTools button:disabled,#lab button:disabled{opacity:.55}
-#labMsg:empty{display:none}#labMsg{margin-top:9px;color:#8a401b;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
-#labSummary,.labAction{justify-content:space-between}#labSummary>div{display:flex;gap:8px;align-items:center;min-width:0}#labMode{font-size:13px;padding:4px 10px;background:#ffe5b7;border-radius:9px;flex:none}#labMode[data-ready=yes]{background:#c8e7cb;color:#214e39}
-#labSource{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#labTools #labToggle{border:0;background:transparent;box-shadow:none;padding:0 4px;gap:8px}#labToggle span{font-size:20px;line-height:1;transform:translateY(-2px)}#labToggle[aria-expanded=true] span{transform:rotate(180deg)}
-#labPanel{margin-top:10px;border-top:1px dashed #b5997e;padding:14px 0 3px}
-.labNote{font-size:13px;line-height:1.55;color:#77543d;margin:9px 0 11px;overflow-wrap:anywhere}.labNote a{color:inherit}
-.labAction{flex-wrap:wrap}.labNudge output,#labClock{font-variant-numeric:tabular-nums;min-width:62px;text-align:center;font-weight:700;font-size:14px}
-#labTools .labNudge button{padding:5px 10px;min-width:36px}
-#labTiming input{flex:1;min-width:40px;width:100%}
-#labTiming{padding:9px;background:#f8eddd;border-radius:13px}
-#labList{display:grid;gap:8px;max-height:min(36vh,330px);overflow-y:auto;overscroll-behavior:contain;padding:1px 4px 4px 0;scrollbar-width:thin}
-#labTools #labList button{background:#fffcf4;white-space:normal;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;row-gap:4px;box-shadow:none;border:1px solid #c9af92;align-items:center;padding:10px 12px}
-#labList b,#labList small{overflow-wrap:anywhere;line-height:1.45}#labList small{grid-column:1/3;font-weight:500;font-size:12px;color:#785d49}
-#labList em{font-style:normal;font-size:12px;color:#705032;border-radius:7px;padding:3px 6px;background:#f6e6cd}
-#labTools #labList button.selected{background:#fff0ce;border:1.5px solid var(--ink)}
-.labEnd{margin:12px 0 6px;justify-content:flex-start}
-#labTools #labCredit{margin-bottom:0}
-#labInfo,#labStatus{font-weight:600}
-@media(max-width:768px){#lab,#labTools{padding:10px 11px;border-radius:15px}
-#labForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}#labForm label{grid-column:span 2;font-size:14px}#labForm label svg{width:17px;height:17px}#labForm input{height:38px;width:100%;padding:0 9px}
-#labForm label:after{content:'獨立房間';font-size:11px;margin-left:auto;color:var(--muted);font-weight:500}
-#labSummary>div{flex-direction:column;align-items:flex-start;gap:5px}#labSource{display:block;max-width:100%;font-size:12px}
-#lab button,#labTools button{font-size:13px;padding:5px 10px}#labTools .labSwitch{width:100%}#labTools .labSwitch button{flex:1}
-#labArtistRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto;gap:6px}#labArtistRow input{width:100%;padding:0 7px}
-#labTools #labToggle{gap:3px}#labTiming{padding:6px;gap:4px}}
-#lab #labPreview{margin:8px 0 2px;background:var(--honey)}
-#lab [hidden],#labTools [hidden]{display:none!important}
-
-.labNudge{flex-wrap:wrap}
-#labTools #labAlign{background:#ffedc9}
-@media(max-width:440px){.labNudge{gap:5px;width:100%;justify-content:space-between}#labTools .labNudge button{min-width:32px;padding:4px 7px}.labNudge output{min-width:48px;font-size:13px}#labClock{min-width:53px;font-size:12px}#labTools #labFirst{padding:4px 7px}}
-
-#labStartForm{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:9px 12px;font-size:14px}
-#labStartForm label{font-weight:700}
-#labStart{font:inherit;font-size:16px;font-variant-numeric:tabular-nums;text-align:center;color:var(--ink);width:112px;min-width:0;border:1.5px solid var(--ink);border-radius:11px;background:#fffefa;padding:8px}
-#labSample{font-size:13px;color:#77543d;overflow-wrap:anywhere}
-#labDelay{min-width:76px}
-@media(max-width:480px){#labStartForm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px}#labStart{width:100%}#labSample{grid-column:1/-1}#labDelay{min-width:62px;font-size:12px}#labTools .labNudge{gap:4px}#labTools .labNudge button{padding-inline:6px}}
-#labCC[hidden],#labTracks:empty{display:none}
-#labCC{display:grid;gap:3px;margin:10px 0 6px;padding:10px 12px;border-radius:12px;background:#f4eee2;color:var(--ink);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
-#labCC strong{font-size:14px}#labCC[data-ready=yes]{background:#dcf3e8}
-#labTracks{opacity:.78}#labEvidence{font-weight:600}
 #controlModal #labSDRow{gap:10px;line-height:1.5;margin-bottom:7px}
 #controlModal #labSDState{font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:#735846;margin:0 0 12px}
 #controlModal #labUseSD:disabled+.cassette-switch-face{opacity:.55}
@@ -906,25 +847,7 @@ input[type=checkbox]{width:18px;height:18px}
         <div id="mobileVolumeControl" style="display:none"><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><input aria-label="調整音量" type="range" min="0" max="100" value="100" id="mobileVolumeSlider"><output id="mobileVolumeValue">100</output></div>
 <div id="ktvFxPanel" hidden><div id="ktvFxTabs" role="tablist"><button type="button" role="tab" data-fx-tab="0" aria-selected="true">罐頭音效</button><button type="button" role="tab" data-fx-tab="1" aria-selected="false">畫面特效</button><button type="button" role="tab" data-fx-tab="2" aria-selected="false">彈幕</button></div><div id="ktvFxPads"></div><div id="ktvFxChat" hidden><div id="ktvFxComposer"><div id="ktvFxInputRow"><input id="ktvFxMessage" maxlength="60" placeholder="輸入彈幕…" aria-label="彈幕"><button id="ktvFxSend" aria-label="發送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg></button></div><div id="ktvFxOptions"><div id="ktvFxColors"></div><div id="ktvFxSizes" role="group" aria-label="文字大小"><button type="button" data-size="20" style="font-size:10px" aria-label="小字">A</button><button type="button" data-size="32" style="font-size:14px" aria-label="中字">A</button><button type="button" data-size="44" style="font-size:18px" aria-label="大字">A</button></div><small id="ktvFxCount">0/60</small></div><div id="ktvFxPicker" hidden><div id="ktvFxPickerHead">自訂顏色<button type="button" id="ktvFxColorReset" aria-label="重設自訂顏色" title="重設自訂顏色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v6h6M3.5 9a9 9 0 1 1 .5 7"/></svg></button><button type="button" id="ktvFxColorClose" aria-label="取消">×</button></div><div id="ktvFxColorField"><div id="ktvFxColorCursor"></div></div><input id="ktvFxHue" type="range" min="0" max="360" aria-label="色相"><div id="ktvFxPickerFoot"><div id="ktvFxSwatch"></div><input id="ktvFxHex" maxlength="7" aria-label="HEX 色碼"><button type="button" id="ktvFxColorApply">確定</button></div></div></div><div id="ktvFxPresets"><button type="button">Encore！</button><button type="button">唱得好！</button><button type="button">紅館見！</button><button type="button" id="ktvFxLast" disabled>尚未傳送</button></div></div><div id="ktvFxConsole"><div id="ktvFxHead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>音效音量<output id="ktvFxValue">65%</output></div><input id="ktvFxVolume" type="range" min="0" max="100" value="65" aria-label="音效音量"><div id="ktvFxBottom"><div id="ktvFxMeter" role="meter" aria-label="音效電平" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="ktvFxStop" aria-label="停止音效及特效"><span><i></i>停止</span></button></div></div><div id="ktvFxStatus" role="status" style="font-size:10px;margin-top:5px" hidden></div></div>
     </section>
-    <section id="labTools" class="card">
-<div id="labSummary"><div><b id="labMode">等待點歌</b><span id="labSource">等待播放</span></div><button id="labToggle" aria-expanded="false" aria-controls="labPanel">歌詞校對 <span>⌄</span></button></div>
-<button id="labPreview" hidden></button><div id="labPanel" hidden>
-<div class="labAction"><div class="labSwitch"><button id="labPrecise" aria-pressed="true">依時間軸</button><button id="labLinear" aria-pressed="false">均速對照</button></div>
-<div class="labNudge"><button id="labEarly" aria-label="提早一百毫秒">−</button><output id="labDelay">0.000 s</output><button id="labLate" aria-label="延後一百毫秒">＋</button><button id="labAlign" title="將第一個字對準目前播放位置">對齊首字</button><button id="labReset">重設</button></div></div>
-<form id="labStartForm" hidden>
-<label for="labStart">首字起唱</label><input type="text" inputmode="decimal" id="labStart" aria-label="首字起唱時間，輸入秒數或分秒" placeholder="0:18.450" autocomplete="off" maxlength="12"><button id="labSetStart" type="submit">套用</button>
-<span id="labSample"></span></form>
-<p class="labNote">聽到第一個字時按「對齊首字」，或輸入起唱秒數。− / ＋ 每次微調 0.1 秒，整首歌一起移動，間隔不變。</p>
-<div id="labTiming"><span id="labClock">0:00.0</span><input id="labSeek" aria-label="定位播放時間" type="range" min="0" max="300" step=".01" value="0"><button id="labFirst">重聽首句</button></div>
-<div id="labCC" role="status" hidden><strong>字幕校準</strong><span id="labTracks"></span><span id="labEvidence"></span><div id="labAB" hidden><button id="labOriginal">原時間</button> <button id="labCandidate">字幕時間</button><small> 從同一位置重聽，僅本次生效</small></div></div>
-<p id="labInfo" class="labNote"></p><div id="labArtistRow"><input id="labArtist" aria-label="歌手" placeholder="歌手"><input id="labTrack" aria-label="歌名" placeholder="完整歌名"><button id="labSearch">重搜</button></div>
-<p id="labStatus" role="status" class="labNote"></p>
-<div class="labAction labEnd" id="labMemory"><button id="labRefBtn">匯入字幕比對</button><input id="labRef" type="file" accept=".vtt,.srt,.txt,.lrc,.sbv" hidden></div>
-<p id="labMemoryTip" class="labNote">手動調整只供本次試唱。支援 VTT、SRT、LRC、SBV 及帶時間文字。</p>
-<div id="labList"></div>
-<div class="labAction labEnd"><button id="labAuto">重新自動配對</button><button id="labImportBtn">匯入歌詞檔</button><input id="labImport" type="file" accept=".lrc,.ttml,.xml,.txt" hidden></div>
-<p class="labNote" id="labCredit">支援 LRC、增強 LRC、TTML、TXT。匯入歌詞預設只供當次試唱。歌詞來自 <a href="https://lrclib.net" target="_blank" rel="noreferrer">LRCLIB</a> 及 <a href="https://github.com/amll-dev/amll-ttml-db" target="_blank" rel="noreferrer">AMLL TTML DB</a>。</p>
-</div></section><section class="card" id="fullLyricsSection">
+    <section class="card" id="fullLyricsSection">
         <div class="heading"><h2><svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg> 完整歌詞</h2><button class="switch active" id="toggleAutoScrollBtn">自動跟隨</button></div>
         <div id="fullLyricsContainer" tabindex="0" aria-label="歌詞內容"></div>
     </section>
@@ -5122,7 +5045,6 @@ function labDecode(data){
 }
 
 const Lab={ccEpoch:0,source:null,items:[],sheet:null,version:'',loading:'',selection:0,search:0,id:'',meta:null,shift:0,linear:false,remote:null,geom:new WeakMap(),time:0,clock:null,lastInfo:0,pin:false,preview:null};
-function labTime(t){t=Math.max(0,+t||0);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10%10)}
 function labLocalTime(){
  const p=AppState.player,now=performance.now();
  if(!p?.getCurrentTime)return 0;
@@ -5132,8 +5054,6 @@ function labLocalTime(){
  return seconds+Math.min(.24,(now-Lab.clock.now)/1000)*rate
 }
 function labMediaTime(){
- if(Lab.free){Lab.preview=(performance.now()-Lab.freeStart)/1000;if(Lab.preview>((Lab.sheet?.lines.at(-1)?.end||Lab.sheet?.lines.at(-1)?.time||0)+Lab.shift+6)){Lab.free=false;Lab.preview=null;L('Preview').textContent='無聲預覽'}}
- if(Lab.preview!=null)return Lab.preview;
  const r=Lab.remote;
  if(r&&followerSession()&&r.song_id===AppState.lyrics.songUrl){
  const delta=Math.max(0,(lyricsNow()-(r.lab_at||r.last_update))/1000);
@@ -5195,14 +5115,6 @@ function updateLyricsHighlight(){
  const lines=AppState.lyrics.current;
  const t=labMediaTime();Lab.time=t;
  if(!Number.isFinite(t))return;
- if(performance.now()-Lab.lastInfo>=100){
- Lab.lastInfo=performance.now();
- if(!byId('labPanel').hidden){
- byId('labClock').textContent=labTime(t);
- const dur=Number(visualPlayer()?.getDuration?.())||Lab.meta?.duration||((lines.at(-1)?.time||270)+Lab.shift+10);
- const bar=byId('labSeek');bar.max=dur;if(!bar.matches(':active'))bar.value=t
- }
- }
  if(!lines.length)return;
  // One shared timeline for captions, full lyrics, timed fragments and the comparison view.
  const now=t-Lab.shift;
@@ -5245,8 +5157,7 @@ function labHeartbeat(){
 }
 async function labReceive(data){
  if(Lab.remote?.session_id===data.session_id&&data.lab_at&&Lab.remote?.lab_at>data.lab_at)return;
- if(data.lab_rev===''&&Lab.remote?.lab_rev&&Lab.sheet){labDropSheet();labLabel('等待配對','跟隨主設備');byId('fullLyricsContainer').textContent='等待主設備選擇歌詞版本'}
- const changed=Lab.shift!==(Number(data.lab_shift)||0)||Lab.linear!==!!data.lab_linear;
+ if(data.lab_rev===''&&Lab.remote?.lab_rev&&Lab.sheet){labDropSheet();byId('fullLyricsContainer').textContent='等待主設備選擇歌詞版本'}
  Lab.ccEpoch++;Lab.free=false;Lab.preview=null;Lab.remote=data;Lab.shift=Number(data.lab_shift)||0;Lab.linear=!!data.lab_linear;
  if(data.lab_rev&&data.lab_rev!==Lab.version&&Lab.loading!==data.lab_rev){
  const rev=Lab.loading=data.lab_rev;const epoch=++Lab.selection;
@@ -5261,7 +5172,7 @@ async function labReceive(data){
  }
  }catch{}finally{if(Lab.loading===rev)Lab.loading=''}
  }
- if(changed)labRender();labFlags();startLyricsSync()
+ labFlags();startLyricsSync()
 }
 function updateCaptionHighlight(currentIndex, showFirstDuringCountdown) {
                 const lines = byId('lyricsContainer').querySelectorAll('.lyrics-line');
@@ -5347,85 +5258,7 @@ function mvSuggestions(items,q,title,id){
 }
 function ccReset(){
  clearTimeout(Lab.trackTimer);Lab.ccEpoch=(Lab.ccEpoch||0)+1;
- Lab.ccTrack='';Lab.ccNote='';Lab.ccAuto=false;Lab.ccTrackId='';Lab.displayIndex=null;ccPaint()
-}
-function ccPaint(){
- const remote=followerSession()?Lab.remote:null;
- L('AB').hidden=!!followerSession()||!Lab.sheet||Lab.ab?.sheet!==Lab.sheet;
- const track=remote?remote.lab_track:Lab.ccTrack;
- const note=remote?remote.lab_note:Lab.ccNote;
- const ok=remote?remote.lab_auto:Lab.ccAuto;
- // Track metadata alone does not imply that there is a sheet to align.
- const direct=Lab.source?.type==='supadata';
- const visible=!!Lab.sheet&&!!note&&!direct&&!!Lab.onset;
- if(L('CC').hidden===visible)L('CC').hidden=!visible;
- const heading=String(track||'').slice(0,220);
- const body=String(note||'').slice(0,260);
- if(L('Tracks').textContent!==heading)L('Tracks').textContent=heading;
- if(L('Evidence').textContent!==body)L('Evidence').textContent=body;
- const state=ok?'yes':'no';if(L('CC').dataset.ready!==state)L('CC').dataset.ready=state
-}
-function ccKey(){return 'siam.lyric-auto.v1.'+Lab.id}
-function ccSignature(){
- // Fingerprint both wording and timestamps without storing lyrics, filenames or files.
- let a=2166136261,b=5381;
- for(const row of Lab.sheet.lines){
-  const str=JSON.stringify([row.time,row.end,row.text,row.parts?.map(p=>[p.a,p.b,p.t,p.e])]);
-  for(let i=0;i<str.length;i++){
-   const c=str.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c
-  }
- }
- return ['text3',Lab.source.type,Lab.source.type==='file'?'':Lab.source.id,a,b].join('/')
-}
-function ccCached(signature,duration){
- try{
-  const item=JSON.parse(localStorage.getItem(ccKey()));
-  if(item?.signature===signature&&item.result?.ok&&item.result.level==='高'&&Number.isFinite(item.result.time)&&
-   (!duration||!item.duration||Math.abs(duration-item.duration)<1.5))return item.result
- }catch{}
-}
-async function ccInspect(file=null,refresh=false){
- if(followerSession()||Lab.source?.type==='supadata')return;
- Lab.ab=null;
- const sheet=Lab.sheet,id=Lab.id,epoch=++Lab.ccEpoch;
-
- if(!sheet||!Lab.onset){Lab.ccNote='未有可校準的起唱時間';ccPaint();return}
- const duration=labDuration()||Lab.duration||0;
- const signature=ccSignature();
- const rows=[];
- for(const line of sheet.lines){
-  if(isVocalRow(line))rows.push({text:line.text.slice(0,200),time:vocalStart({lines:[line]}).time});
-  if(rows.length===120)break
- }
- let cached=!file&&!refresh&&ccCached(signature,duration);
- if(cached?.provider==='supadata'&&!/已儲存至 Firebase|Supadata · Firebase/.test((cached.cloud||'')+cached.source))cached=null;
- const valid=()=>epoch===Lab.ccEpoch&&sheet===Lab.sheet&&id===Lab.id&&!followerSession();
- Lab.ccNote=file?'正在比對匯入的字幕…':'正在背景核對字幕，歌詞按原時間播放。';ccPaint();
- let result=cached;
- if(!result){
-  try{
-   const raw=file?await file.text():undefined;
-   if(!valid())return;
-   const meta={titles:[...Lab.source.titles,Lab.meta?.title||''],artists:[...Lab.source.artists,Lab.meta?.artist||'']};
-   result=await labPost('align',{id,rows,duration,raw,name:file?.name,meta})
-  }catch{result={reason:'無法讀取字幕'}}
- }
- if(!valid())return;
- const evidence=[result.source,result.kind==='asr'?'自動字幕':'',result.format,result.match,result.level==='待核對'?'待核對':result.level?'可信度'+result.level:'',result.precision,Number.isFinite(result.score)?'首句 '+result.score+'%':'',result.reason,result.cloud].filter(Boolean).join(' · ');
- if(result.provider==='supadata'&&Number.isFinite(result.preview)&&result.preview>=0&&result.preview<(duration||86400)){
-  Lab.ab={sheet,target:result.preview,evidence};
-  L('Original').textContent='原版 '+onsetTime(Lab.onset.time);
-  L('Candidate').textContent='字幕 '+onsetTime(result.preview)
- }
- if(!result.ok||result.level!=='高'||!Number.isFinite(result.time)||result.time<0||result.time>=(duration||86400)){
-  Lab.ccNote=[Lab.shift?'保留目前校準':'沿用原歌詞時間',evidence].filter(Boolean).join(' · ');ccPaint();return
- }
- Lab.ccAuto=true;
- Lab.shift=onsetShift(Lab.onset,result.time);
- let memory=cached?'已重用校準':'已自動記住';
- if(!cached)try{localStorage.setItem(ccKey(),JSON.stringify({signature,duration,result}))}catch{memory='僅本次有效'}
- Lab.ccNote='已套用全曲校準 · '+evidence+' · '+memory;
- ccPaint();labRender();labFlags();updateLyricsHighlight()
+ Lab.ccTrack='';Lab.ccNote='';Lab.ccAuto=false;Lab.ccTrackId='';Lab.displayIndex=null;
 }
 
 // The source switch owns text selection. Alignment operates only on a copy of its clock.
@@ -5476,7 +5309,7 @@ function installClock(sheet,remoteRev=""){
  ly.current=sheet.lines.slice();
  if(countdown)ly.current.unshift({time:ly.current[0].time-3,text:'●●●',isCountdown:true});
  Lab.displayIndex=null;
- labRender();updateLyricsHighlight();startLyricsSync();
+ updateLyricsHighlight();startLyricsSync();
  if(remoteRev)Lab.version=remoteRev;else publishTiming()
 }
 function hasNativeWords(sheet){
@@ -5487,11 +5320,11 @@ async function applyAlignment(){
  if(followerSession()||!Lab.sheet||!Lab.timingBase)return;
  const base=Lab.timingBase,id=Lab.id,epoch=++Lab.ccEpoch;
  Lab.ab=null;Lab.ccAuto=false;Lab.ccNote='';
- installClock(base);ccPaint();
+ installClock(base);
  if(Lab.timingMode==='standard'||Lab.source?.type==='supadata'||!base.lines.length)return;
  if(hasNativeWords(base)){
   Lab.ccNote='優先使用原有'+base.kind+'，未套用字幕偏移。';
-  ccPaint();return
+  return
  }
  const indices=[],rows=[];
  base.lines.forEach((row,i)=>{
@@ -5503,7 +5336,7 @@ async function applyAlignment(){
  const cached=timingCache.get(base);
  let result=cached;
  if(!result){
-  Lab.ccNote='正在核對字幕，暫時沿用原歌詞時間。';ccPaint();
+  Lab.ccNote='正在核對字幕，暫時沿用原歌詞時間。';
   try{
    result=await labPost('align',{id,rows,perLine:true,duration:labDuration()||Lab.duration||0});
    if(result.ok||result.total)timingCache.set(base,result)
@@ -5514,14 +5347,14 @@ async function applyAlignment(){
  Lab.ccAuto=aligned!==base;
  Lab.ccNote=Lab.ccAuto?'已按 Supadata 時間對齊 '+result.used+'／'+rows.length+' 句，提前 0.3 秒，保留原歌詞。':
   (result.count?'文字配對 '+result.count+'／'+rows.length+' 句':result.reason||'無可用時間戳')+'，沿用原歌詞時間。';
- installClock(aligned);ccPaint()
+ installClock(aligned);
 }
 function bindAlignment(){
  for(const [name,mode] of [['Timed','subtitle'],['Standard','standard']]){
   L(name).onclick=()=>{
    if(!Lab.id||followerSession()||Lab.timingMode===mode)return;
    Lab.timingMode=mode;
-   try{localStorage.setItem(alignmentKey(Lab.id),mode)}catch{labStatus('此瀏覽器無法保存設定，今次仍然有效。')}
+   try{localStorage.setItem(alignmentKey(Lab.id),mode)}catch{L('SDState').textContent='此瀏覽器無法保存設定，今次仍然有效。'}
    paintAlignment();applyAlignment()
   }
  }
@@ -5572,7 +5405,7 @@ async function sdEnable(replay=false){
  const job=++Lab.search;
  Lab.selection++;Lab.ccEpoch++;Lab.pin=true;Lab.sdBusy=true;
  const valid=()=>id===Lab.id&&job===Lab.search&&!followerSession()&&Lab.sdChoice==='on';
- Lab.sdStatus='正在讀取這首歌的字幕…';labFlags();labList();
+ Lab.sdStatus='正在讀取這首歌的字幕…';labFlags();
  try{
   const info={title:Lab.title||song.songName,channel:song.channelTitle||''};
   const duration=labDuration()||Lab.duration||0;
@@ -5586,7 +5419,6 @@ async function sdEnable(replay=false){
   Lab.sdStatus=[status,data.timing].filter(Boolean).join(' · ');Lab.sdBusy=false;
   const source={type:'supadata',preferred:true,id,titles:[data.title||song.songName],artists:[data.artist||''],lang:data.lang||'字幕',syncNote:Lab.sdStatus+(sheet.lines.length?' · 句內變色為估算':'')};
   labApply(sheet,source);
-  labStatus('已切換至 Supadata 字幕。'+Lab.sdStatus)
  }catch(e){
   if(!valid())return;
   Lab.sdBusy=false;Lab.sdStatus='未能使用字幕，'+e.message.slice(0,65)+'。';
@@ -5606,7 +5438,7 @@ function sdRestore(failed=false){
  if(original){
   Lab.pin=original.pin;
   labApply(original.sheet,original.source,'',original);
-  labStatus(Lab.sdStatus)
+  sdFlags()
  }else{
   if(Lab.sheet)labDropSheet();
   Lab.pin=false;Lab.shift=0;labFlags();labSearch()
@@ -5631,11 +5463,7 @@ let lyricsWorker,lyricsSequence=0;
 const lyricsRequests=new Map();
 function labPost(path,o){
  if(!lyricsWorker){
-  lyricsWorker=new Worker('./lyrics/worker.js');
-  try{
-   const key=sessionStorage.getItem('siam.lyrics.api');
-   if(key)lyricsWorker.postMessage({seq:0,path:'key',o:{key}})
-  }catch{}
+  lyricsWorker=new Worker('./lyrics/worker.js?v=lyrics2');
   lyricsWorker.onmessage=({data:{seq,result,error}})=>{
    const job=lyricsRequests.get(seq);if(!job)return;
    lyricsRequests.delete(seq);clearTimeout(job.timer);
@@ -5668,64 +5496,19 @@ function updateFullLyricHighlight(index){
 
 const L=id=>document.getElementById('lab'+id),labSong=()=>AppState.queue[AppState.currentSongIndex];
 
-function labStatus(t){L('Status').textContent=t}
-function labOpen(open=true){L('Toggle').setAttribute('aria-expanded',String(open));L('Panel').hidden=!open}
 bindAlignment();sdBind();
-L('Toggle').onclick=()=>labOpen(L('Panel').hidden);
-function labFlags(){
- L('Precise').setAttribute('aria-pressed',String(!Lab.linear));L('Linear').setAttribute('aria-pressed',String(Lab.linear));
- L('Delay').textContent=(Lab.shift>0?'+':'')+Lab.shift.toFixed(3)+' s';
- const slave=!!followerSession();
- paintAlignment();sdFlags();ccPaint();
- L('Preview').disabled=slave;
- L('StartForm').hidden=slave||!Lab.onset;
- L('Start').disabled=L('SetStart').disabled=slave||!Lab.onset;
- L('RefBtn').hidden=slave||!Lab.onset||Lab.source?.type==='supadata';
- for(const k of ['Precise','Linear','Early','Late','Reset','Align','Seek','First','RefBtn','ImportBtn','Auto','Search'])L(k).disabled=slave||(!Lab.onset&&['Early','Late','Reset','Align','First'].includes(k));
- if(Lab.sdChoice==='on')for(const k of ['Auto','Search','ImportBtn','RefBtn'])L(k).disabled=true;
-}
-function labLabel(mode,source,good=false){
- L('Mode').textContent=mode;L('Mode').dataset.ready=good?'yes':'no';L('Source').textContent=source;L('Source').title=source;
-}
+function labFlags(){paintAlignment();sdFlags()}
 function labClear(){
  Lab.timingBase=null;Lab.timingMode="subtitle";sdClear();
- Lab.onset=null;Lab.error=false;Lab.free=false;Lab.edited=false;Lab.time=0;L('Preview').textContent='無聲預覽';L('Preview').hidden=true;Lab.id='';Lab.items=[];Lab.sheet=Lab.meta=Lab.source=Lab.remote=Lab.clock=Lab.preview=null;
+ Lab.onset=null;Lab.error=false;Lab.free=false;Lab.edited=false;Lab.time=0;Lab.id='';Lab.items=[];Lab.sheet=Lab.meta=Lab.source=Lab.remote=Lab.clock=Lab.preview=null;
  ccReset();Lab.version=Lab.loading='';Lab.shift=0;Lab.linear=Lab.pin=false;Lab.search++;Lab.selection++;
- if(typeof L==='function'){
- labLabel('等待點歌','等待播放');L('List').replaceChildren();L('Info').textContent='';L('Artist').value=L('Track').value='';L('Seek').value=0;L('Clock').textContent='0:00.0';labStatus('貼上連結後即可選擇歌詞版本。');labFlags()
- }
-}
-function labRender(){
- const sheet=Lab.sheet,c=Lab.source;
- if(!sheet||!c)return;
- if(Lab.onset){
- L('Start').value=onsetTime(vocalTarget());
- L('Sample').textContent='首句「'+Array.from(Lab.onset.row.text).slice(0,18).join('')+(Array.from(Lab.onset.row.text).length>18?'…':'')+'」';
- }
- const tag=c.type==='ttml'?'AMLL · TTML':c.type==='lrc'?'LRCLIB #'+c.id:c.type==='supadata'?'Supadata · '+c.lang:'本機匯入';
- labLabel(Lab.linear?'均速對照':sheet.kind,tag+' · '+c.titles[0]+(c.artists[0]?' · '+c.artists[0]:''),sheet.known>0&&!Lab.linear);
- L('Info').textContent=[followerSession()?'跟隨主設備':'',tag,c.by?'時間標註 @'+c.by:'',sheet.lines.length?sheet.lines.length+' 行':'未附時間',sheet.words?sheet.words+' 個片段起點'+(sheet.known?'，'+sheet.known+' 個有獨立結束時間':sheet.lines.every(l=>l.parts?.at(-1)?.lineTail)?'，每句有結束時間':'，收音時間為估算'):'',Lab.onset?('首字 '+onsetTime(Lab.onset.time)+' → '+onsetTime(vocalTarget())):'',c.syncNote||'',sheet.kind==='短語時間'?'短語內逐字變色仍為估算':'',c.risk?'請核對版本':''].filter(Boolean).join(' · ');
-}
-function labList(){
- const list=L('List');list.replaceChildren();
- const sorted=Lab.items.slice().sort((a,b)=>Number(b.id===Lab.source?.id&&b.type===Lab.source.type)-Number(a.id===Lab.source?.id&&a.type===Lab.source.type));
- for(const r of sorted){
- const b=document.createElement('button'),title=document.createElement('b'),tag=document.createElement('em'),hint=document.createElement('small');
- title.textContent=r.titles[0]+' · '+(r.artists.join(' / ')||'未列歌手');
- const selected=Lab.source?.id===r.id&&Lab.source.type===r.type;
- tag.textContent=(selected?'✓ ':'')+(r.type==='ttml'?'TTML':r.words?'詞時間':r.synced?'逐句':'文字');
- b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));b.disabled=!!followerSession()||Lab.sdChoice==='on';
- hint.textContent=[r.type==='ttml'?'AMLL · '+r.id.slice(0,13):'#'+r.id,r.duration?labTime(r.duration):'',r.album,r.why].filter(Boolean).join(' · ');
- b.append(title,tag,hint);b.onclick=()=>labChoose(r,true);list.append(b)
- }
+ labFlags()
 }
 function labApply(sheet,source,version='',original=null){
  Lab.ccEpoch++;Lab.ccAuto=false;Lab.ccNote='';Lab.displayIndex=null;if(!version)Lab.shift=original?.shift??0;
  if(!version&&source.type!=='supadata'&&Lab.sdStatus?.startsWith('找不到原有歌詞'))Lab.sdStatus='';
  Lab.timingBase=sheet;Lab.source=source;Lab.sheet=sheet;Lab.onset=vocalStart(sheet);Lab.version=version;Lab.geom=new WeakMap();
  if(version||!Lab.error||!sheet.lines.length){Lab.free=false;Lab.preview=null}
- L('Preview').hidden=!Lab.error||!sheet.lines.length;
- L('Preview').textContent=Lab.free?'暫停無聲預覽':Lab.preview!=null?'繼續無聲預覽':'無聲預覽';
  const ly=AppState.lyrics;ly.current=sheet.lines.slice();ly.currentIndex=-1;
  if(ly.current[0]?.time>10){
  const end=Lab.onset?.row===ly.current[0]?Math.min(Lab.onset.time,ly.current[0].time):ly.current[0].time;
@@ -5735,15 +5518,14 @@ function labApply(sheet,source,version='',original=null){
  const panel=byId('fullLyricsContainer');panel.scrollTop=0;panel.textContent='';displayLyrics();
  if(ly.current.length)updateFullLyricsDisplay();
  else{panel.classList.add('plain');panel.textContent=sheet.plain}
- labRender();labList();labFlags();if(Lab.error&&sheet.lines.length)L('Preview').hidden=false;updateLyricsHighlight();startLyricsSync();
+ labFlags();updateLyricsHighlight();startLyricsSync();
  if(!version){
  publishTiming();applyAlignment()
- }else labStatus('由主設備同步歌詞版本與進度。')
+ }
 }
 async function labChoose(row,manual=false){
  if(followerSession()||Lab.sdChoice==='on')return false;
  const n=++Lab.selection;if(manual)Lab.pin=true;
- labStatus('正在載入 '+row.titles[0]+'…');
  try{
  const data=await labPost('detail',{type:row.type,id:row.id});if(n!==Lab.selection||followerSession())return false;
  const sheet=labDecode(data);
@@ -5752,19 +5534,17 @@ async function labChoose(row,manual=false){
  if(!manual&&row.type==='ttml'&&!sheet.words)throw Error('時間檔沒有逐字資料');
  const source={...row,syncNote:manual?'已手動選版':''};
  labApply(sheet,source);
- labStatus((source.syncNote?source.syncNote:manual?'已選用':!Lab.meta.duration?'試用配對，影片長度待核對':'自動配對')+' · '+row.why+(row.type==='ttml'?'。跨平台錄音可能有前奏差距。':'')+(Lab.meta.failed?' 部分來源未能連線。':''));
  return true
- }catch(e){if(n===Lab.selection)labStatus(e.message+'，可選擇其他版本。');return false}
+ }catch{return false}
 }
 function labDropSheet(){
- Lab.ccEpoch++;Lab.ccNote='';Lab.ccAuto=false;Lab.shift=0;Lab.timingBase=null;Lab.selection++;Lab.version='';Lab.sheet=Lab.source=Lab.preview=Lab.onset=null;labFlags();Lab.free=false;L('Preview').hidden=true;
- AppState.lyrics.current=[];AppState.lyrics.currentIndex=-1;lyricLayers?.disconnect();displayLyrics();L('Info').textContent='';labList()
+ Lab.ccEpoch++;Lab.ccNote='';Lab.ccAuto=false;Lab.shift=0;Lab.timingBase=null;Lab.selection++;Lab.version='';Lab.sheet=Lab.source=Lab.preview=Lab.onset=null;labFlags();Lab.free=false;
+ AppState.lyrics.current=[];AppState.lyrics.currentIndex=-1;lyricLayers?.disconnect();displayLyrics();
 }
 function labError(text){
  if(!Lab.sheet){
- labLabel('等待核對',text);byId('fullLyricsContainer').textContent=text;labOpen()
+ byId('fullLyricsContainer').textContent=text
  }
- labStatus(text)
 }
 async function labSearch(edited=false){
  const song=labSong();if(!song||!Lab.id)return labError('請先加入一首歌。');
@@ -5779,28 +5559,25 @@ async function labSearch(edited=false){
   return labError(reason)
  }
  const options={title:Lab.title||song.songName,channel:song.channelTitle||channelCache.get(id)||'',duration:Lab.duration||0};
- if(edited){options.artist=L('Artist').value.trim();options.track=L('Track').value.trim();if(!options.track)return labError('請填寫完整歌名。')}
  if(Lab.sheet&&(edited||Lab.edited||Lab.source?.type==='file'||Lab.source?.duration&&options.duration&&Math.abs(Lab.source.duration-options.duration)>5||options.duration&&Lab.sheet.lines.at(-1)?.time>options.duration+3))labDropSheet();
  Lab.edited=edited;Lab.opts=options;
- labStatus('正在核對歌名、歌手與版本…');if(!Lab.sheet)labLabel('配對中',options.title);
- if(/^YouTube 影片 \(/.test(options.title)&&!edited)return noOriginal('未取得影片標題，請填寫歌名及歌手。');
+ if(/^YouTube 影片 \(/.test(options.title)&&!edited)return noOriginal('未取得影片標題。');
  try{
  const {q,items,failed}=await labPost('match',options);
  if(n!==Lab.search||id!==Lab.id||Lab.pin)return;
- Lab.meta={...q,failed};Lab.items=items;L('Artist').value=q.artist;L('Track').value=q.title;
- labList();
- if(!items.length)return noOriginal(failed?'來源暫時未能連線，可稍後重搜或匯入歌詞。':'沒有可靠配對，請修改歌名、歌手或匯入歌詞。');
+ Lab.meta={...q,failed};
+ if(!items.length)return noOriginal(failed?'來源暫時未能連線，可稍後再試。':'沒有可靠配對。');
  const exact=mvSuggestions(items,q,options.title,id);
- if(!mvProfile(id,q.duration)&&!q.duration&&!Lab.error&&exact.length>1&&Math.max(...exact.map(x=>x.duration||0))-Math.min(...exact.map(x=>x.duration||Infinity))>6)return labError('有不同長度的錄音，等待影片時長或手動選版。');
+ if(!mvProfile(id,q.duration)&&!q.duration&&!Lab.error&&exact.length>1&&Math.max(...exact.map(x=>x.duration||0))-Math.min(...exact.map(x=>x.duration||Infinity))>6)return labError('有不同長度的錄音，等待影片時長。');
  const candidates=[...new Set(exact)];
  if(!candidates.length&&Lab.sheet)labDropSheet();
- if(!candidates.length)return noOriginal('有 '+items.length+' 個候選，請先確認歌手及版本。');
+ if(!candidates.length)return noOriginal('有 '+items.length+' 個候選，未能確認歌手及版本。');
  for(const c of candidates.slice(0,3)){
  if(n!==Lab.search||Lab.pin)return;
  if(await labChoose(c))return;
  }
- if(n===Lab.search&&!Lab.pin){if(Lab.sheet)labDropSheet();return noOriginal('未能自動套用時間檔，請選擇其他版本。')}
- }catch(e){if(n===Lab.search)return noOriginal('搜尋失敗，請重試或匯入歌詞。')}
+ if(n===Lab.search&&!Lab.pin){if(Lab.sheet)labDropSheet();return noOriginal('未能自動套用時間檔。')}
+ }catch(e){if(n===Lab.search)return noOriginal('搜尋失敗，請稍後再試。')}
 }
 function prepareLyrics(song){
  if(AppState.lyrics.songUrl===song.url)return;
@@ -5821,76 +5598,8 @@ function labCheckDuration(){
  labSearch(Lab.edited)
  }
 }
-setInterval(()=>{labCheckDuration();if(Lab.id){if(!labRAF)startLyricsSync();const slave=!!followerSession();if(slave!==L('Seek').disabled){labFlags();labList();labRender();if(!slave){Lab.remote=null;Lab.ccTrackId='';sdClear();labDropSheet();sdStartSong()}else{Lab.ccEpoch++;Lab.search++;Lab.sdOriginal=null}}}},550);
-function labSetStart(target,note){
- if(followerSession()||!Lab.onset)return labStatus('請先選擇有起唱時間的歌詞。');
- const duration=labDuration()||Lab.meta?.duration;
- if(!Number.isFinite(target)||target<0||target>=(duration||86400))return labStatus('請輸入影片內的起唱位置，例如 18.450 或 0:18.450。');
- Lab.shift=onsetShift(Lab.onset,target);
- Lab.pin=true;Lab.ccEpoch++;Lab.ccAuto=false;Lab.ccNote=note+' · 手動調整只在本次生效';
- labRender();labFlags();updateLyricsHighlight();
- labStatus('首字 '+onsetTime(vocalTarget())+'，全曲'+(Lab.shift===0?'維持原時間':(Lab.shift<0?'提早 ':'延後 ')+Math.abs(Lab.shift).toFixed(3)+' 秒')+'。手動調整不會儲存。')
-}
-function recordStart(event){
- const p=AppState.player;
- if(followerSession()||!Lab.onset||Lab.preview!=null||Lab.error||!playerReady||p?.getVideoData?.()?.video_id!==Lab.id||![1,2].includes(p.getPlayerState?.()))return null;
- const t=labMediaTime(),age=performance.now()-event.timeStamp;
- const lag=p.getPlayerState()===1&&age>0&&age<500?age/1000*(p.getPlaybackRate?.()||1):0;
- return {sheet:Lab.sheet,time:Math.max(0,t-lag)}
-}
-let downStart=null;
-L('Align').onpointerdown=e=>{if(e.isPrimary&&e.button===0)downStart=recordStart(e)};
-L('Align').onpointercancel=()=>downStart=null;
-L('Align').onclick=e=>{
- const take=e.detail&&downStart?downStart:recordStart(e);downStart=null;
- if(!take||take.sheet!==Lab.sheet)return labStatus('請播放影片，在唱出第一個字時按下，或直接輸入起唱時間。');
- labSetStart(take.time,'按播放位置對齊首字')
-};
-L('StartForm').onsubmit=e=>{e.preventDefault();labSetStart(onsetInput(L('Start').value),'指定首字起點')};
-L('Early').onclick=()=>labSetStart(vocalTarget()-.1,'首字微調');
-L('Late').onclick=()=>labSetStart(vocalTarget()+.1,'首字微調');
-L('Reset').onclick=()=>labSetStart(Lab.onset?.time,'原始時間');
-
-
-for(const k of ['Linear','Precise'])L(k).onclick=()=>{Lab.linear=k==='Linear';labFlags();labRender();updateLyricsHighlight()};
-L('RefBtn').onclick=()=>L('Ref').click();
-L('Ref').onchange=async e=>{
- const file=e.target.files[0];e.target.value='';
- if(!file||followerSession()||Lab.sdChoice==='on'||Lab.source?.type==='supadata'||!Lab.sheet?.lines.length)return;
- if(file.size>600000)return labStatus('請選擇 600 KB 以內的字幕。');
- await ccInspect(file)
-};
-L('Search').onclick=()=>labSearch(true);L('Auto').onclick=()=>labSearch(false);
-for(const k of ['Artist','Track'])L(k).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)labSearch(true)};
-L('ImportBtn').onclick=()=>L('Import').click();
-L('Import').onchange=async e=>{
- const file=e.target.files[0];e.target.value='';if(!file||followerSession()||Lab.sdChoice==='on')return;if(!Lab.id)return labError('請先貼上 YouTube 連結。');
- if(file.size>600000)return labStatus('檔案太大，請選擇小於 600 KB 的歌詞。');
- try{
- const selection=++Lab.selection;Lab.search++;Lab.pin=true;
- const raw=await file.text();if(selection!==Lab.selection)return;
- const sheet=/\.(ttml|xml)$/i.test(file.name)?labTTML(raw):labLRC(raw);
- Lab.shift=0;labApply(sheet,{type:'file',id:file.name,titles:[file.name],artists:[]});labStatus('已載入本機時間檔。檔案只供本次試唱。')
- }catch(e){labStatus('匯入失敗，請檢查歌詞格式。')}
-};
-function labSeek(t){
- if(!Lab.id)return;const p=AppState.player;
- if(!Lab.error&&p?.seekTo&&p.getVideoData?.()?.video_id===Lab.id){Lab.preview=null;Lab.clock=null;p.seekTo(t,true);startLyricsSync()}
- else{Lab.preview=t;if(Lab.free)Lab.freeStart=performance.now()-t*1000;startLyricsSync();labStatus('時間軸預覽中，未播放影片。')}
- updateLyricsHighlight()
-}
-L('Seek').oninput=e=>{Lab.preview=+e.target.value;if(Lab.free)Lab.freeStart=performance.now()-Lab.preview*1000;updateLyricsHighlight()};
-L('Seek').onchange=e=>labSeek(+e.target.value);L('First').onclick=()=>labSeek(Math.max(0,vocalTarget()-2));
+setInterval(()=>{labCheckDuration();if(Lab.id){if(!labRAF)startLyricsSync();const slave=!!followerSession();if(slave!==L('UseSD').disabled){labFlags();if(!slave){Lab.remote=null;Lab.ccTrackId='';sdClear();labDropSheet();sdStartSong()}else{Lab.ccEpoch++;Lab.search++;Lab.sdOriginal=null}}}},550);
 labFlags();
-
-for(const key of ['Original','Candidate'])L(key).onclick=()=>{
- const ab=Lab.ab;
- if(followerSession()||!Lab.onset||ab?.sheet!==Lab.sheet)return;
- const target=key==='Original'?Lab.onset.time:ab.target;
- labSetStart(target,ab.evidence+' · 試聽'+(key==='Original'?'原版':'字幕時間'));
- labSeek(Math.max(0,Math.min(Lab.onset.time,ab.target)-2));
- if(!Lab.error&&AppState.player?.getVideoData?.()?.video_id===Lab.id)AppState.player.playVideo?.()
-};
 
             // 初始化
             document.addEventListener('DOMContentLoaded', () => {

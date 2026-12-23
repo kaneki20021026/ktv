@@ -1,3 +1,6 @@
+// Supadata API Key for local testing. Keep the public copy empty.
+const SUPADATA_API_KEY = '';
+
 // Lyrics search, transcript matching and parsing run outside the player thread.
 importScripts('./yaml.js','./opencc.js');
 let index=[];
@@ -635,10 +638,7 @@ return module.exports})();
 
 const source=require('./source.cjs'),store=require('./subtitle-store.cjs').create({KTV_SUBTITLE_FIREBASE:'1'});
 const sd=require('./supadata.cjs'),memory=new Map();
-// Optional session key is supplied by the browser for direct Supadata requests.
-let apiKey='';
 async function resolveLyrics(path,o){
- if(path==='key'){apiKey=o.key;return true}
  if(path==='match'){await indexReady;return source.search(o)}
  if(path==='detail')return source.detail(o.type,o.id);
  const {id,rows,duration,raw,meta}=o;
@@ -647,8 +647,8 @@ async function resolveLyrics(path,o){
  let data=await Promise.resolve(store.read(id)).catch(()=>null),storage=data?'已從 Firebase 讀取':'';
  if(!data){
   if(!memory.has(id)){
-   if(!apiKey)return {ok:false,reason:'未有已存字幕或可用的 Supadata 連線'};
-   memory.set(id,sd.transcript(id,apiKey).catch(e=>{memory.delete(id);throw e}));
+   if(!SUPADATA_API_KEY)return {ok:false,reason:'未有已存字幕或可用的 Supadata 連線'};
+   memory.set(id,sd.transcript(id,SUPADATA_API_KEY).catch(e=>{memory.delete(id);throw e}));
    if(memory.size>50)memory.delete(memory.keys().next().value)
   }
   data=await memory.get(id);
