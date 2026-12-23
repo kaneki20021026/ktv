@@ -1,0 +1,31 @@
+/* Unified song search: B queue tag and D compact pagination. */
+#addSongModal .search-result-item{position:relative}
+#addSongModal .queued-search-tag{position:absolute;right:9px;top:-5px;z-index:2;font-size:10px;font-weight:800;line-height:13px;padding:0 6px;border:1px solid #362219;border-radius:4px;background:#ffc675;color:#362219}
+#addSongModal .queued-search-tag[hidden]{display:none!important}
+#addSongModal #searchResults{padding-top:5px}
+#addSongModal #pagination{justify-content:center;gap:16px;margin:18px 0 4px}
+#addSongModal #pagination button{box-sizing:border-box;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}
+#addSongModal #pagination button:disabled{background:#e6d5bd;color:#9b8064;border-color:#bca58a;box-shadow:none;opacity:1}
+#addSongModal #pageInfo{font-size:12px;font-weight:750}
+/* Plain X clear control, independent of native search decoration. */
+#addSongModal #searchInput::-webkit-search-cancel-button{appearance:none;-webkit-appearance:none;display:none}
+#addSongModal #searchInput::-ms-clear{display:none}
+#addSongModal .search-line #clearSongSearch:not(.switch){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:36px;min-width:0;min-height:0;margin:0 3px 0 0;padding:0;border:0;border-radius:0;background:transparent;color:#362219;box-shadow:none;transform:none;cursor:pointer}
+#addSongModal .search-line #clearSongSearch[hidden]{display:none!important}
+/* A5 shared custom notices, centered on mobile and desktop. */
+#ktvNotice{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(330px,calc(100vw - 36px));max-width:330px;max-height:calc(100dvh - 36px);overflow:auto;padding:15px;background:#f8eddd;color:#362219;border:2px solid #362219;border-radius:20px;box-shadow:3px 4px #362219}
+#ktvNotice::backdrop{background:rgba(40,25,15,.48);backdrop-filter:none}
+#ktvNotice .notice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:16px;font-weight:850}
+#ktvNotice .notice-paper{background:#fffbf1;border:1.5px solid #362219;border-radius:11px;padding:17px 12px;text-align:center}
+#ktvNotice .notice-icon{display:block;width:44px;height:44px;margin:0 auto 13px;background:none;border:0}
+#ktvNotice h3{font-size:17px;line-height:1.4;margin:0 0 9px;color:#362219;font-weight:850}
+#ktvNotice p{font-size:13px;line-height:1.65;margin:0;color:#362219;white-space:pre-wrap}
+#ktvNotice .notice-note{font-size:11px;line-height:1.5;margin-top:13px;padding-top:11px;border-top:1px solid #ddcbb3;color:#362219}
+#ktvNotice .notice-actions{display:flex;gap:9px;margin-top:12px}
+#ktvNotice button{box-sizing:border-box;background:#fffbf1;color:#362219;border:1.5px solid #362219;border-radius:9px;box-shadow:1px 2px #362219;font-size:13px;font-weight:750;padding:0;min-width:0;min-height:0;transform:none}
+#ktvNotice .notice-actions button{flex:1;height:40px}
+#ktvNotice #noticeAccept{background:#ffc675}
+#ktvNotice #noticeClose{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+#ktvNotice button:active{transform:translateY(2px);box-shadow:none}
+#ktvNotice [hidden]{display:none!important}
+

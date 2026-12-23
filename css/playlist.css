@@ -1,0 +1,57 @@
+/* Unified retro dialogs A / connected capsule A2 */
+:is(#songListModal,#addSongModal,#controlModal){background:#f8eddd;color:#362219;border:2px solid #362219;border-radius:22px;box-shadow:3px 4px #362219}
+:is(#songListModal,#addSongModal,#controlModal)>.heading{background:#f8eddd;gap:8px}
+:is(#songListModal,#addSongModal,#controlModal)>.heading h2>.icon{box-sizing:content-box;width:20px;height:20px;padding:5px;border:1.5px solid #362219;border-radius:10px;background:#fffbf1;box-shadow:1px 2px #362219}
+:is(#songListModal,#addSongModal,#controlModal) button:not(.switch){border:1.5px solid #362219;border-radius:10px;background:#fffbf1;color:#362219;box-shadow:1px 2px #362219;font-weight:750}
+:is(#songListModal,#addSongModal,#controlModal) button.primary,:is(#songListModal,#addSongModal,#controlModal) button.active,:is(#songListModal,#addSongModal,#controlModal) button[aria-pressed=true]{background:#ffc675}
+:is(#songListModal,#addSongModal,#controlModal) button.close{width:32px;height:32px;padding:0;border-radius:50%}
+:is(#songListModal,#addSongModal,#controlModal) button.danger,#songListModal #queueList .queue-item-actions button{color:#a43b2e;border-color:#a43b2e;box-shadow:1px 2px #a43b2e}
+:is(#songListModal,#addSongModal,#controlModal) :is(.queue-item,.search-result-item,.summary,fieldset){background:#fffbf1;border:1.5px solid #362219;border-radius:11px;padding:10px;margin-bottom:10px;box-shadow:1px 2px #362219}
+:is(#addSongModal,#controlModal) :is(.tab-navigation,.actions){background:transparent;padding:0;gap:7px;border-radius:0}
+#controlModal .actions button{flex:1}
+#controlModal fieldset{margin-top:14px;padding:12px}
+#controlModal fieldset legend{font-weight:800;color:#362219}
+#addSongModal :is(input[type=search],input[type=url]){background:#fffbf1;border-radius:10px;color:#362219}
+#songListModal>.tab-navigation{background:#fffbf1;border:1.5px solid #362219;border-radius:24px;padding:3px;gap:0;box-shadow:1px 2px #362219}
+#songListModal>.tab-navigation button{border:0;border-radius:20px;box-shadow:none;background:transparent;padding:8px 3px}
+#songListModal>.tab-navigation button.active{background:#362219;color:#fffbf1}
+#songListModal .queue-item[hidden]{display:none!important}
+@media(max-width:768px){:is(#songListModal,#addSongModal,#controlModal){width:calc(100% - 12px);margin:auto auto 6px;border-radius:22px;padding-inline:12px;box-shadow:3px 4px #362219}}
+
+/* Playlist I/I1, capsule B */
+#songListModal>.tab-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#songListModal>.tab-navigation button{width:100%;min-width:0;height:34px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px}
+#songListModal>.tab-navigation .tablabel{position:relative;font-size:14px;line-height:20px;white-space:nowrap}
+#songListModal>.tab-navigation .tablabel>span{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+#songListModal #queueList .queue-item-thumbnail{display:block}
+#songListModal :is(.queue-item,.search-result-item),#addSongModal .search-result-item{box-sizing:border-box;height:67px;min-height:67px;max-height:67px;padding:9px;gap:8px;align-items:center}
+:is(#songListModal,#addSongModal) :is(.queue-item-thumbnail,.search-result-thumbnail){width:62px;height:40px;border-radius:6px;border:1px solid #362219}
+:is(#songListModal,#addSongModal) :is(.queue-item-info,.search-result-info) :is(h4,p){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;line-height:1.35}
+:is(#songListModal,#addSongModal) :is(.queue-item-info,.search-result-info) h4{font-size:14px}
+:is(#songListModal,#addSongModal) :is(.queue-item-info,.search-result-info) p{font-size:12px;margin-top:4px}
+:is(#songListModal,#addSongModal) :is(.queue-item-actions button,.search-result-add-btn){width:31px;height:31px;min-width:31px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#songListModal #queueList .queue-item-actions button{background:#ffe7d5}
+#songListModal #historyList .queue-item-actions button,:is(#songListModal,#addSongModal) .search-result-add-btn{background:#ffc675}
+/* Mobile playlist spacing correction */
+@media(max-width:768px){
+#songListModal #queueList .queue-item{padding-left:4px}
+#songListModal #queueList .queue-item-drag-handle{padding-inline:1px;flex:none}
+}
+/* Square playlist actions and whole-row sorting */
+:is(#songListModal,#addSongModal) :is(.queue-item-actions button,.search-result-add-btn){box-sizing:border-box;width:31px;height:31px;min-width:31px;max-width:31px;min-height:31px;max-height:31px;flex:0 0 31px;padding:0;align-items:center;justify-content:center}
+#songListModal #queueList .queue-item{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#songListModal #queueList .queue-item img{-webkit-user-drag:none}
+#songListModal #queueList .queue-item button{cursor:pointer}
+/* Unified dialog refinements */
+:is(#songListModal,#addSongModal,#controlModal)>.heading button.close{box-sizing:border-box;width:32px;height:32px;min-width:32px;max-width:32px;min-height:32px;max-height:32px;flex:0 0 32px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+#addSongModal .search-line{box-sizing:border-box;display:flex;align-items:center;height:48px;gap:0;padding:5px;border:1.5px solid #362219;background:#fffbf1;border-radius:13px;box-shadow:1px 2px #362219;margin-bottom:14px}
+#addSongModal .search-line #searchInput{flex:1;min-width:0;width:0;border:0;background:transparent;padding:0 11px;font-size:16px;outline:none;color:#362219}
+#addSongModal .search-line #searchBtn{box-sizing:border-box;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;margin:0;padding:0;background:#ffc675;border:1.5px solid #362219;border-radius:9px;box-shadow:1px 1px #362219;display:inline-flex;align-items:center;justify-content:center}
+#addSongModal #searchBtnText{display:flex;align-items:center;justify-content:center}
+#controlModal .summary{box-sizing:border-box;height:98px;min-height:98px;max-height:98px;padding:9px;gap:8px;align-items:center}
+#controlModal .summary>div:last-child{flex:1;min-width:0;align-self:center;padding-top:0}
+#controlModal .summary>div:last-child>small{display:block;margin:0 0 4px;line-height:1.35}
+#controlModal #controlThumbnail{box-sizing:border-box;flex:none;width:124px;max-width:124px;height:78px;aspect-ratio:16/10;border-radius:6px;border:1px solid #362219;overflow:hidden}
+#controlModal #controlThumbnail[hidden]{display:none}
+#controlModal #controlCurrentSong{font-size:14px;line-height:1.35;white-space:normal;overflow:hidden;text-overflow:ellipsis;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;max-height:2.7em;overflow-wrap:anywhere}
+

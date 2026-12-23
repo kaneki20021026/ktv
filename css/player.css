@@ -1,0 +1,107 @@
+main{max-width:min(94%,max(960px,139vh),1440px);margin:auto;padding:12px 0 max(36px,env(safe-area-inset-bottom))}
+header,.heading{justify-content:space-between}
+header{margin-bottom:15px}
+#qrCodeBtn .qr-mobile-icon{display:none}
+h1{font-size:23px;letter-spacing:.04em;line-height:1.2}
+h1>svg{width:72px;height:66px;transform:rotate(-6deg)}
+h1 small{display:block;font-size:11px;letter-spacing:.22em;margin-top:5px}
+nav{border-radius:40px;padding:4px;gap:2px;box-shadow:2px 2px var(--ink)}
+nav button{background:transparent;gap:6px}
+nav .primary{border:0;box-shadow:none}
+.expand{min-height:48px}
+.player-section{position:relative;padding:8px;background:var(--shade)}
+#player-container{position:relative;aspect-ratio:16/9;overflow:hidden;isolation:isolate;border-radius:14px;outline:var(--edge);background:#170f0b;container-type:size}
+#player-container.remote-only #player{pointer-events:none}
+#player,#welcome,.land{position:absolute;inset:0;width:100%;height:100%;border:0}
+#welcome{display:block;background:#000;overflow:hidden;padding:0}
+#welcome .dvd-idle-logo{position:absolute;left:0;top:0;width:min(34%,85cqh);height:auto;color:#ffc675;pointer-events:none;will-change:transform}
+#welcome .dvd-idle-logo text{font-family:"Arial Black","PingFang TC","Noto Sans TC",sans-serif;font-weight:1000;fill:currentColor;stroke:currentColor;paint-order:stroke fill;stroke-linejoin:round}
+.land{z-index:0}
+.mascot{width:37cqh;height:35cqh;z-index:1;transform:rotate(-4deg);filter:drop-shadow(0 5px 0 #4c261848)}
+#welcome button{z-index:1;font-size:clamp(14px,3cqh,22px);padding: .68em 1.2em;background:var(--paper)}
+#welcome button:hover{background:var(--honey)}
+#welcome[hidden],.close-screen,.lyrics-section,.lyrics-line{display:none}
+.player-section.fake-fullscreen,.player-section:fullscreen{
+  position:fixed;inset:0;width:100%;height:100%;z-index:50;background:#170f0b;border:0;border-radius:0;box-shadow:none;padding:0
+}
+.fake-fullscreen #player-container{width:100%;height:100%;border-radius:0;outline:none}
+.fake-fullscreen .close-screen{display:flex;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));background:#2e1a10da;color:white;z-index:4}
+.fake-fullscreen.idle .close-screen:not(:focus-visible){opacity:0;pointer-events:none}
+.fake-fullscreen.idle{cursor:none}
+/* Keep lyrics inside the lower edge and out of the YouTube controls. */
+.lyrics-section.show{display:block;position:absolute;z-index:5;bottom:0;width:100%;padding:5cqh 4% var(--gap);text-align:center;pointer-events:none;
+  background:linear-gradient(transparent,#170b0499 34%,#160a05c4);color:white;font-size:var(--size);line-height:1.22;font-weight:800;
+  text-shadow:0 .055em .08em #150a02,0 0 .12em #150a02;overflow-wrap:anywhere;text-wrap:balance}
+.lyrics-section.show:not(:has(.active,.lyrics-loading,.no-lyrics,.future:first-child)){display:none}
+.lyrics-line.active,.lyrics-countdown.active + .lyrics-line{display:block;color:#ffda88;-webkit-text-stroke:.055em #23140a;paint-order:stroke fill}
+.preview .lyrics-line.active:not(.lyrics-countdown) + .future,.lyrics-line.future:first-child{display:block;font-size:.69em;margin-top:.23em}
+.lyrics-line.active,.lyrics-line.future{max-height:none;overflow:visible}
+.lyrics-loading,.lyrics-section .no-lyrics{font-size:clamp(13px,3.6cqh,28px);color:var(--paper)}
+.lyrics-countdown{font-size:.52em;letter-spacing:.25em}
+.countdown-dot{animation:fade .25s .75s forwards}.dot-2{animation-delay:1.55s}.dot-3{animation-delay:2.35s}
+@keyframes fade{to{opacity:.1}}
+#player-container.band{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.band #player{position:relative;grid-row:1;min-height:0}
+.band .lyrics-section.show{position:relative;grid-row:2;min-width:0;background:none;padding-top:2cqh}
+.lyrics-line{font-size:var(--fit,1em)}
+.lyrics-section .lyrics-line.future{font-size:var(--fit,.69em)}
+
+.lyrics-section .lyrics-line:not(.lyrics-countdown){
+  position:relative;width:fit-content;max-width:100%;margin-inline:auto;color:#fff;
+  -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
+}
+.lyrics-section .caption-base,.lyrics-section .caption-sung{display:block;white-space:inherit;overflow-wrap:inherit;text-wrap:inherit}
+.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:1px #fff;paint-order:stroke fill;text-shadow:var(--lyric-outline-white);clip-path:inset(-3px calc(100% - var(--sung,0%)) -3px -3px);visibility:hidden;pointer-events:none}
+.lyrics-section .lyrics-line.active:not(.lyrics-countdown) .caption-sung{visibility:visible}
+.lyrics-section .lyrics-countdown.active + .lyrics-line .caption-sung{visibility:hidden}
+.lyrics-section .lyrics-countdown.active{display:none}
+.lyrics-section .caption-char{position:relative}
+.lyrics-section .caption-dot{display:none;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:.50em;height:.50em;border:1.5px solid #000;border-radius:50%;background:#ffc675;box-sizing:border-box;pointer-events:none}
+.lyrics-section .lyrics-countdown.active + .lyrics-line .caption-dot{display:block}
+.lyrics-section .caption-dot[data-done="1"]{visibility:hidden}
+@media(forced-colors:active){.lyrics-section .lyrics-line.active:not(.lyrics-countdown){color:CanvasText}}
+
+.fake-fullscreen.idle .close-screen:hover{opacity:1}
+
+.deck{padding:16px 22px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-top:17px}
+.now{min-width:0}.now small,.summary small{font-weight:700;letter-spacing:.12em;font-size:12px}
+.now h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px}
+.transport{justify-content:center;gap:7px}.transport button,.close{padding:0;width:44px;height:44px}
+.transport .primary{width:54px;height:54px}
+.transport .icon{width:24px;height:24px}
+#mobilePlayIconSvg{transform:translateX(2px)}
+.switches{justify-content:flex-end;flex-wrap:wrap;gap:0 14px}
+.switch{padding:6px 0;font-size:14px;gap:7px;background:transparent}
+.switch:hover{background:transparent;color:#8c4814}
+.switch:after{content:"";width:36px;height:22px;border-radius:30px;background:radial-gradient(circle at 11px,#fffaf2 7px,transparent 8px),#987e69}
+.switch.active:after{background:radial-gradient(circle at 25px,#ffda88 7px,transparent 8px),#4d2c1d}
+#mobileVolumeControl{justify-content:center;grid-column:1/-1;padding:8px}output{min-width:3ch}
+input[type=range]{width:min(240px,65%);min-height:30px}
+.upcoming,#fullLyricsSection{margin-top:22px}
+.upcoming.card{padding:16px}
+.heading button:not(.close){background:none;padding-inline:6px}
+#nextSongDisplay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+#nextSongDisplay .queue-item{background:var(--paper);border:1.5px solid var(--ink);border-radius:16px;padding:12px;box-shadow:1px 2px var(--ink)}
+#nextSongDisplay h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#nextSongDisplay .empty-queue{grid-column:1/-1;padding:12px 0;text-align:center;border-top:1px dashed #af8d6d}
+#fullLyricsSection{padding:14px 22px}
+#fullLyricsContainer{position:relative;box-sizing:border-box;height:48vh;max-height:48vh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:10px 0}
+/* Complete lyrics: approved scheme B, independent outline and fill. */
+#fullLyricsContainer{margin-inline:-12px}
+.full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--full-base,18px);font-weight:600;padding:10px 0;color:#fff;--full-fill:#fff;text-align:center;line-height:1.4;opacity:.9;transition:font-size .24s ease,opacity .25s;overflow-wrap:anywhere;white-space:pre-wrap}
+.full-lyric-line.current{--full-fill:#ffc675;font-size:calc(var(--full-base,18px) * 1.1);font-weight:700;opacity:1;background:none;border:none;box-shadow:none}
+.full-lyric-line.past{opacity:.55;font-weight:500}
+.full-lyric-line.future{opacity:.9;font-weight:600}
+.full-lyric-segment{display:grid;grid-template-areas:"text";max-width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+.full-lyric-segment>span{grid-area:text;min-width:0;text-shadow:none}
+.full-lyric-segment .full-lyric-outline{color:#000;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);pointer-events:none;user-select:none}
+.full-lyric-segment .full-lyric-fill{z-index:1;color:var(--full-fill)}
+@media(max-width:768px){#fullLyricsContainer{margin-inline:-2px}}
+/* Keep unchanged mobile rows composited while adjacent font sizes animate.
+   Repainting both 32-shadow layers across the list stalls WebKit scrolling. */
+@media(max-width:768px) and (prefers-reduced-motion:no-preference){
+  #fullLyricsContainer .full-lyric-line:is([data-nearby],.current,.current + *,:has(+ .current)) .full-lyric-segment > span,
+  .lyrics-section.show .caption-base,
+  .lyrics-section.show .caption-sung{will-change:opacity}
+}
+@media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}

@@ -1,0 +1,38 @@
+:root{
+  --ink:#362219; --paper:#fffbf1; --cream:#f8eddd; --muted:#77543d;
+  --honey:#ffc675; --shade:#ebcfaa; --edge:2px solid var(--ink);
+  --size:8cqh; --gap:2cqh;
+  accent-color:#995327;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--ink); background:radial-gradient(#bc87583d 1px,transparent 1.2px) 0 0/17px 17px,#f9efdf;
+  font:16px/1.45 ui-rounded,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+body:has(dialog[open],.fake-fullscreen){overflow:hidden}
+::selection{color:var(--ink);background:var(--honey)}
+h1,h2,h3,h4,p{margin:0;overflow-wrap:anywhere}
+h1,h2,button,.heading,header,nav,.deck,.transport,.switches,.summary,.queue-item,.search-line,.search-result-item,#pagination,fieldset label,#mobileVolumeControl{
+  display:flex;align-items:center;gap:10px;
+}
+h2{font-size:20px}
+small,p,.hint,.empty-queue,.no-lyrics{color:var(--muted);font-size:14px}
+button,input{font:inherit;color:inherit}
+button{
+  min-height:44px;cursor:pointer;justify-content:center;font-weight:700;line-height:1.25;font-size:15px;
+  border:0;border-radius:28px;padding:10px 17px;background:var(--cream);
+}
+button:hover{background:#f5d6ac}
+button:active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.52}
+/* Keep the transport's normal appearance while waiting for a song. */
+.deck .transport:has(#mobilePlayPauseBtn:disabled) button:disabled{opacity:1}
+/* Suppress focus outline without changing normal borders or selected states. */
+:focus,:focus-visible{outline:none!important}
+html{-webkit-tap-highlight-color:transparent}
+.icon{width:21px;height:21px;flex:none}
+.primary,.expand,button[aria-pressed=true]:not(.switch){border:var(--edge);background:var(--honey);box-shadow:1px 2px var(--ink)}
+.primary:hover,.expand:hover{background:#ffb255}
+.card,nav,.player-section,dialog{
+  background:var(--paper);border:var(--edge);border-radius:22px;box-shadow:3px 4px var(--ink)
+}

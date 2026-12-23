@@ -1,0 +1,103 @@
+/* F3-I K2 settings only */
+/* Keep settings header outside the scrolling paint layer (iOS rounded dialog). */
+#controlModal[open]{display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+#controlModal>.heading{position:relative;top:auto;flex:none;z-index:1}
+#controlModal>.setting-scroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin-inline:-3px;padding-inline:3px;padding-bottom:3px;position:relative;isolation:isolate;-webkit-overflow-scrolling:touch}
+#controlModal .setting-paper{background:#fffbf1;border:1.5px solid #362219;border-radius:13px;padding:12px;margin-bottom:13px;box-shadow:1px 2px #362219}
+#controlModal .setting-paper h3{font-size:15px;font-weight:850;margin:0 0 14px}
+#controlModal .setting-paper h4{font-size:12px;font-weight:850;margin:12px 0}
+#controlModal .setting-paper .summary{border:0;box-shadow:none;padding:0;margin:0;height:78px;min-height:78px;max-height:78px}
+#controlModal .setting-paper #controlCurrentSong{font-size:14px;margin:0}
+#controlModal .setting-keys{display:flex;gap:7px;margin:17px 0 3px;padding:0 0 8px;background:transparent}
+#controlModal button.setting-key{position:relative;isolation:isolate;flex:1;min-width:0;height:44px;padding:0;border:1.5px solid #403a35;border-radius:10px;background:#fffbf1;color:#362219;box-shadow:none;display:flex;align-items:center;justify-content:center;transition:transform .14s,background .14s;touch-action:manipulation;opacity:1}
+#controlModal button.setting-key:before{content:"";position:absolute;inset:-1.5px -1.5px -7.5px;background:#654631;border:1.5px solid #403a35;border-radius:inherit;z-index:-2}
+#controlModal button.setting-key:after{content:"";position:absolute;inset:0;background:inherit;border-radius:inherit;z-index:-1}
+#controlModal button.setting-key .icon{width:21px;height:21px;position:relative;z-index:1}
+#controlModal button.setting-red{background:#cc6555;color:#fffbf1}
+#controlModal button.setting-key:is(:active,[aria-pressed=true],:disabled){transform:translateY(5px);background:#ffc675;border-color:#362219;box-shadow:0 1px #362219}
+#controlModal button.setting-key:is(:active,[aria-pressed=true],:disabled):before{display:none}
+#controlModal button.setting-key:disabled{background:#ffe5b8;opacity:1;cursor:default}
+#controlModal button.setting-red:is(:active,[aria-pressed=true]){background:#a53d32;color:#fffbf1}
+#controlModal button.setting-red:disabled{background:#b67a6b;color:#fffbf1}
+#controlModal .setting-modes button.setting-key{height:36px;border-radius:6px;font-size:12px}
+#controlModal .setting-range,#controlModal .setting-check,#controlModal #toggleLyricsBtn{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:13px;font-weight:700;margin:12px 0;color:#362219}
+#controlModal .setting-rule{height:1px;background:#ddcbb3;margin:14px 0}
+#controlModal .setting-lyrics-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
+#controlModal .setting-lyrics-heading h3{margin:0}
+#controlModal .setting-lyrics-heading #resetFullLyricSize{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 85px;width:85px;height:25px;min-height:0;padding:0;border:1.5px solid #362219;border-radius:6px;background:#fffbf1;color:#362219;font-size:11px;font-weight:750;line-height:1;white-space:nowrap;box-shadow:0 3px #654631,0 4px #403a35;transform:none;transition:transform .14s,background .14s,box-shadow .14s}
+#controlModal .setting-lyrics-heading #resetFullLyricSize svg{width:15.6px;height:15.6px;flex:0 0 15.6px}
+#controlModal .setting-lyrics-heading #resetFullLyricSize:active{background:#ffc675;transform:translateY(3px);box-shadow:0 1px #362219}
+#controlModal input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:7px;border:1.5px solid #362219;border-radius:3px;background:linear-gradient(to right,#ffc675 0 var(--setting-fill,50%),#e6d4bd var(--setting-fill,50%) 100%);margin:10px 0;cursor:pointer}
+#controlModal input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:24px;border:1.4px solid #362219;border-radius:3px;background:linear-gradient(#362219,#362219) center 10px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 13px/8px 1px no-repeat,#fffbf1;box-shadow:1px 1.5px #362219}
+#controlModal input[type=range]::-moz-range-thumb{width:16px;height:24px;border:1.4px solid #362219;border-radius:3px;background:#fffbf1;box-shadow:1px 1.5px #362219}
+#controlModal .setting-check input{appearance:none;width:39px;height:22px;border:1.5px solid #362219;border-radius:20px;background:radial-gradient(circle at 10px,#fffbf1 6px,#362219 6.5px,#362219 7px,transparent 7.5px),#e6d5bd;box-shadow:1px 1px #362219;margin:0;cursor:pointer}
+#controlModal .setting-check input:checked{background:radial-gradient(circle at 26px,#fffbf1 6px,#362219 6.5px,#362219 7px,transparent 7.5px),#ffc675}
+#controlModal #toggleLyricsBtn:after{width:39px;height:22px;border:1.5px solid #362219;background:radial-gradient(circle at 9px,#fffbf1 6px,#362219 6.5px,#362219 7px,transparent 7.5px),#e6d5bd;box-shadow:1px 1px #362219}
+#controlModal #toggleLyricsBtn.active:after{background:radial-gradient(circle at 25px,#fffbf1 6px,#362219 6.5px,#362219 7px,transparent 7.5px),#ffc675}
+#controlModal #masterDeviceStatus{display:flex;align-items:center;gap:10px;background:#f8eddd;border:1px solid #362219;border-radius:9px;padding:11px;font-size:13px;font-weight:850}
+#controlModal .setting-device-icon{width:38px;height:38px;display:grid;place-items:center;border:1.5px solid #362219;border-radius:10px;background:#fffbf1;flex:none}
+#controlModal #masterDeviceStatus p{font-size:11px;font-weight:400;line-height:1.5;margin:4px 0 0}
+#controlModal .setting-device-actions{margin:11px 0 0}
+#controlModal #masterDeviceBtn{background:#ffc675}
+#controlModal #clearQueueBtn{width:100%}
+@media(max-width:340px){#controlModal .setting-paper{padding:9px}#controlModal .setting-keys{gap:5px}#controlModal #controlThumbnail{width:100px;height:65px}}
+
+/* Settings regression fixes: isolate switch and reuse G3-D track geometry. */
+#controlModal #toggleLyricsBtn.switch,#controlModal #toggleLyricsBtn.switch.active,#controlModal #toggleLyricsBtn.switch[aria-pressed=true]{background:transparent;border:0;box-shadow:none;border-radius:0;padding:6px 0;transform:none}
+#controlModal input[type=range]{box-sizing:border-box;height:44px;min-height:44px;max-height:44px;border:0;background:transparent;padding:0;margin:0;box-shadow:none}
+#controlModal input[type=range]::-webkit-slider-runnable-track{height:5px;border:0;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--setting-fill,50%),#e6d7c4 var(--setting-fill,50%) 100%)}
+#controlModal input[type=range]::-moz-range-track{height:5px;border:0;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--setting-fill,50%),#e6d7c4 var(--setting-fill,50%) 100%)}
+#controlModal input[type=range]::-webkit-slider-thumb{box-sizing:border-box;margin-top:-9.5px;background:linear-gradient(#fff,#fff) center 4px/8px 2px no-repeat,linear-gradient(#362219,#362219) center 11px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 14px/8px 1px no-repeat,#fffbf1}
+#controlModal input[type=range]::-moz-range-thumb{box-sizing:border-box;background:linear-gradient(#fff,#fff) center 4px/8px 2px no-repeat,linear-gradient(#362219,#362219) center 11px/8px 1px no-repeat,linear-gradient(#362219,#362219) center 14px/8px 1px no-repeat,#fffbf1}
+
+/* C cassette switches: shared appearance, existing state and events retained. */
+#controlModal #toggleLyricsBtn.switch,
+#controlModal #toggleLyricsBtn.switch.active,
+#controlModal #toggleLyricsBtn.switch[aria-pressed=true]{
+ background:transparent;border:0;box-shadow:none;transform:none;color:#362219;
+}
+#controlModal #toggleLyricsBtn.switch:after,
+#controlModal .setting-check .cassette-switch-face{
+ content:"OFF";box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 53px;width:53px;height:27px;border:1.5px solid #403a35;border-radius:7px;
+ background:#fffbf1;color:#362219;font-size:11px;font-weight:850;line-height:1;
+ box-shadow:0 5px #654631,0 6px #403a35;transform:translateY(-2px);
+ transition:transform .14s,background .14s,box-shadow .14s;
+}
+#controlModal #toggleLyricsBtn.switch.active:after,
+#controlModal .setting-check :is(#showNext,#labUseSD):checked + .cassette-switch-face{
+ content:"ON";background:#ffc675;transform:translateY(3px);box-shadow:0 1px #362219;
+}
+#controlModal .setting-check{position:relative;cursor:pointer;min-height:39px}
+#controlModal .setting-check :is(#showNext,#labUseSD){position:absolute;width:1px;height:1px;padding:0;margin:0;opacity:0;box-shadow:none}
+#controlModal .setting-check .cassette-switch-face:before{content:"OFF"}
+#controlModal .setting-check :is(#showNext,#labUseSD):checked + .cassette-switch-face:before{content:"ON"}
+#controlModal .setting-check :is(#showNext,#labUseSD):focus-visible + .cassette-switch-face,
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn,#toggleLyricsBtn):focus-visible:after{outline:2px solid #362219;outline-offset:3px}
+
+
+
+/* A1 balanced retro slide switches: homepage only. */
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch:after{
+ content:"";box-sizing:border-box;display:block;flex:0 0 38px;width:38px;height:22px;
+ border:2px solid #362219;border-radius:11px;box-shadow:none;transform:none;
+ background:radial-gradient(circle at 9px 50%,#fffbf1 6.25px,#362219 6.25px,#362219 7.75px,transparent 7.75px),#e6d5bd;
+}
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch.active:after{
+ background:radial-gradient(circle at 25px 50%,#fffbf1 6.25px,#362219 6.25px,#362219 7.75px,transparent 7.75px),#ffc675;
+}
+
+/* D: 32-direction zero-blur outline, 2px radius (4px stroke equivalent). */
+:root{--lyric-outline-black:2.000px 0.000px 0 #000,1.962px 0.390px 0 #000,1.848px 0.765px 0 #000,1.663px 1.111px 0 #000,1.414px 1.414px 0 #000,1.111px 1.663px 0 #000,0.765px 1.848px 0 #000,0.390px 1.962px 0 #000,0.000px 2.000px 0 #000,-0.390px 1.962px 0 #000,-0.765px 1.848px 0 #000,-1.111px 1.663px 0 #000,-1.414px 1.414px 0 #000,-1.663px 1.111px 0 #000,-1.848px 0.765px 0 #000,-1.962px 0.390px 0 #000,-2.000px 0.000px 0 #000,-1.962px -0.390px 0 #000,-1.848px -0.765px 0 #000,-1.663px -1.111px 0 #000,-1.414px -1.414px 0 #000,-1.111px -1.663px 0 #000,-0.765px -1.848px 0 #000,-0.390px -1.962px 0 #000,-0.000px -2.000px 0 #000,0.390px -1.962px 0 #000,0.765px -1.848px 0 #000,1.111px -1.663px 0 #000,1.414px -1.414px 0 #000,1.663px -1.111px 0 #000,1.848px -0.765px 0 #000,1.962px -0.390px 0 #000;--lyric-outline-white:2.000px 0.000px 0 #fff,1.962px 0.390px 0 #fff,1.848px 0.765px 0 #fff,1.663px 1.111px 0 #fff,1.414px 1.414px 0 #fff,1.111px 1.663px 0 #fff,0.765px 1.848px 0 #fff,0.390px 1.962px 0 #fff,0.000px 2.000px 0 #fff,-0.390px 1.962px 0 #fff,-0.765px 1.848px 0 #fff,-1.111px 1.663px 0 #fff,-1.414px 1.414px 0 #fff,-1.663px 1.111px 0 #fff,-1.848px 0.765px 0 #fff,-1.962px 0.390px 0 #fff,-2.000px 0.000px 0 #fff,-1.962px -0.390px 0 #fff,-1.848px -0.765px 0 #fff,-1.663px -1.111px 0 #fff,-1.414px -1.414px 0 #fff,-1.111px -1.663px 0 #fff,-0.765px -1.848px 0 #fff,-0.390px -1.962px 0 #fff,-0.000px -2.000px 0 #fff,0.390px -1.962px 0 #fff,0.765px -1.848px 0 #fff,1.111px -1.663px 0 #fff,1.414px -1.414px 0 #fff,1.663px -1.111px 0 #fff,1.848px -0.765px 0 #fff,1.962px -0.390px 0 #fff}
+/* D2: apply fallback directly to visible text layers. */
+.lyrics-section .lyrics-line:not(.lyrics-countdown) .caption-base{
+ -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
+}
+.full-lyric-segment .full-lyric-fill{
+ -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
+}
+/* Homepage A1 switches: keep label ink stable during sticky touch hover. */
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch,
+:is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch:is(:hover,:active,:focus,:focus-visible,.active,[aria-pressed=true],[aria-pressed=false]){
+ color:#362219;
+}

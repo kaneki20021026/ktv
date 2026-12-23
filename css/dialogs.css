@@ -1,0 +1,49 @@
+/* Sheets */
+dialog{padding:0 24px 24px;color:inherit;margin:auto;width:min(700px,94vw);max-height:88dvh;overscroll-behavior:contain}
+#songListModal,#addSongModal{height:88dvh}
+#songListModal[open],#addSongModal[open]{display:flex;flex-direction:column;overflow:hidden}
+#songListModal>.heading,#songListModal>.tab-navigation,#addSongModal>.heading,#addSongModal>.tab-navigation{flex:none}
+#songListModal>.tab-content.active,#addSongModal>.add-song-tab-content.active{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+dialog>.heading h2:focus{outline:none}
+@media(max-width:768px){#songListModal,#addSongModal{height:92dvh}}
+dialog::backdrop{background:#26130799;backdrop-filter:blur(4px)}
+dialog>.heading{padding:16px 0;position:sticky;top:0;background:var(--paper);z-index:2}
+.tab-navigation,.actions{display:flex;border-radius:24px;padding:4px;background:var(--cream);gap:4px;margin-bottom:16px}
+.tab-btn{flex:1;gap:6px;padding:7px 3px}.tab-btn span{font-size:12px}
+.tab-btn.active{background:var(--ink);color:var(--paper)}
+.tab-content,.add-song-tab-content{display:none}
+.tab-content.active,.add-song-tab-content.active{display:block}
+.search-line input{flex:1;min-width:0}
+input[type=search],input[type=url]{border:1.5px solid var(--ink);padding:12px;border-radius:14px;background:white;width:100%;font-size:16px}
+#addSongForm input{margin:10px 0 18px}#addSongForm button,.danger{width:100%}
+.hint,.empty-queue,.no-lyrics{text-align:center;padding:32px 0}
+#pagination{justify-content:center;margin-top:14px;font-size:14px}
+.queue-item,.search-result-item{border-bottom:1px solid #e6d4bd;padding:14px 0;gap:12px}
+.queue-item-info,.search-result-info{flex:1;min-width:0}
+.queue-item-thumbnail,.search-result-thumbnail,.control-panel-thumbnail{flex:none;width:86px;aspect-ratio:16/10;border-radius:10px;overflow:hidden}
+.queue-item img,.search-result-item img,.summary img{width:100%;height:100%;object-fit:cover}
+.queue-item-number{font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
+.queue-item-drag-handle{cursor:grab;padding:10px 4px;touch-action:none}
+.sortable-ghost{opacity:.3}
+.playing{background:#ffedcb}.completed{opacity:.7}
+.queue-item-actions button,.search-result-add-btn{white-space:nowrap;padding:8px 13px;font-size:14px;background:#ffe2af}
+#queueList button,.danger{color:#912d18;background:#ffe7d5}
+.danger{margin-top:16px}.added{background:var(--ink);color:white}
+.summary{padding:14px;background:var(--cream);border-radius:15px}.summary h3{font-size:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none;margin:14px 0 0}
+.actions button{font-size:14px;padding:8px 4px}
+fieldset{border:1px solid #cda987;border-radius:15px;padding:10px 16px 16px;margin:18px 0 0;min-width:0}
+legend{font-weight:800;padding:0 6px}
+fieldset label{margin-top:12px;font-size:14px}fieldset input[type=range]{margin-left:auto}
+input[type=checkbox]{width:18px;height:18px}
+#masterDeviceStatus{background:var(--cream);padding:10px;border-radius:10px;margin-bottom:10px;font-weight:600}
+#qrCodeModal{width:min(390px,92vw);text-align:center}
+#qrCodeModal img{width:100%;display:block;margin:0;border-radius:0}
+#qrCodeModal .qr-brand{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 14px;color:var(--ink)}
+#qrCodeModal .qr-brand strong{font-size:24px;line-height:1.3}
+#qrCodeModal .qr-brand small{font-size:11px;letter-spacing:.22em;font-weight:800}
+
+#qrCodeModal .qr-frame{width:min(100%,252px);margin:0 auto;padding:9px;background:var(--honey);border:2px solid var(--ink);border-radius:17px;box-shadow:3px 4px var(--ink)}
+#qrCodeModal .qr-invite{font-weight:800;font-size:17px;margin:19px 0 5px}
+#qrCodeModal .qr-link{font-size:12px;color:var(--ink);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
+#qrCodeModal{background:var(--paper);color:var(--ink)}

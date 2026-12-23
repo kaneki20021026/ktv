@@ -1,0 +1,78 @@
+/* G1 + Q3-R4-A + N3 entertainment controls */
+#ktvFxPanel{grid-column:1/-1;grid-row:6;min-width:0;color:#362219;margin:0 4px;padding:0 0 4px}
+#ktvFxPanel[hidden],#ktvFxPanel [hidden]{display:none!important}
+@media(min-width:769px){#ktvFxPanel{display:none!important}}
+#ktvFxPanel button{color:#362219;font-family:inherit;min-width:0;min-height:0;padding:0;touch-action:manipulation}
+#ktvFxPanel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#ktvFxTabs{display:flex;border-bottom:1px solid #c9b59a;margin-bottom:12px}
+#ktvFxTabs button{flex:1;height:32px;font-size:12px;font-weight:800;border:0;background:transparent;box-shadow:none;position:relative}
+#ktvFxTabs button[aria-selected=true]:after{content:"";position:absolute;bottom:-1px;left:13%;right:13%;height:3px;background:#362219;border-radius:3px}
+#ktvFxPads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 6px;padding-bottom:4px}
+#ktvFxPads button{height:36px;background:#fff;border:1.5px solid #403a35;border-radius:8px;box-shadow:0 3px #654631,0 4px #403a35;display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:800;white-space:nowrap}
+#ktvFxPads button:active{transform:translateY(3px);box-shadow:0 1px #403a35;background:#ffc675}
+#ktvFxConsole{margin-top:13px;background:#fffbf1;border:1px solid #362219;border-radius:9px;padding:8px 10px 6px}
+#ktvFxHead{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+#ktvFxValue{margin-left:auto;font-variant-numeric:tabular-nums}
+#ktvFxVolume{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:transparent;touch-action:pan-y}
+#ktvFxVolume::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,#362219 0 var(--fx-fill,65%),#e6d7c4 var(--fx-fill,65%) 100%)}
+#ktvFxVolume::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:24px;margin-top:-9.5px;border:1.4px solid #362219;border-radius:3px;background:linear-gradient(#362219,#362219) center/8px 1px no-repeat,#fffbf1;box-shadow:1px 1px #654631}
+#ktvFxVolume::-moz-range-track{height:5px;border-radius:3px;background:#e6d7c4}
+#ktvFxVolume::-moz-range-progress{height:5px;background:#362219}
+#ktvFxVolume::-moz-range-thumb{width:16px;height:24px;border:1.4px solid #362219;border-radius:3px;background:#fffbf1}
+#ktvFxBottom{display:flex;align-items:center;gap:10px}
+#ktvFxMeter{flex:1;min-width:0;height:10px;padding:2px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#362219;border-radius:4px}
+#ktvFxMeter i{height:6px;background:#654631;border-radius:1px}
+#ktvFxMeter i.on{background:#ffc675}#ktvFxMeter i.on:nth-child(n+7){background:#ed8976}
+#ktvFxPanel #ktvFxStop{width:50px;height:40px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none}
+#ktvFxStop span{width:50px;height:23px;display:flex;align-items:center;justify-content:center;gap:5px;background:#e77e70;border:1.5px solid #403a35;border-radius:4px;box-shadow:0 4px #654631,0 5px #403a35;transform:translateY(-2px);color:#fff;font-size:11px;font-weight:850}
+#ktvFxStop i{width:10px;height:10px;background:#fff}
+#ktvFxStop:active span{transform:translateY(2px);box-shadow:0 1px #403a35}
+#ktvFxComposer{background:#fff;border:1.5px solid #362219;border-radius:10px;padding:5px 6px}
+#ktvFxInputRow,#ktvFxOptions{display:flex;align-items:center;gap:6px}
+#ktvFxMessage{min-width:0;flex:1;width:100%;border:0;background:#fff;color:#362219;font-size:16px;padding:8px 4px;outline:none}
+#ktvFxPanel #ktvFxSend{width:34px;height:34px;display:grid;place-items:center;border:1.5px solid #403a35;border-radius:7px;background:#ffc675;box-shadow:0 2px #654631}
+#ktvFxOptions{justify-content:space-between;padding:7px 4px 3px;margin-top:4px;border-top:1px solid #e4d7c4}
+#ktvFxColors{display:flex;gap:10px}
+#ktvFxColors button{width:19px;height:19px;border:1px solid #362219;border-radius:50%;box-shadow:none}
+#ktvFxColors button[aria-pressed=true]{outline:1.5px solid #362219;outline-offset:2px}
+#ktvFxOptions{gap:7px;justify-content:flex-start}
+#ktvFxColors{gap:6px;flex:none}
+#ktvFxCount{margin-left:auto;white-space:nowrap}
+#ktvFxSizes{display:flex;gap:1px;align-items:center;flex:none}
+#ktvFxPanel #ktvFxSizes button{width:22px;height:25px;border:0;box-shadow:none;background:transparent;border-radius:5px;font-weight:800}
+#ktvFxPanel #ktvFxSizes button[aria-pressed=true]{background:#ffc675}
+#ktvFxCustom{display:grid;place-items:center;background:#fffbf1}
+#ktvFxPanel #ktvFxCustom svg{width:12px;height:12px}
+#ktvFxPicker{margin-top:8px;padding:10px;background:#fffbf1;border:1px solid #bca58b;border-radius:8px}
+#ktvFxPickerHead,#ktvFxPickerFoot{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800}
+#ktvFxPickerHead button{margin-left:auto;border:0;background:transparent;font-size:18px}
+#ktvFxPanel #ktvFxColorReset{margin-left:auto;width:26px;height:26px;display:grid;place-items:center;padding:0;border:0;background:transparent;box-shadow:none;color:#362219}
+#ktvFxPanel #ktvFxColorReset svg{width:17px;height:17px}
+#ktvFxPanel #ktvFxColorReset:active{background:#ffc675;border-radius:5px}
+#ktvFxPickerHead #ktvFxColorClose{margin-left:0}
+#ktvFxColorField{height:90px;margin-top:8px;border:1px solid #362219;border-radius:5px;position:relative;touch-action:none}
+#ktvFxColorCursor{position:absolute;width:13px;height:13px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #362219;transform:translate(-50%,-50%);pointer-events:none}
+#ktvFxHue{appearance:none;width:100%;height:10px;border-radius:8px;margin:12px 0;background:linear-gradient(to right,red,yellow,lime,cyan,blue,magenta,red)}
+#ktvFxHex{box-sizing:border-box;height:26px;min-width:0;flex:1;background:white;color:#362219;border:1px solid #bca58b;border-radius:5px;padding:0 7px;font-size:16px;line-height:24px}
+#ktvFxSwatch{box-sizing:border-box;width:26px;height:26px;border:1px solid #362219;border-radius:50%;flex:none}
+#ktvFxPanel #ktvFxColorApply{box-sizing:border-box;height:26px;background:#ffc675;border:1.5px solid #362219;border-radius:5px;padding:0 12px;font-size:12px;font-weight:800;box-shadow:0 2px #654631}
+#ktvFxPresets button{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 6px!important}
+#ktvFxPresets button:disabled{opacity:.5}
+@media(max-width:390px){#ktvFxColors{gap:5px}#ktvFxColors button{width:17px;height:17px}#ktvFxOptions{gap:5px;padding-left:2px;padding-right:2px}#ktvFxPanel #ktvFxSizes button{width:20px}}
+@media(max-width:340px){#ktvFxColors{gap:4px}#ktvFxColors button{width:15px;height:15px}#ktvFxPanel #ktvFxSizes button{width:18px}}
+#ktvFxPresets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+#ktvFxPresets button{height:25px;background:transparent;border:1px solid #bca58b;border-radius:15px;font-size:10px;font-weight:750;white-space:nowrap;box-shadow:none}
+#ktvFxLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#ktvFxLayer span{position:absolute;pointer-events:none}
+#ktvFxLayer canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ktvFxPads canvas{width:20px;height:20px;flex:none}
+#ktvFxPads button.ktv-visual-pad{padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 60ms,box-shadow 60ms,background 60ms}
+#ktvFxPads button.ktv-visual-pad:active,#ktvFxPads button.ktv-visual-pad.is-pressed{transform:translateY(3px);box-shadow:0 1px #403a35;background:#ffc675}
+#ktvFxPads button.ktv-visual-pad svg{width:20px;height:20px;flex:none;fill:none;stroke:#171717;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:390px){#ktvFxPads button.ktv-visual-pad{gap:2px;font-size:10px}#ktvFxPads button.ktv-visual-pad svg{width:16px;height:16px}}
+@media(max-width:350px){#ktvFxPads button.ktv-visual-pad{flex-direction:column;gap:0;line-height:1.2}}
+@media(max-width:390px){#ktvFxPads button:has(canvas){gap:2px;font-size:10px}#ktvFxPads canvas{width:16px;height:16px}}
+@media(max-width:350px){#ktvFxPads button:has(canvas){flex-direction:column;gap:0;line-height:1.2}}
+@keyframes ktvFxFly{from{transform:translateX(0)}to{transform:translateX(calc(-100cqw - 100%))}}
+@media(max-width:340px){#ktvFxPads button{font-size:10px;gap:2px}#ktvFxPads svg{width:12px}}
+
