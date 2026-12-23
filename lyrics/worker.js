@@ -1,5 +1,5 @@
-// Supadata API Key for local testing. Keep the public copy empty.
-const SUPADATA_API_KEY = '';
+// Public Worker origin only. Do not put API keys here.
+const SUPADATA_PROXY = 'https://ktv-supadata.formstudio.workers.dev';
 
 // Lyrics search, transcript matching and parsing run outside the player thread.
 importScripts('./yaml.js','./opencc.js');
@@ -511,23 +511,13 @@ module.exports={create,message,pack,unpack};
 
 return module.exports})();
 modules['./supadata.cjs']=(()=>{const module={};
-const base='https://api.supadata.ai/v1/transcript';
-async function get(url,key){
- const res=await fetch(url,{headers:{'x-api-key':key},redirect:'error',signal:AbortSignal.timeout(12000)});
- if(!res.ok)throw Error('字幕無法讀取');
- return res.json()
-}
-async function transcript(id,key,lang){
- if(!/^[\w-]{11}$/.test(id)||!key||/[\r\n]/.test(key))throw Error('invalid input');
- const params=new URLSearchParams({url:'https://youtu.be/'+id,mode:'native',text:'false'});
- if(lang)params.set('lang',lang);
- let data=await get(base+'?'+params,key);
- const job=data.jobId;
- for(let n=0;n<5&&job&&/^[\w-]+$/.test(job)&&!data.content;n++){
-  await new Promise(r=>setTimeout(r,2000));data=await get(base+'/'+job,key)
- }
- if(typeof data.content==='string')data.content=data.content.split(/\r?\n/).filter(x=>x.trim()).map(text=>({text}));
- if(!Array.isArray(data.content)||!data.content.length)throw Error('no timed captions');
+async function transcript(id){
+ const url=new URL('/transcript',SUPADATA_PROXY);
+ url.searchParams.set('id',id);
+ const response=await fetch(url,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(27000)});
+ if(!response.ok)throw Error('字幕無法讀取');
+ const data=await response.json();
+ if(!Array.isArray(data.content)||!data.content.length)throw Error('沒有字幕');
  return data
 }
 function format(data){
@@ -654,8 +644,7 @@ async function resolveLyrics(path,o){
  let data=await Promise.resolve(store.read(id)).catch(()=>null),storage=data?'已從 Firebase 讀取':'';
  if(!data){
   if(!memory.has(id)){
-   if(!SUPADATA_API_KEY)return {ok:false,reason:'未有已存字幕或可用的 Supadata 連線'};
-   memory.set(id,sd.transcript(id,SUPADATA_API_KEY).catch(e=>{memory.delete(id);throw e}));
+   memory.set(id,sd.transcript(id).catch(e=>{memory.delete(id);throw e}));
    if(memory.size>50)memory.delete(memory.keys().next().value)
   }
   data=await memory.get(id);

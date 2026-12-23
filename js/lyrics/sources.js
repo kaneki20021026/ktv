@@ -1,6 +1,6 @@
 function labPost(path,o){
  if(!lyricsWorker){
-  lyricsWorker=new Worker('./lyrics/worker.js?v=lyricsHK1');
+  lyricsWorker=new Worker('./lyrics/worker.js?v=lyricsCF1');
   lyricsWorker.onmessage=({data:{seq,result,error}})=>{
    const job=lyricsRequests.get(seq);if(!job)return;
    lyricsRequests.delete(seq);clearTimeout(job.timer);
