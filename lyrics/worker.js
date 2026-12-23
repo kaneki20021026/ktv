@@ -638,7 +638,14 @@ return module.exports})();
 
 const source=require('./source.cjs'),store=require('./subtitle-store.cjs').create({KTV_SUBTITLE_FIREBASE:'1'});
 const sd=require('./supadata.cjs'),memory=new Map();
+// Convert complete lyric lines to preserve context. Keep original text for timing and matching.
+const toHK=self.OpenCC.Converter({from:'cn',to:'hk'});
+function traditionalLine(text){
+ if(!/\p{Script=Han}/u.test(text)||/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text))return text;
+ return toHK(text)
+}
 async function resolveLyrics(path,o){
+ if(path==='traditional')return o.texts.map(traditionalLine);
  if(path==='match'){await indexReady;return source.search(o)}
  if(path==='detail')return source.detail(o.type,o.id);
  const {id,rows,duration,raw,meta}=o;

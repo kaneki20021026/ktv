@@ -2555,7 +2555,7 @@ input[type=checkbox]{width:18px;height:18px}
                         return;
                     }
                     const first = hasCountdown && index === firstLyricIndex;
-                    const raw = String(line.text);
+                    const raw = String(line.displayText??line.text);
                     const chars = Array.from(raw);
                     const base = first ? chars.map((ch, n) => n < 3 ? `<span class="caption-char">${escapeText(ch)}<span class="caption-dot" data-dot="${n}" data-done="0" aria-hidden="true"></span></span>` : escapeText(ch)).join('') : escapeText(raw);
                     html += `<div class="lyrics-line${first ? ' first-lyric-with-countdown' : ''}" data-index="${index}" data-time="${line.time}"><span class="caption-base">${base}</span><span class="caption-sung" aria-hidden="true">${escapeText(raw)}</span></div>`;
@@ -2598,7 +2598,7 @@ input[type=checkbox]{width:18px;height:18px}
                             }
 
                             // 使用智能換行處理歌詞
-                            const formattedText = escapeText(line.text);
+                            const formattedText = escapeText(line.displayText??line.text);
                             html += `<div class="full-lyric-line ${classList.join(' ')}" data-index="${index}" data-lyric="${formattedText}">${formattedText}</div>`;
                         }
                     });
@@ -5085,17 +5085,18 @@ function labPaint(i,t){
   if(layer._cut!==blank){layer.style.transition='none';layer.style.clipPath=blank;layer._cut=blank}
   return
  }
- const geo=Lab.geom.get(layer)||labGeometry(layer,row.text);if(!geo)return;
+ const visibleText=row.displayText??row.text;
+ const geo=Lab.geom.get(layer)||labGeometry(layer,visibleText);if(!geo)return;
  const {points,w,h}=geo;const next=AppState.lyrics.current[i+1]?.time;
  const clamp=v=>Math.max(0,Math.min(1,v));
  const start=row===Lab.onset?.row?Lab.onset.time:row.time;
- let a=0,b=row.text.length,f=clamp((t-start)/Math.max(.05,Math.min(8,(next??start+4)-start)));
+ let a=0,b=visibleText.length,f=clamp((t-start)/Math.max(.05,Math.min(8,(next??start+4)-start)));
  if(!Lab.linear){
  if(row.parts?.length){
  const parts=row.parts;let j=0;
  while(j+1<parts.length&&t>=parts[j+1].t)j++;
- const p=parts[j];a=p.a;b=p.b;f=clamp((t-p.t)/Math.max(.001,p.e-p.t));
- if(j===parts.length-1&&f>=1)b=row.text.length;
+ const p=parts[j];a=p.displayA??p.a;b=p.displayB??p.b;f=clamp((t-p.t)/Math.max(.001,p.e-p.t));
+ if(j===parts.length-1&&f>=1)b=visibleText.length;
  }else if(row.end)f=clamp((t-row.time)/Math.max(.05,row.end-row.time));
  }
  let left=points.findIndex(p=>p.b>a);if(left<0)left=0;
@@ -5165,7 +5166,7 @@ async function labReceive(data){
  const item=JSON.parse(data.lab_packet);
  if(Array.isArray(item.sheet?.lines)&&item.sheet.lines.every(l=>Number.isFinite(l?.time)&&typeof l.text==='string')&&Lab.remote?.lab_rev===rev&&followerSession()&&epoch===Lab.selection&&data.song_id===AppState.queue[AppState.currentSongIndex]?.url){
  const sameText=Lab.id===extractVideoId(data.song_id)&&Lab.source?.type===item.source?.type&&Lab.source?.id===item.source?.id&&
-  Lab.sheet?.lines.length>0&&Lab.sheet.lines.length===item.sheet.lines.length&&Lab.sheet.lines.every((row,i)=>row.text===item.sheet.lines[i].text);
+  Lab.sheet?.lines.length>0&&Lab.sheet.lines.length===item.sheet.lines.length&&Lab.sheet.lines.every((row,i)=>row.text===item.sheet.lines[i].text&&row.displayText===item.sheet.lines[i].displayText);
  Lab.id=extractVideoId(data.song_id);AppState.lyrics.songUrl=data.song_id;Lab.search++;
  if(sameText){Lab.source=item.source;Lab.timingBase=item.sheet;installClock(item.sheet,rev)}
  else labApply(item.sheet,item.source,rev);
@@ -5414,7 +5415,9 @@ async function sdEnable(replay=false){
   const data=await labPost('subtitleLyrics',{id,persist:true,duration,song:info,reference});
   if(!valid())return;
   if(!data.ok||(!data.lines?.length&&!data.plain))throw Error(data.reason||'沒有可用字幕');
-  const sheet=labNormalize(data.lines,data.plain||'');if(sheet.lines.length)sheet.kind=data.textAligned?'字幕文字對齊':'字幕逐句';
+  const sheet=await traditionalSheet(labNormalize(data.lines,data.plain||''));
+  if(!valid())return;
+  if(sheet.lines.length)sheet.kind=data.textAligned?'字幕文字對齊':'字幕逐句';
   const status=data.storage||(data.problem||'雲端儲存失敗')+'，目前使用本機字幕。下次播放會重試。';
   Lab.sdStatus=[status,data.timing].filter(Boolean).join(' · ');Lab.sdBusy=false;
   const source={type:'supadata',preferred:true,id,titles:[data.title||song.songName],artists:[data.artist||''],lang:data.lang||'字幕',syncNote:Lab.sdStatus+(sheet.lines.length?' · 句內變色為估算':'')};
@@ -5463,7 +5466,7 @@ let lyricsWorker,lyricsSequence=0;
 const lyricsRequests=new Map();
 function labPost(path,o){
  if(!lyricsWorker){
-  lyricsWorker=new Worker('./lyrics/worker.js?v=lyrics2');
+  lyricsWorker=new Worker('./lyrics/worker.js?v=lyricsHK1');
   lyricsWorker.onmessage=({data:{seq,result,error}})=>{
    const job=lyricsRequests.get(seq);if(!job)return;
    lyricsRequests.delete(seq);clearTimeout(job.timer);
@@ -5504,6 +5507,30 @@ function labClear(){
  ccReset();Lab.version=Lab.loading='';Lab.shift=0;Lab.linear=Lab.pin=false;Lab.search++;Lab.selection++;
  labFlags()
 }
+async function traditionalSheet(sheet){
+ const texts=sheet.lines.length?sheet.lines.map(row=>row.text):sheet.plain.split('\n');
+ try{
+  const converted=await labPost('traditional',{texts});
+  if(!sheet.lines.length)sheet.plain=converted.join('\n');
+  sheet.lines.forEach((row,i)=>{
+   const text=converted[i];
+   if(text===row.text)return;
+   row.displayText=text;
+   if(!row.parts?.length||row.text.length===text.length)return;
+   // Character variants may use different UTF-16 widths.
+   const offsets=[0];
+   for(const ch of text)offsets.push(offsets.at(-1)+ch.length);
+   const original=Array.from(row.text);
+   const map=new Map([[0,0]]);let pos=0;
+   original.forEach((ch,k)=>{
+    pos+=ch.length;
+    map.set(pos,offsets[Math.round((k+1)*(offsets.length-1)/original.length)])
+   });
+   for(const part of row.parts){part.displayA=map.get(part.a);part.displayB=map.get(part.b)}
+  })
+ }catch{/* Original lyrics remain available if conversion fails. */}
+ return sheet
+}
 function labApply(sheet,source,version='',original=null){
  Lab.ccEpoch++;Lab.ccAuto=false;Lab.ccNote='';Lab.displayIndex=null;if(!version)Lab.shift=original?.shift??0;
  if(!version&&source.type!=='supadata'&&Lab.sdStatus?.startsWith('找不到原有歌詞'))Lab.sdStatus='';
@@ -5528,7 +5555,8 @@ async function labChoose(row,manual=false){
  const n=++Lab.selection;if(manual)Lab.pin=true;
  try{
  const data=await labPost('detail',{type:row.type,id:row.id});if(n!==Lab.selection||followerSession())return false;
- const sheet=labDecode(data);
+ const sheet=await traditionalSheet(labDecode(data));
+ if(n!==Lab.selection||followerSession())return false;
  if(!manual&&Lab.meta.duration&&sheet.lines.at(-1)?.time>Lab.meta.duration+3)throw Error('時間軸超出影片長度，請核對版本');
  if(!manual&&Lab.meta.duration&&row.type==='ttml'&&Lab.meta.duration-(sheet.lines.at(-1)?.end||sheet.lines.at(-1)?.time)>Math.max(48,.23*Lab.meta.duration))throw Error('尾段與影片長度差距過大');
  if(!manual&&row.type==='ttml'&&!sheet.words)throw Error('時間檔沒有逐字資料');
