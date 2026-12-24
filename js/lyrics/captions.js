@@ -44,14 +44,16 @@
             }
 
             // Draw the outside edge first. Filling last preserves the original glyph weight.
-            function roundLettering(layout, color, edge, thickness, fullLyric = false) {
+            function roundLettering(layout, color, edge, thickness, fullLyric = false, halo = 0) {
                 const {runs,font,width,height} = layout;
-                const pad = Math.ceil(thickness)+3;
+                const pad = Math.ceil(thickness+halo)+3;
                 const w = Math.ceil(width+2*pad), h = Math.ceil(height+2*pad);
                 const layers = [];
+                if (halo) layers.push({stroke:'#fff',radius:thickness+halo});
                 layers.push({stroke:edge, radius:thickness}, {fill:color});
                 let art;
-                if (mobileLettering.matches) {
+                if (mobileLettering.matches &&
+                    (!halo || byId('ktvFxLayer').querySelectorAll('canvas.round-art').length < 16)) {
                     art = document.createElement('canvas');
                     // Bound large bitmaps and release off-screen lyric canvases promptly.
                     const density = Math.min(3.5, 4096/w, 4096/h, Math.sqrt(1000000/(w*h)));

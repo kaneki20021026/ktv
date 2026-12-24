@@ -32,7 +32,29 @@
               function visual(index) {
                   getVisuals().play(index);
               }
-              function chat(s,c,size){const e=document.createElement('span');e.textContent=s;Object.assign(e.style,{left:'100%',top:(15+Math.random()*40)+'%',whiteSpace:'nowrap',color:c,fontSize:size===undefined?'clamp(16px,4cqh,36px)':size+'px',fontWeight:'900',textShadow:'1px 2px #000',animation:'ktvFxFly 5s linear both'});layer.append(e);setTimeout(()=>e.remove(),5100);cap()}
+              function chat(message,color,size) {
+                  const item = document.createElement('span');
+                  item.textContent = message;
+                  Object.assign(item.style,{
+                      left:'100%', top:(15+Math.random()*40)+'%', whiteSpace:'nowrap',
+                      color, fontSize:size===undefined?'clamp(16px,4cqh,36px)':size+'px',
+                      fontWeight:'900', animation:'ktvFxFly 5s linear both'
+                  });
+                  layer.append(item);
+                  const layout = measureLettering(item);
+                  if (layout) {
+                      const art = roundLettering(layout,color,'#000',2.5,false,2);
+                      if (art) {
+                          item.style.color = 'transparent';
+                          showLettering(item,art);
+                      }
+                  }
+                  setTimeout(()=>{
+                      clearLettering(item);
+                      item.remove();
+                  },5100);
+                  cap();
+              }
               function stop(){voices.forEach(o=>{try{o.stop()}catch(e){}});voices.clear();cancelAnimationFrame(frame);frame=0;meter(0);visuals?.clear();layer.replaceChildren()}
               function valid(e){return e&&(['sound','visual'].includes(e.type)&&Number.isInteger(e.index)&&e.index>=0&&e.index<8||e.type==='chat'&&typeof e.message==='string'&&e.message.trim().length>0&&e.message.length<=60&&typeof e.color==='string'&&/^#[0-9a-f]{6}$/i.test(e.color)&&(e.size===undefined||[20,32,44].includes(e.size))||e.type==='stop'||e.type==='volume'&&Number.isFinite(e.volume)&&e.volume>=0&&e.volume<=100)}
               function apply(e){if(!owner()||!valid(e)||e.session_id!==localLyricsSession)return;if(e.type==='sound')sound(e.index);else if(e.type==='visual')visual(e.index);else if(e.type==='chat')chat(e.message,e.color,e.size);else if(e.type==='volume'){setVol(e.volume);publishMeter(lastMeter<0?0:lastMeter,true)}else{stop();publishMeter(0,true)}}
