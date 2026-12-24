@@ -1,6 +1,6 @@
 function labPost(path,o){
  if(!lyricsWorker){
-  lyricsWorker=new Worker('./lyrics/worker.js?v=lyricsCF2');
+  lyricsWorker=new Worker('./lyrics/worker.js?v=g2rb1');
   lyricsWorker.onmessage=({data:{seq,result,error}})=>{
    const job=lyricsRequests.get(seq);if(!job)return;
    lyricsRequests.delete(seq);clearTimeout(job.timer);
@@ -32,24 +32,6 @@ function updateFullLyricHighlight(index){
  }
 }
 
-function paintLyricMethod(){
- const remote=followerSession()?Lab.remote:null;
- const sheet=Lab.sheet,source=Lab.source;
- let title='等待點歌',note='';
- if(!remote&&Lab.sdBusy)title='正在讀取 Supadata 字幕…';
- else if(sheet&&source){
-  const direct=source.type==='supadata';
-  const name=direct?'Supadata 字幕':source.type==='ttml'?'AMLL':source.type==='lrc'?'LRCLIB':'原歌詞';
-  const standard=(remote?remote.lab_alignment:Lab.timingMode)==='standard';
-  const timed=remote?remote.lab_auto:Lab.ccAuto;
-  title='目前使用 '+name+' · '+(direct?sheet.kind:standard?'預設對稱':timed?'Supadata 時間戳':sheet.kind);
-  note=direct?'直接使用 Supadata 字幕文字。':standard?sheet.kind+'，未使用 Supadata。':
-   (remote?remote.lab_note:Lab.ccNote)||'未使用 Supadata。'
- }else if(Lab.id||remote)title=remote?'等待主設備同步歌詞…':Lab.lyricError||'正在搜尋歌詞…';
- for(const [id,value] of [['MethodName',title],['MethodNote',note]]){
-  const el=L(id);if(el.textContent!==value)el.textContent=value
- }
-}
 function labFlags(){paintAlignment();sdFlags();paintLyricMethod()}
 function labClear(){
  Lab.lyricError='';
@@ -134,7 +116,7 @@ async function labSearch(edited=false){
  function noOriginal(reason){
   if(id!==Lab.id||n!==Lab.search||Lab.pin||followerSession()||Lab.sdChoice==='on')return;
   if(!Lab.sheet){
-   Lab.sdStatus='找不到原有歌詞，可手動開啟 Supadata 字幕。';
+   if(!Lab.sdStatus?.startsWith('未能使用字幕'))Lab.sdStatus='找不到原有歌詞，可手動開啟 Supadata 字幕。';
    sdFlags()
   }
   return labError(reason)

@@ -148,7 +148,7 @@ async function applyAlignment(){
  const aligned=result.ok&&result.times?.length===rows.length?timingSheet(base,indices,result.times):base;
  Lab.ccAuto=aligned!==base;
  Lab.ccNote=Lab.ccAuto?'已對齊 '+result.used+'／'+rows.length+' 句，提前 0.3 秒，保留原歌詞。':
-  (result.count?'Supadata 文字配對 '+result.count+'／'+rows.length+' 句':result.total?'已找到 Supadata 字幕，未能配對':result.reason==='no_captions'?'Supadata 找不到字幕':'Supadata 暫時無法讀取')+'，沿用原歌詞時間。';
+  (result.count?'Supadata 文字配對 '+result.count+'／'+rows.length+' 句':result.total?'已找到 Supadata 字幕，未能配對 0／'+rows.length+' 句':result.reason==='no_captions'?'Supadata 找不到字幕':'Supadata 暫時無法讀取')+'，沿用原歌詞時間。';
  installClock(aligned);paintLyricMethod();
 }
 function bindAlignment(){

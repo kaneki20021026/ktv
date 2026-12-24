@@ -518,7 +518,8 @@ async function transcript(id){
  if(response.status===404&&(await response.json()).error==='no_captions')throw Error('no_captions');
  if(!response.ok)throw Error('字幕無法讀取');
  const data=await response.json();
- if(!Array.isArray(data.content)||!data.content.length)throw Error('沒有字幕');
+ if(Array.isArray(data.content)&&!data.content.length)throw Error('no_captions');
+ if(!Array.isArray(data.content))throw Error('沒有字幕');
  return data
 }
 function format(data){

@@ -1,5 +1,35 @@
-#controlModal #labMethod{margin:12px 0 0;padding:8px 10px;border-radius:8px;background:#f7eddd;color:#735846;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
-#controlModal #labMethodName{color:var(--ink);font-size:13px}
 #controlModal #labSDRow{gap:10px;line-height:1.5;margin-bottom:7px}
-#controlModal #labSDState{font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:#735846;margin:0 0 12px}
 #controlModal #labUseSD:disabled+.cassette-switch-face{opacity:.55}
+
+/* G2-RB: keep the percentage with the count, even on narrow screens. */
+#labMethod{margin:12px 0 0;color:#362219;container-type:inline-size;overflow-wrap:anywhere}
+#labMethod summary{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:59px;
+ cursor:pointer;list-style:none;touch-action:manipulation;line-height:1.35
+}
+#labMethod summary::-webkit-details-marker{display:none}
+#labMethod summary:focus-visible{outline:2px solid #805332!important;outline-offset:3px}
+#labMethodInfo{display:grid;gap:6px;min-width:0;flex:1}
+#labMethodInfo>span:not([hidden]){display:flex;align-items:center;gap:6px}
+#labMethodInfo svg,#labMeter{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#labMethodInfo svg{width:15px;height:15px}
+#labMethodName{font-size:14px;font-weight:850}
+#labMethod .method-sync{font-size:12px;font-weight:650}
+#labMethod .method-match{font-size:11px;font-weight:600;gap:5px;font-variant-numeric:tabular-nums}
+#labMethod .method-match{flex-wrap:wrap;row-gap:3px}
+#labMethod .method-match svg{width:14px;height:14px;stroke:#557847;stroke-width:2}
+#labMethod[data-tone=warn] .method-match svg{stroke:#b45540}
+#labMethod[data-tone=busy] .method-match svg,#labMethod[data-tone=partial] .method-match svg{stroke:#a57328}
+#labMethodPercent{flex:none;white-space:nowrap;font:850 12px/1.1 Arial,sans-serif;letter-spacing:-.4px}
+#labMethodPercent::before{content:"";display:inline-block;vertical-align:middle;width:3px;height:3px;border-radius:50%;background:#a78a67;margin:0 7px 0 2px}
+#labMeter{width:92px;height:auto;overflow:visible}
+#labMeter text{font:700 7px Arial,sans-serif;fill:currentColor;stroke:none;text-anchor:middle}
+#labMethod .method-details{border-top:1px dashed #d6bea0;margin-top:10px;padding-top:8px;font-size:11.5px;line-height:1.6}
+#labSDState:not(:empty){margin-top:4px}
+@container(max-width:300px){
+ #labMethod summary{gap:7px}
+ #labMeter{width:78px}
+ #labMethodName{font-size:13px}
+ #labMethod .method-sync{font-size:11px}
+ #labMethod .method-match{font-size:10.5px}
+}

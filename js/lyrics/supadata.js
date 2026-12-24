@@ -10,8 +10,8 @@ function sdFlags(){
  const slave=!!followerSession(),button=L('UseSD'),status=L('SDState');
  const enabled=slave?!!Lab.remote?.lab_sd:Lab.sdChoice==='on';
  button.checked=enabled;button.disabled=slave||!Lab.id;
- const label=slave?'跟隨主設備，請在主設備切換。':!Lab.id?'點歌後可為這首歌設定。':
- (Lab.sdStatus||(enabled?'優先使用已儲存的字幕。':'只影響這首歌。開啟後，知道影片 ID 的人可讀取已存字幕。'))+(Lab.sdVolatile?' 設定僅本次有效。':'');
+ const label=slave?'跟隨主設備，請在主設備切換。':
+  (Lab.sdStatus||'')+(Lab.sdVolatile?' 設定僅本次有效。':'');
  if(status.textContent!==label)status.textContent=label
 }
 function sdClear(){
@@ -59,7 +59,8 @@ async function sdEnable(replay=false){
   labApply(sheet,source);
  }catch(e){
   if(!valid())return;
-  Lab.sdBusy=false;Lab.sdStatus='未能使用字幕，'+e.message.slice(0,65)+'。';
+  Lab.sdBusy=false;const reason=/^(Supadata 找不到字幕|沒有可用字幕|no_captions)$/.test(e.message)?'找不到 Supadata':e.message.slice(0,65);
+  Lab.sdStatus='未能使用字幕，'+reason+'。';
   if(!replay)sdSet('off');else Lab.sdStatus+='下次播放會再試。';
   sdRestore(true)
  }
