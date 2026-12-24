@@ -48,10 +48,11 @@ nav .primary{border:0;box-shadow:none}
 
 .lyrics-section .lyrics-line:not(.lyrics-countdown){
   position:relative;width:fit-content;max-width:100%;margin-inline:auto;color:#fff;
-  -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
+  text-shadow:none;
 }
-.lyrics-section .caption-base,.lyrics-section .caption-sung{display:block;white-space:inherit;overflow-wrap:inherit;text-wrap:inherit}
-.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:1px #fff;paint-order:stroke fill;text-shadow:var(--lyric-outline-white);clip-path:inset(-3px calc(100% - var(--sung,0%)) -3px -3px);visibility:hidden;pointer-events:none}
+.lyrics-section .caption-base,.lyrics-section .caption-sung{display:block;white-space:inherit;overflow-wrap:inherit;text-wrap:inherit;paint-order:stroke fill;text-shadow:none}
+.lyrics-section .caption-base{-webkit-text-stroke:4px #000}
+.lyrics-section .caption-sung{position:absolute;inset:0;color:#ffc675;-webkit-text-stroke:4px #fff;clip-path:inset(-3px calc(100% - var(--sung,0%)) -3px -3px);visibility:hidden;pointer-events:none}
 .lyrics-section .lyrics-line.active:not(.lyrics-countdown) .caption-sung{visibility:visible}
 .lyrics-section .lyrics-countdown.active + .lyrics-line .caption-sung{visibility:hidden}
 .lyrics-section .lyrics-countdown.active{display:none}
@@ -86,22 +87,24 @@ input[type=range]{width:min(240px,65%);min-height:30px}
 #nextSongDisplay .empty-queue{grid-column:1/-1;padding:12px 0;text-align:center;border-top:1px dashed #af8d6d}
 #fullLyricsSection{padding:14px 22px}
 #fullLyricsContainer{position:relative;box-sizing:border-box;height:48vh;max-height:48vh;overflow:auto;overscroll-behavior:contain;text-align:center;padding:10px 0}
-/* Complete lyrics: approved scheme B, independent outline and fill. */
+/* Text determines wrapping. Only the painted layer scales during a line change. */
 #fullLyricsContainer{margin-inline:-12px}
-.full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--full-base,18px);font-weight:600;padding:10px 0;color:#fff;--full-fill:#fff;text-align:center;line-height:1.4;opacity:.9;transition:font-size .24s ease,opacity .25s;overflow-wrap:anywhere;white-space:pre-wrap}
-.full-lyric-line.current{--full-fill:#ffc675;font-size:calc(var(--full-base,18px) * 1.1);font-weight:700;opacity:1;background:none;border:none;box-shadow:none}
+.full-lyric-line{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--full-base,18px);font-weight:600;padding:10px 0;color:#fff;--full-fill:#fff;text-align:center;line-height:1.4;opacity:.9;transition:opacity .25s;overflow-wrap:anywhere;white-space:pre-wrap}
+.full-lyric-line.current{--full-fill:#ffc675;font-weight:700;opacity:1;background:none;border:none;box-shadow:none}
 .full-lyric-line.past{opacity:.55;font-weight:500}
 .full-lyric-line.future{opacity:.9;font-weight:600}
-.full-lyric-segment{display:grid;grid-template-areas:"text";max-width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
-.full-lyric-segment>span{grid-area:text;min-width:0;text-shadow:none}
-.full-lyric-segment .full-lyric-outline{color:#000;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);pointer-events:none;user-select:none}
-.full-lyric-segment .full-lyric-fill{z-index:1;color:var(--full-fill)}
+.full-lyric-segment{position:relative;max-width:90.9%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+.full-lyric-fill{display:block;color:var(--full-fill);-webkit-text-stroke:4px #000;paint-order:stroke fill}
+.round-art{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-text-stroke:0;text-shadow:none}
+.full-lyric-ink{position:absolute;inset:0;pointer-events:none;transition:transform .24s ease}
+.full-lyric-line.current .full-lyric-ink{transform:scale(1.1)}
+.full-lyric-ink[data-painted]+.full-lyric-fill,
+.lyrics-section .lyrics-line [data-painted]{color:transparent;-webkit-text-stroke:0}
+.lyrics-section .caption-base{position:relative}
 @media(max-width:768px){#fullLyricsContainer{margin-inline:-2px}}
-/* Keep unchanged mobile rows composited while adjacent font sizes animate.
-   Repainting both 32-shadow layers across the list stalls WebKit scrolling. */
 @media(max-width:768px) and (prefers-reduced-motion:no-preference){
-  #fullLyricsContainer .full-lyric-line:is([data-nearby],.current,.current + *,:has(+ .current)) .full-lyric-segment > span,
+  #fullLyricsContainer .full-lyric-line[data-nearby] .full-lyric-ink{will-change:transform}
   .lyrics-section.show .caption-base,
   .lyrics-section.show .caption-sung{will-change:opacity}
 }
-@media(prefers-reduced-motion:reduce){.full-lyric-line{transition:none}}
+@media(prefers-reduced-motion:reduce){.full-lyric-line,.full-lyric-ink{transition:none}}

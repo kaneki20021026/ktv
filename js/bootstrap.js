@@ -171,25 +171,31 @@
             let fitFrame = 0;
 
             new ResizeObserver(scheduleCaptionFit).observe(viewport);
-            new MutationObserver(scheduleCaptionFit).observe(byId('lyricsContainer'), {
-                subtree:true, childList:true, attributes:true, attributeFilter:['class']
+            // Ignore artwork insertions: only a row or section state change needs refitting.
+            new MutationObserver(scheduleCaptionFit).observe(byId('lyricsSection'), {
+                subtree:true, attributes:true, attributeFilter:['class']
             });
+            new MutationObserver(scheduleCaptionFit).observe(byId('lyricsContainer'), {childList:true});
             // LRC gives line timestamps. Interpolate between lines rather than assuming word timing.
             let captionPaintLayer = null, captionPaintRatio = 0, captionPaintTime = 0;
 
             initCaptions();
 
             const fullLyricPanel = byId('fullLyricsContainer');
-            // Keep layer hints close to the scrollport, even for long songs.
-            const lyricLayerMode = matchMedia('(max-width:768px) and (prefers-reduced-motion:no-preference)');
+            // A long song should not hold a high-resolution bitmap for every line.
             const lyricLayers = window.IntersectionObserver && new IntersectionObserver(entries => {
                 for (const {target,isIntersecting} of entries) {
-                    if (target.parentNode === fullLyricPanel)
-                        target.toggleAttribute('data-nearby',isIntersecting && lyricLayerMode.matches);
+                    if (target.parentNode !== fullLyricPanel) continue;
+                    target.toggleAttribute('data-nearby',isIntersecting);
+                    if (isIntersecting) {
+                        if (!target.querySelector('[data-painted]')) paintFullRow(target);
+                    } else if (!target.classList.contains('current')) releaseFullRow(target);
                 }
             }, {root:fullLyricPanel, rootMargin:'320px 0px'});
-
-            lyricLayerMode.addEventListener('change',watchLyricRows);
+            mobileLettering.addEventListener('change',()=>{
+                scheduleFullLyricFit();
+                scheduleCaptionFit();
+            });
             const fullLyricSizeKey = 'siamKtv.fullLyricSize';
             let fullLyricScale = lyricDefaults.fullSize / 100;
 

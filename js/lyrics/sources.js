@@ -26,6 +26,8 @@ function updateFullLyricHighlight(index){
   const i=Number(line.dataset.index),state=i===index?'current':i<index?'past':'future';
   if(line.classList.contains(state))continue;
   line.classList.remove('current','past','future');line.classList.add(state);
+  if(state==='current'||line.hasAttribute('data-nearby')||!lyricLayers)paintFullRow(line);
+  else releaseFullRow(line);
   if(i===index&&AppState.lyrics.autoScroll)setTimeout(()=>{if(line.isConnected&&line.classList.contains('current'))followLine(line)},50)
  }
 }

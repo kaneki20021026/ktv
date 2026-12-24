@@ -105,11 +105,12 @@
             }
 
             function watchLyricRows() {
-                if (!lyricLayers) return;
-                lyricLayers.disconnect();
+                lyricLayers?.disconnect();
                 for (const row of fullLyricPanel.querySelectorAll('.full-lyric-line')) {
-                    if (lyricLayerMode.matches) lyricLayers.observe(row);
-                    else row.removeAttribute('data-nearby');
+                    if (lyricLayers) lyricLayers.observe(row);
+                    if (!lyricLayers || row.hasAttribute('data-nearby') || row.classList.contains('current')) {
+                        paintFullRow(row);
+                    }
                 }
             }
 
@@ -142,18 +143,19 @@
                     for (const text of fit.parts) {
                         const segment = document.createElement('div');
                         segment.className = 'full-lyric-segment';
-                        const outline = document.createElement('span');
-                        outline.className = 'full-lyric-outline';
-                        outline.setAttribute('aria-hidden','true');
-                        if (/[（(][^（）()]*[）)]/.test(line.dataset.lyric)) paintFullLyricText(outline,text); else outline.textContent=text;
+                        const ink = document.createElement('span');
+                        ink.className = 'full-lyric-ink';
+                        ink.setAttribute('aria-hidden','true');
                         const fill = document.createElement('span');
                         fill.className = 'full-lyric-fill';
                         if (/[（(][^（）()]*[）)]/.test(line.dataset.lyric)) paintFullLyricText(fill,text); else fill.textContent=text;
-                        segment.append(outline,fill);
+                        segment.append(ink,fill);
                         fragment.append(segment);
                     }
+                    releaseFullRow(line);
                     line.replaceChildren(fragment);
                 }
+                watchLyricRows();
             }
             function scheduleFullLyricFit() {
                 cancelAnimationFrame(fullLyricFrame);
@@ -260,7 +262,6 @@
 
                     fullLyricsContainer.innerHTML = html || '<div class="no-lyrics">目前沒有歌詞</div>';
                     fitFullLyrics();
-                    watchLyricRows();
                     console.log('✅ Full lyrics displayed, HTML length:', html.length);
                 }
             }

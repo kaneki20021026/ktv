@@ -87,15 +87,6 @@
  background:radial-gradient(circle at 25px 50%,#fffbf1 6.25px,#362219 6.25px,#362219 7.75px,transparent 7.75px),#ffc675;
 }
 
-/* D: 32-direction zero-blur outline, 2px radius (4px stroke equivalent). */
-:root{--lyric-outline-black:2.000px 0.000px 0 #000,1.962px 0.390px 0 #000,1.848px 0.765px 0 #000,1.663px 1.111px 0 #000,1.414px 1.414px 0 #000,1.111px 1.663px 0 #000,0.765px 1.848px 0 #000,0.390px 1.962px 0 #000,0.000px 2.000px 0 #000,-0.390px 1.962px 0 #000,-0.765px 1.848px 0 #000,-1.111px 1.663px 0 #000,-1.414px 1.414px 0 #000,-1.663px 1.111px 0 #000,-1.848px 0.765px 0 #000,-1.962px 0.390px 0 #000,-2.000px 0.000px 0 #000,-1.962px -0.390px 0 #000,-1.848px -0.765px 0 #000,-1.663px -1.111px 0 #000,-1.414px -1.414px 0 #000,-1.111px -1.663px 0 #000,-0.765px -1.848px 0 #000,-0.390px -1.962px 0 #000,-0.000px -2.000px 0 #000,0.390px -1.962px 0 #000,0.765px -1.848px 0 #000,1.111px -1.663px 0 #000,1.414px -1.414px 0 #000,1.663px -1.111px 0 #000,1.848px -0.765px 0 #000,1.962px -0.390px 0 #000;--lyric-outline-white:2.000px 0.000px 0 #fff,1.962px 0.390px 0 #fff,1.848px 0.765px 0 #fff,1.663px 1.111px 0 #fff,1.414px 1.414px 0 #fff,1.111px 1.663px 0 #fff,0.765px 1.848px 0 #fff,0.390px 1.962px 0 #fff,0.000px 2.000px 0 #fff,-0.390px 1.962px 0 #fff,-0.765px 1.848px 0 #fff,-1.111px 1.663px 0 #fff,-1.414px 1.414px 0 #fff,-1.663px 1.111px 0 #fff,-1.848px 0.765px 0 #fff,-1.962px 0.390px 0 #fff,-2.000px 0.000px 0 #fff,-1.962px -0.390px 0 #fff,-1.848px -0.765px 0 #fff,-1.663px -1.111px 0 #fff,-1.414px -1.414px 0 #fff,-1.111px -1.663px 0 #fff,-0.765px -1.848px 0 #fff,-0.390px -1.962px 0 #fff,-0.000px -2.000px 0 #fff,0.390px -1.962px 0 #fff,0.765px -1.848px 0 #fff,1.111px -1.663px 0 #fff,1.414px -1.414px 0 #fff,1.663px -1.111px 0 #fff,1.848px -0.765px 0 #fff,1.962px -0.390px 0 #fff}
-/* D2: apply fallback directly to visible text layers. */
-.lyrics-section .lyrics-line:not(.lyrics-countdown) .caption-base{
- -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
-}
-.full-lyric-segment .full-lyric-fill{
- -webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:var(--lyric-outline-black);
-}
 /* Homepage A1 switches: keep label ink stable during sticky touch hover. */
 :is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch,
 :is(#toggleAutoplayBtn,#toggleAutoScrollBtn).switch:is(:hover,:active,:focus,:focus-visible,.active,[aria-pressed=true],[aria-pressed=false]){
