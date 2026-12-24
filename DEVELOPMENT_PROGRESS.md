@@ -4,8 +4,13 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新程式提交：b7bc64722db1762a50b3124b3a9c8e8c922c59f5
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=b7bc647
+- 最新程式提交：3a82d3c3bec769cdc4269546a5c4eb8f7790a3db
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=3a82d3c
+
+## 2026-12-24 — 彈幕三層描邊
+
+- 還原白色外框 2px、黑色內框 2.5px 和自選文字顏色。保留 20／32／44px、原有飛行動畫及歌詞描邊。
+- 通過 JavaScript 語法、12 組模擬繪圖及完整歌詞描邊回歸測試，實機外觀待確認。
 
 ## 2026-12-24 — 還原歌詞排版與描邊
 
