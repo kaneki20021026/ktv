@@ -4,8 +4,13 @@
 - Repository: https://github.com/kaneki20021026/ktv
 - Branch: main
 - 正式網站：https://kaneki20021026.github.io/ktv/
-- 最新程式提交：3a82d3c3bec769cdc4269546a5c4eb8f7790a3db
-- 測試網址：https://kaneki20021026.github.io/ktv/?v=3a82d3c
+- 最新程式提交：0aeff9afdefbb58cc7ee0ca9011a8f2ac452ed12
+- 測試網址：https://kaneki20021026.github.io/ktv/?v=0aeff9a
+
+## 2026-12-24 — 統一電腦及手機唱片樣式
+
+- B7 共用 5px 圓角、1px 深啡實線、右下偏移 1px 的封套陰影、手機黑膠紋理與米白中心外圈。
+- 保留桌面 110px 尺寸、原有排版、歌曲封面、唱針及抽出旋轉動畫。更新樣式表版本。已檢查 CSS 規則及提交差異，尚未實機驗證。
 
 ## 2026-12-24 — 彈幕三層描邊
 
