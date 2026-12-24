@@ -94,7 +94,7 @@ function createLyricMeter(){
 
 let updateLyricMeter;
 function paintLyricMethod(){
- const {name,sync='',result='',percent=null,note='',tone='ok'}=lyricMethodState();
+ const {name,sync='',result='',percent=0,note='',tone='ok'}=lyricMethodState();
  const root=L('Method');
  const text=(key,value)=>{
   const el=L('Method'+key);
@@ -103,8 +103,8 @@ function paintLyricMethod(){
  };
  text('Name',name);
  text('Sync',sync).parentElement.hidden=!sync;
- text('Result',result).parentElement.hidden=!result;
- text('Percent',percent==null?'':Math.round(percent)+'%').hidden=percent==null;
+ text('Result',result).parentElement.hidden=false;
+ text('Percent',Math.round(percent)+'%').hidden=false;
  text('Note',note||[name,sync,result].filter(Boolean).join(' · '));
  if(root.dataset.tone!==tone){
   root.dataset.tone=tone;
