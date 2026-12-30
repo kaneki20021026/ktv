@@ -175,9 +175,14 @@
                 viewport.style.setProperty('--size', byId('lyricSize').value + 'cqh');
                 viewport.style.setProperty('--gap', byId('lyricGap').value + 'cqh');
                 scheduleCaptionFit();
-                try { localStorage.setItem('siam.captions', JSON.stringify({
-                    band, preview, size: byId('lyricSize').value, gap: byId('lyricGap').value, overlay: AppState.lyrics.overlay
-                })); } catch (_) {}
+                try {
+                    let prefs;
+                    try { prefs = JSON.parse(localStorage.getItem('siam.captions')); } catch (_) {}
+                    localStorage.setItem('siam.captions', JSON.stringify({
+                        ...prefs, band, preview, size: byId('lyricSize').value, gap: byId('lyricGap').value,
+                        [mobileLyricsDevice ? 'mobileOverlay' : 'overlay']: AppState.lyrics.overlay
+                    }));
+                } catch (_) {}
             }
             function selectCaptionMode(band) {
                 byId('bandMode').setAttribute('aria-pressed', String(band));
@@ -187,7 +192,7 @@
             function initCaptions() {
                 let prefs;
                 try { prefs = JSON.parse(localStorage.getItem('siam.captions')); } catch {}
-                setLyricsOverlay(prefs?.overlay ?? lyricDefaults.overlay, false);
+                setLyricsOverlay((mobileLyricsDevice ? prefs?.mobileOverlay : prefs?.overlay) ?? lyricDefaults.overlay, false);
                 byId('showNext').checked = prefs?.preview ?? lyricDefaults.preview;
                 byId('lyricSize').value = prefs?.size ?? lyricDefaults.size;
                 byId('lyricGap').value = prefs?.gap ?? lyricDefaults.gap;

@@ -21,6 +21,7 @@
             // ========================================
             // 應用狀態管理 - 封裝所有全局變數
             // ========================================
+            const mobileLyricsDevice = matchMedia('(max-width:768px)').matches;
             const AppState = {
                 // 播放器相關
                 player: null,
@@ -39,7 +40,7 @@
                     current: [],
                     updateInterval: null,
                     currentIndex: -1,
-                    overlay: true,
+                    overlay: !mobileLyricsDevice,
                     songUrl: '',
                     requestId: 0,
                     autoScroll: true           // 自動跟隨滾動（預設開啟）
@@ -165,7 +166,7 @@
             stage.addEventListener('pointerdown', wakeScreen);
             byId('expandBtn').onclick = toggleFakeFullscreen;
 
-            const lyricDefaults = Object.freeze({overlay:true,band:false,preview:false,size:8,gap:2,fullSize:85});
+            const lyricDefaults = Object.freeze({overlay:!mobileLyricsDevice,band:false,preview:false,size:8,gap:2,fullSize:85});
 
             // Measure only the displayed lines. A long line may wrap in a narrow portrait viewport.
             let fitFrame = 0;
