@@ -15,7 +15,7 @@
 <body>
 <div class="app">
 <header class="top"><div class="brand"><div class="brand-mark">📱</div><div><h1>SIAM MOTION LAB</h1><div class="eyebrow">體感系統測試站 · DEVICE MOTION PLAYGROUND</div></div></div><span class="test-pill">INDEPENDENT TEST</span></header>
-<section class="intro"><strong>測試手機的傾斜、搖動、揮動及靜止偵測</strong><p>這是一個獨立測試頁，包含 6 款輕量體感小遊戲。它不會修改或讀取 KTV 歌單、Firebase 資料及正式播放器。建議以手機 HTTPS 開啟，先授權感應器，再按「校準」測試。</p></section>
+<section class="intro"><strong>測試手機的傾斜、搖動、揮動及靜止偵測</strong><p>這是一個獨立測試頁，包含 7 款輕量體感小遊戲。它不會修改或讀取 KTV 歌單、Firebase 資料及正式播放器。建議以手機 HTTPS 開啟，先授權感應器，再按「校準」測試。</p></section>
 <div class="section-title"><h2>01｜手機感應器</h2><small>先啟用權限，再校準正前方</small></div>
 <section class="panel">
   <div class="sensor-top"><div><div class="sensor-status"><i class="status-dot" id="statusDot"></i><span id="sensorStatus">等待啟用感應器</span></div><div class="sensor-desc" id="sensorDesc">尚未收到手機動態資料。iPhone 首次使用通常需要按鈕授權。</div></div><div class="actions"><button class="btn primary" id="enableBtn">啟用手機感應</button><button class="btn" id="calibrateBtn" disabled>校準方向</button></div></div>
@@ -39,6 +39,7 @@
   <button class="game-card" data-game="fly"><span class="game-emoji">🦟</span><span><span class="game-name">拍蚊子大師</span><span class="game-meta">快速揮動 · 拍中目標</span></span></button>
   <button class="game-card" data-game="statue"><span class="game-emoji">🗿</span><span><span class="game-name">手機木頭人</span><span class="game-meta">移動／靜止 · 紅綠燈</span></span></button>
   <button class="game-card" data-game="tray"><span class="game-emoji">🍲</span><span><span class="game-name">送湯唔好瀉</span><span class="game-meta">保持水平 · 平衡托盤</span></span></button>
+  <button class="game-card" data-game="kart"><span class="game-emoji">🏎️</span><span><span class="game-name">SIAM KART</span><span class="game-meta">體感軚盤 · 道具競速</span></span></button>
   <button class="game-card" data-game="shave"><span class="game-emoji">🪒</span><span><span class="game-name">鬚刨大師</span><span class="game-meta">雙軸傾斜 · 剃鬚挑戰</span></span></button>
 </section>
 <div class="section-title"><h2>03｜遊戲測試區</h2><small id="gameInstruction">左右傾斜手機，保持角色走在路中央</small></div>
@@ -66,7 +67,8 @@ var games={
  fly:{title:'🦟 拍蚊子大師',instruction:'蚊子出現時，快速揮動手機拍下去',tip:'看到蚊子後快速揮動手機。蚊子會隨機出現，揮動太早就會拍空。',duration:25},
  statue:{title:'🗿 手機木頭人',instruction:'綠燈可以移動，紅燈時必須保持手機穩定',tip:'綠燈期間輕微移動手機累積進度；紅燈時不要動，否則會被扣分。',duration:30},
  tray:{title:'🍲 送湯唔好瀉',instruction:'保持手機水平，避免托盤上的湯碗倒瀉',tip:'盡量保持手機水平。左右或前後傾斜太多，托盤就會失衡。',duration:30},
- shave:{title:'🪒 鬚刨大師',instruction:'傾斜手機移動鬚刨，掃過鬍鬚即可剃走',tip:'校準後輕輕轉動手腕，左右及前後傾斜控制鬚刨。避開眼睛及鼻子。模擬模式可用滑桿或直接拖動畫面。',duration:30}
+ shave:{title:'🪒 鬚刨大師',instruction:'傾斜手機移動鬚刨，掃過鬍鬚即可剃走',tip:'校準後輕輕轉動手腕，左右及前後傾斜控制鬚刨。避開眼睛及鼻子。模擬模式可用滑桿或直接拖動畫面。',duration:30},
+ kart:{title:'🏎️ SIAM KART',instruction:'左右傾斜手機轉向，自動加速，搖動使用加速道具',tip:'收集金幣及道具箱，避開香蕉，超越三位電腦對手。模擬模式使用左右滑桿。',duration:45}
 };
 function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
 function rad(v){return v*Math.PI/180}
@@ -83,9 +85,9 @@ async function enableSensors(){var secure=window.isSecureContext;if(!secure){set
 $('enableBtn').addEventListener('click',enableSensors);$('calibrateBtn').addEventListener('click',calibrate);
 function selectGame(id){current=id;document.querySelectorAll('.game-card').forEach(function(b){b.classList.toggle('active',b.dataset.game===id)});$('stageTitle').textContent=games[id].title;$('gameInstruction').textContent=games[id].instruction;$('stageTip').textContent=games[id].tip;resetGame(true);draw()}
 document.querySelectorAll('.game-card').forEach(function(b){b.addEventListener('click',function(){selectGame(b.dataset.game)})});
-function resetGame(showOverlay){running=false;ended=false;elapsed=0;remaining=games[current].duration;score=0;game={progress:0,x:450,y:405,obstacles:[],hits:0,misses:0,fly:null,flyWait:1,flyText:'等待蚊子出現',red:false,phase:0,phaseTime:2.1,penalty:0,spill:0,lives:3,stability:100,shakeSeen:sensor.shakeCount,swingSeen:sensor.swingCount};if(current==='shave')initShave();for(var i=0;i<7;i++)game.obstacles.push({x:180+Math.random()*540,y:80+i*62,done:false});$('timer').textContent='00:'+String(remaining).padStart(2,'0');$('score').textContent='0';if(showOverlay!==false){$('gameOverlay').hidden=false;$('overlayTitle').textContent='READY?';$('overlayCopy').textContent=games[current].instruction;$('startBtn').textContent='開始測試 ▶'}else{$('gameOverlay').hidden=true}draw()}
-function startGame(){if(current==='shave'&&ended)resetGame(false);if(mode==='sensor'&&!sensor.seen){$('overlayCopy').textContent='尚未收到手機感應資料。你仍可開始，但建議先啟用感應器或切換模擬操作。'}running=true;ended=false;elapsed=0;remaining=games[current].duration;game.shakeSeen=sensor.shakeCount;game.swingSeen=sensor.swingCount;$('gameOverlay').hidden=true;$('timer').textContent='00:'+String(remaining).padStart(2,'0')}
-function endGame(){running=false;ended=true;$('gameOverlay').hidden=false;$('overlayTitle').textContent='ROUND COMPLETE!';var extra=current==='fly'?'拍中 '+game.hits+' 次 · 拍空 '+game.misses+' 次':current==='tray'?'剩餘生命 '+game.lives+' 格':current==='statue'?'到達進度 '+Math.floor(game.progress)+'%':current==='shave'?'剃走 '+Math.round(game.progress)+'% 鬍鬚 · 失誤 '+game.nicks+' 次 · '+Math.floor(score)+' 分':'最終分數 '+Math.floor(score);$('overlayCopy').textContent=extra+'。再玩一次，或選擇其他體感遊戲。';$('startBtn').textContent='再玩一次 ↻'}
+function resetGame(showOverlay){running=false;ended=false;elapsed=0;remaining=games[current].duration;score=0;game={progress:0,x:450,y:405,obstacles:[],hits:0,misses:0,fly:null,flyWait:1,flyText:'等待蚊子出現',red:false,phase:0,phaseTime:2.1,penalty:0,spill:0,lives:3,stability:100,shakeSeen:sensor.shakeCount,swingSeen:sensor.swingCount};if(current==='shave')initShave();if(current==='kart')initKart();for(var i=0;i<7;i++)game.obstacles.push({x:180+Math.random()*540,y:80+i*62,done:false});$('timer').textContent='00:'+String(remaining).padStart(2,'0');$('score').textContent='0';if(showOverlay!==false){$('gameOverlay').hidden=false;$('overlayTitle').textContent='READY?';$('overlayCopy').textContent=games[current].instruction;$('startBtn').textContent='開始測試 ▶'}else{$('gameOverlay').hidden=true}draw()}
+function startGame(){if((current==='shave'||current==='kart')&&ended)resetGame(false);if(mode==='sensor'&&!sensor.seen){$('overlayCopy').textContent='尚未收到手機感應資料。你仍可開始，但建議先啟用感應器或切換模擬操作。'}running=true;ended=false;elapsed=0;remaining=games[current].duration;game.shakeSeen=sensor.shakeCount;game.swingSeen=sensor.swingCount;$('gameOverlay').hidden=true;$('timer').textContent='00:'+String(remaining).padStart(2,'0')}
+function endGame(){running=false;ended=true;$('gameOverlay').hidden=false;$('overlayTitle').textContent='ROUND COMPLETE!';var extra=current==='fly'?'拍中 '+game.hits+' 次 · 拍空 '+game.misses+' 次':current==='tray'?'剩餘生命 '+game.lives+' 格':current==='statue'?'到達進度 '+Math.floor(game.progress)+'%':current==='shave'?'剃走 '+Math.round(game.progress)+'% 鬍鬚 · 失誤 '+game.nicks+' 次 · '+Math.floor(score)+' 分':current==='kart'?'排名 '+kartRank()+'/4 · 金幣 '+game.kart.coins+' · 完成 '+Math.floor(game.kart.z/1400*100)+'%':'最終分數 '+Math.floor(score);$('overlayCopy').textContent=extra+'。再玩一次，或選擇其他體感遊戲。';$('startBtn').textContent='再玩一次 ↻'}
 $('startBtn').addEventListener('click',startGame);$('restartBtn').addEventListener('click',function(){resetGame(true)});$('stopBtn').addEventListener('click',function(){running=false;resetGame(true)});
 function setMode(next){mode=next;$('sensorModeBtn').classList.toggle('active',mode==='sensor');$('simModeBtn').classList.toggle('active',mode==='sim');$('simulator').classList.toggle('hide',mode!=='sim');$('stageTip').textContent=mode==='sim'?'模擬模式：使用滑桿改變角度，按模擬搖動／揮動按鈕觸發事件。':games[current].tip;updateMetrics();draw()}
 $('sensorModeBtn').addEventListener('click',function(){setMode('sensor')});$('simModeBtn').addEventListener('click',function(){setMode('sim')});
@@ -95,7 +97,7 @@ function updateShake(dt){game.progress=Math.max(0,game.progress-dt*1.5);var diff
 function updateFly(dt){game.flyWait-=dt;if((!game.fly||game.fly.life<=0)&&game.flyWait<=0){game.fly={x:120+Math.random()*660,y:100+Math.random()*250,life:1.5,phase:Math.random()*6,hit:false};game.flyWait=.5+Math.random()*1.1;game.flyText='蚊子出現！快拍！'}if(game.fly&&game.fly.life>0){game.fly.life-=dt;if(game.fly.life<=0&&!game.fly.hit){game.misses++;game.flyText='蚊子逃走了！'}}score=game.hits*10}
 function updateStatue(dt,v){game.phaseTime-=dt;if(game.phaseTime<=0){game.red=!game.red;game.phaseTime=game.red?1.6:2.2+Math.random()*1.3}if(!game.red){game.progress+=dt*4.4;score=Math.floor(game.progress)}else if(v.motion>.42||Math.abs(v.roll)>14||Math.abs(v.pitch)>14){game.penalty+=dt;if(game.penalty>.18){game.progress=Math.max(0,game.progress-9);score=Math.max(0,Math.floor(game.progress));game.penalty=0;game.flyText='被發現郁動！'}}else{game.penalty=0}if(game.progress>=100)endGame()}
 function updateTray(dt,v){var tilt=Math.hypot(v.roll,v.pitch);var target=clamp(100-Math.max(0,tilt-3)*2.9,0,100);game.stability+=(target-game.stability)*Math.min(1,dt*3);if(game.stability<17){game.spill+=dt;if(game.spill>.55){game.lives--;game.spill=0;game.stability=60;game.flyText='瀉湯了！剩餘 '+game.lives+' 條命';if(game.lives<=0)endGame()}}else game.spill=0;score=Math.floor(elapsed*10+game.stability)}
-function update(dt){if(!running)return;elapsed+=dt;remaining=Math.max(0,Math.ceil(games[current].duration-elapsed));var v=input();if(current==='walk')updateWalk(dt,v);if(current==='shake')updateShake(dt);if(current==='fly')updateFly(dt);if(current==='statue')updateStatue(dt,v);if(current==='tray')updateTray(dt,v);if(current==='shave')updateShave(dt,v);$('timer').textContent='00:'+String(remaining).padStart(2,'0');$('score').textContent=String(Math.floor(score));if(remaining<=0&&running)endGame()}
+function update(dt){if(!running)return;elapsed+=dt;remaining=Math.max(0,Math.ceil(games[current].duration-elapsed));var v=input();if(current==='walk')updateWalk(dt,v);if(current==='shake')updateShake(dt);if(current==='fly')updateFly(dt);if(current==='statue')updateStatue(dt,v);if(current==='tray')updateTray(dt,v);if(current==='shave')updateShave(dt,v);if(current==='kart')updateKart(dt,v);$('timer').textContent='00:'+String(remaining).padStart(2,'0');$('score').textContent=String(Math.floor(score));if(remaining<=0&&running)endGame()}
 function rounded(x,y,w,h,r,color,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
 function text(t,x,y,size,color,align){ctx.font='900 '+size+'px system-ui,sans-serif';ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.fillText(t,x,y)}
 function drawWalk(){ctx.fillStyle='#a9d2c8';ctx.fillRect(0,0,900,506);ctx.fillStyle='#547b70';ctx.fillRect(105,0,690,506);ctx.fillStyle='#e9d7a8';ctx.fillRect(125,0,650,506);ctx.fillStyle='#b9a17c';ctx.fillRect(145,0,610,506);ctx.strokeStyle='#fff3d1';ctx.lineWidth=5;ctx.setLineDash([25,24]);ctx.beginPath();ctx.moveTo(450,0);ctx.lineTo(450,506);ctx.stroke();ctx.setLineDash([]);for(var i=0;i<7;i++){var o=game.obstacles[i],oy=80+((o.y-game.progress*5+600)%520);if(!o.done){text('🪣',o.x,oy,35,'#fff')}}rounded(160,20,580,18,9,'#f5e8ce');rounded(160,20,580*game.progress/100,18,9,'#ffc675');text('🚶',game.x,430,52,'#fff');text('GO!',450,485,16,'#fff4d5');if(game.penalty>0){text('跌倒！',450,270,35,'#fff0aa');game.penalty-=.016}}
@@ -153,7 +155,52 @@ canvas.addEventListener('pointerdown',function(e){if(current==='shave'&&mode==='
 canvas.addEventListener('pointermove',function(e){if(current==='shave'&&mode==='sim'&&running&&canvas.hasPointerCapture(e.pointerId))shavePointer(e)});
 function shavePointer(e){var b=canvas.getBoundingClientRect();game.direct={x:(e.clientX-b.left)*900/b.width,y:(e.clientY-b.top)*506/b.height}}
 $('simRoll').addEventListener('input',function(){if(current==='shave')game.direct=null});$('simPitch').addEventListener('input',function(){if(current==='shave')game.direct=null});
-function draw(){ctx.clearRect(0,0,900,506);if(current==='walk')drawWalk();if(current==='shake')drawShake();if(current==='fly')drawFly();if(current==='statue')drawStatue();if(current==='tray')drawTray();if(current==='shave')drawShave()}
+
+function initKart(){
+ game.kart={z:0,x:0,speed:0,steer:0,coins:0,item:false,boost:0,slow:0,seen:sensor.shakeCount,objects:[],ai:[{z:18,x:-.48,s:34,c:'#36a67b'},{z:35,x:.45,s:36,c:'#f4b83e'},{z:52,x:0,s:38,c:'#7969c9'}]};
+ for(var z=65;z<1400;z+=22)game.kart.objects.push({z:z,x:[-.65,0,.65][Math.floor(Math.random()*3)],type:Math.random()<.19?'banana':Math.random()<.3?'box':'coin',hit:false});
+}
+function kartRank(){return 1+game.kart.ai.filter(function(a){return a.z>game.kart.z||(a.finish&&(!game.kart.finish||a.finish<game.kart.finish))}).length}
+function kartCurve(z){return Math.sin(z/100)*.48+Math.sin(z/48)*.16}
+function updateKart(dt,v){
+ var k=game.kart,steer=clamp(v.roll/25,-1,1);
+ k.steer+=(steer-k.steer)*Math.min(1,dt*10);k.x=clamp(k.x+k.steer*dt*1.65-kartCurve(k.z)*dt*.28,-1.18,1.18);
+ if(sensor.shakeCount!==k.seen){k.seen=sensor.shakeCount;if(k.item){k.item=false;k.boost=3}}
+ k.boost=Math.max(0,k.boost-dt);k.slow=Math.max(0,k.slow-dt);
+ var target=k.slow?17:k.boost?67:Math.abs(k.x)>1?24:43;k.speed+=(target-k.speed)*Math.min(1,dt*2.5);
+ var old=k.z;k.z=Math.min(1400,k.z+k.speed*dt);
+ k.objects.forEach(function(o){if(!o.hit&&o.z>=old&&o.z<=k.z+2&&Math.abs(o.x-k.x)<.29){o.hit=true;if(o.type==='coin'){k.coins++;score+=10}else if(o.type==='box'){k.item=true}else{k.slow=1.8}}});
+ k.ai.forEach(function(a,i){a.z=Math.min(1400,a.z+(a.s+Math.sin(elapsed*.8+i)*5)*dt);a.x=Math.sin(a.z/45+i*2)*.63;if(a.z>=1400&&!a.finish)a.finish=elapsed});
+ game.progress=k.z/14;if(k.z>=1400){k.finish=elapsed;score+=(5-kartRank())*100;endGame()}
+}
+function kartProject(z,x){var k=game.kart,d=z-k.z,p=1/(1+Math.max(0,d)/24),w=55+420*p;return {x:450+(kartCurve(z)-kartCurve(k.z))*260*(1-p)+x*w,y:145+335*p,w:w,p:p}}
+function kartCar(x,y,p,c,player){
+ ctx.save();ctx.translate(x,y);ctx.scale(p,p);if(player)ctx.rotate(game.kart.steer*.12);
+ rounded(-49,-43,98,52,15,c,'#30282a');rounded(-56,-18,23,42,8,'#24232a');rounded(33,-18,23,42,8,'#24232a');rounded(-30,-32,60,27,9,'#f5e5bb');rounded(-25,-69,50,43,19,player?'#d94b40':c,'#30282a');rounded(-29,-66,58,13,6,player?'#b72f32':c);rounded(-24,-48,48,12,5,'#f7d4a5');rounded(-34,-4,68,15,6,'#e9d9c3');rounded(-20,-2,40,8,3,'#444');
+ if(player){text('S',0,-48,16,'#fff');if(game.kart.boost>0){ctx.fillStyle='#ffb633';ctx.beginPath();ctx.moveTo(-22,13);ctx.lineTo(0,52+Math.random()*20);ctx.lineTo(22,13);ctx.fill()}}ctx.restore();
+}
+function drawKart(){
+ var k=game.kart,sky=ctx.createLinearGradient(0,0,0,240);sky.addColorStop(0,'#69b9ed');sky.addColorStop(1,'#d9f6ff');ctx.fillStyle=sky;ctx.fillRect(0,0,900,506);
+ ctx.fillStyle='#fff5bd';ctx.beginPath();ctx.arc(740,64,34,0,Math.PI*2);ctx.fill();
+ for(var i=0;i<7;i++){ctx.fillStyle=i%2?'#7cbd85':'#9bd28c';ctx.beginPath();ctx.ellipse(i*160-30,151,130,65+i%3*15,0,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle='#80bf65';ctx.fillRect(0,145,900,361);
+ function quad(a,b,c,d,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill()}
+ for(var j=150;j>=0;j--){var z=k.z+j*2,a=kartProject(z,0),b=kartProject(z+2,0),stripe=Math.floor(z/7)%2;
+ quad({x:a.x-a.w*1.09,y:a.y},{x:b.x-b.w*1.09,y:b.y},{x:b.x+b.w*1.09,y:b.y},{x:a.x+a.w*1.09,y:a.y},stripe?'#f9eee0':'#e65e4e');
+ quad({x:a.x-a.w,y:a.y},{x:b.x-b.w,y:b.y},{x:b.x+b.w,y:b.y},{x:a.x+a.w,y:a.y},stripe?'#555963':'#595d67');
+ if(stripe)quad({x:a.x-2*a.p,y:a.y},{x:b.x-2*b.p,y:b.y},{x:b.x+2*b.p,y:b.y},{x:a.x+2*a.p,y:a.y},'#f6e9b4')}
+ var sprites=k.objects.filter(function(o){return !o.hit&&o.z>=k.z&&o.z<k.z+280}).concat(k.ai.filter(function(a){return a.z>=k.z&&a.z<k.z+280}));
+ sprites.sort(function(a,b){return b.z-a.z});sprites.forEach(function(o){var q=kartProject(o.z,o.x);if(o.c){kartCar(q.x,q.y,q.p*.8,o.c,false);return}var sz=45*q.p;
+ if(o.type==='coin'){ctx.fillStyle='#ffd54e';ctx.strokeStyle='#c98924';ctx.lineWidth=Math.max(1,3*q.p);ctx.beginPath();ctx.ellipse(q.x,q.y-sz*.65,sz*.45,sz*.7,0,0,Math.PI*2);ctx.fill();ctx.stroke();text('$',q.x,q.y-sz*.35,Math.max(8,sz*.7),'#b7781d')}
+ else if(o.type==='box'){rounded(q.x-sz*.5,q.y-sz,sz,sz,5,'#64d7df','#fff');text('?',q.x,q.y-sz*.25,Math.max(9,sz*.8),'#fff')}else{text('🍌',q.x,q.y,Math.max(12,sz),'#ffdf44')}});
+ kartCar(450+k.x*330,445,1.05,'#e54e42',true);
+ rounded(16,14,180,86,14,'#fff7e7','#392a25');text(kartRank()+' / 4',106,50,32,'#392a25');text('金幣 '+k.coins,106,80,19,'#9a6526');
+ rounded(704,14,180,86,14,'#fff7e7','#392a25');text(Math.round(k.speed*3.2)+' km/h',794,48,24,'#392a25');text(k.item?'🍄 搖動加速':k.boost?'TURBO!':'道具：空',794,79,18,'#392a25');
+ rounded(260,20,380,15,7,'#fff7e7');if(k.z>0)rounded(260,20,380*k.z/1400,15,7,'#e85a43');text('終點 '+Math.floor(k.z/14)+'%',450,58,19,'#392a25');
+ if(k.slow){ctx.fillStyle='rgba(240,80,40,.12)';ctx.fillRect(0,0,900,506);text('香蕉！減速！',450,110,30,'#fff4d4')}
+}
+
+function draw(){ctx.clearRect(0,0,900,506);if(current==='walk')drawWalk();if(current==='shake')drawShake();if(current==='fly')drawFly();if(current==='statue')drawStatue();if(current==='tray')drawTray();if(current==='shave')drawShave();if(current==='kart')drawKart()}
 function frame(t){var dt=Math.min(.05,(t-(lastFrame||t))/1000);lastFrame=t;sensor.motion*=Math.exp(-dt/.34);update(dt);draw();requestAnimationFrame(frame)}
 $('secureNote').textContent=(window.isSecureContext?'HTTPS 安全環境：可嘗試啟用感應器。':'目前不是安全 HTTPS 環境，手機感應可能無法使用。')+' 感應器資料只在此頁本機使用；Yaw 不一定代表真正的指南針北方。';
 if(!window.DeviceMotionEvent&&!window.DeviceOrientationEvent){setStatus('off','尚未偵測到感應器 API','此裝置或瀏覽器未提供 DeviceMotion／DeviceOrientation，請使用模擬操作。')}else{setStatus('wait','等待啟用感應器','按下「啟用手機感應」，允許方向及動作存取。')}
